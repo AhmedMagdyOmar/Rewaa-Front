@@ -84,7 +84,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
   const { data: backendStudent, isLoading } = useStudentDetail(studentId);
   const { data: walletData } = useStudentWallet(studentId);
   const { data: txData } = useStudentTransactions(studentId);
-  const { data: attemptsData } = useProviderExamAttempts({ student_id: studentId });
+  const { data: attemptsData } = useProviderExamAttempts({ student_id: studentId, per_page: 100 });
   const adjustWalletMutation = useAdjustStudentWallet();
 
   const student: Student | null = React.useMemo(() => {
