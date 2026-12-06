@@ -97,6 +97,20 @@ export function useDeleteStudent() {
   });
 }
 
+export function useResetStudentPassword() {
+  return useMutation({
+    mutationFn: ({
+      studentId,
+      password,
+      passwordConfirmation,
+    }: {
+      studentId: number | string;
+      password: string;
+      passwordConfirmation: string;
+    }) => studentsService.resetStudentPassword(studentId, password, passwordConfirmation),
+  });
+}
+
 export function useUpdateStudentStatus() {
   const queryClient = useQueryClient();
 
