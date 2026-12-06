@@ -6,8 +6,8 @@ import DOMPurify from "isomorphic-dompurify";
  * site handle both.
  */
 
-const HTML_TAG_RE =
-  /<\/?(p|div|br|strong|b|em|i|u|s|ul|ol|li|a|h[1-6]|span|blockquote|hr|table|thead|tbody|tr|td|th|img)\b[^>]*>/i;
+// Block-level tags only: inline HTML (e.g. <u>) can legitimately appear in MDXEditor markdown.
+const HTML_TAG_RE = /<\/?(?:p|div|br|ul|ol|li|h[1-6]|blockquote|hr|table)(?:\s[^>]*)?\/?>/i;
 
 export function isHtml(value: unknown): boolean {
   return typeof value === "string" && HTML_TAG_RE.test(value);
