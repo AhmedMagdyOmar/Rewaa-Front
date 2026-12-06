@@ -32,6 +32,7 @@ import {
 import type { BackendQuestion } from "@/types/api-contracts";
 import { ContentPagination } from "../common/content-pagination";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
+import { toPlainText } from "@/lib/rich-content";
 
 const DIFFICULTY_COLORS: Record<string, string> = {
   easy: "bg-green-100 text-green-700 border-green-300/40",
@@ -382,7 +383,9 @@ export function ManageQuestionsClient() {
                         <div className="flex flex-col gap-0.5">
                           <span className="font-semibold text-foreground truncate">{qTitle}</span>
                           {qBody && (
-                            <span className="text-xs text-muted-foreground truncate">{qBody}</span>
+                            <span className="text-xs text-muted-foreground truncate">
+                              {toPlainText(qBody)}
+                            </span>
                           )}
                           {q.instructor && (
                             <span className="text-[11px] text-primary/80 font-medium">

@@ -15,6 +15,7 @@ import {
 } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import type { BackendProviderNotification } from "@/types/api-contracts";
+import { toPlainText } from "@/lib/rich-content";
 
 export function NotificationsPopover() {
   const t = useTranslations("dashboard.notifications");
@@ -137,7 +138,7 @@ export function NotificationsPopover() {
                           isUnread ? "text-foreground/80" : "text-muted-foreground/70",
                         )}
                       >
-                        {message}
+                        {toPlainText(message)}
                       </p>
                     )}
 

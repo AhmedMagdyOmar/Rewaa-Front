@@ -1291,7 +1291,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                               <CheckCircle2 className="size-3.5" />
                               <span>{t("questions.modelAnswer")}</span>
                             </span>
-                            <p className="font-medium pt-0.5">{modelAnswer}</p>
+                            <div className="font-medium pt-0.5">
+                              <MarkdownViewer content={modelAnswer} isRtl={isAr} />
+                            </div>
                           </div>
                         )}
                       </div>

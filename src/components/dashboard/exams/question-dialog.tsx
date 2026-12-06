@@ -40,6 +40,7 @@ import { useProviderQuestionOptions, useProviderQuestions } from "@/hooks/use-qu
 import { mapBackendQuestionToFrontend } from "@/lib/adapters/exam-adapters";
 import { cn } from "@/lib/utils";
 import { ExamSection, Question, QuestionDifficulty, QuestionType } from "@/types/exam";
+import { toPlainText } from "@/lib/rich-content";
 
 interface QuestionDialogProps {
   open: boolean;
@@ -546,7 +547,7 @@ export function QuestionDialog({
 
                         {body && body !== title && (
                           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed wrap-break-word whitespace-normal">
-                            {body}
+                            {toPlainText(body)}
                           </p>
                         )}
                       </div>

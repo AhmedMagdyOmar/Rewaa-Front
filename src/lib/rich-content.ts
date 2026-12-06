@@ -1,0 +1,139 @@
+import DOMPurify from "isomorphic-dompurify";
+
+/**
+ * Rich fields are stored in two formats: HTML (Filament RichEditor in the admin panel)
+ * and Markdown (MDXEditor in the teacher dashboard). These helpers let every render
+ * site handle both.
+ */
+
+const HTML_TAG_RE =
+  /<\/?(p|div|br|strong|b|em|i|u|s|ul|ol|li|a|h[1-6]|span|blockquote|hr|table|thead|tbody|tr|td|th|img)\b[^>]*>/i;
+
+export function isHtml(value: unknown): boolean {
+  return typeof value === "string" && HTML_TAG_RE.test(value);
+}
+
+const ALLOWED_TAGS = [
+  "p",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "strike",
+  "del",
+  "ul",
+  "ol",
+  "li",
+  "a",
+  "br",
+  "span",
+  "div",
+  "blockquote",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "code",
+  "pre",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "td",
+  "th",
+  "img",
+];
+const ALLOWED_ATTR = [
+  "href",
+  "target",
+  "rel",
+  "dir",
+  "class",
+  "style",
+  "src",
+  "alt",
+  "colspan",
+  "rowspan",
+];
+
+let hookInstalled = false;
+function ensureHook() {
+  if (hookInstalled) return;
+  hookInstalled = true;
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A" && node.getAttribute("target") === "_blank") {
+      node.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+}
+
+export function sanitizeRichHtml(html: string): string {
+  ensureHook();
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS,
+    ALLOWED_ATTR,
+    FORBID_TAGS: ["script", "iframe", "object", "embed", "style"],
+    FORBID_ATTR: ["onerror", "onclick", "onload"],
+  });
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ndash: "-",
+  mdash: "-",
+  hellip: "...",
+  laquo: "«",
+  raquo: "»",
+  rsquo: "'",
+  lsquo: "'",
+  rdquo: '"',
+  ldquo: '"',
+};
+
+function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, g: string) => {
+    if (g[0] === "#") {
+      const code = g[1].toLowerCase() === "x" ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10);
+      try {
+        return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+      } catch {
+        return m;
+      }
+    }
+    return ENTITIES[g.toLowerCase()] ?? m;
+  });
+}
+
+/** Strip HTML/markdown to plain text. Server-safe (regex only, no DOM). */
+export function toPlainText(value: string | null | undefined): string {
+  if (!value) return "";
+  let s = String(value);
+  s = s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ");
+  s = s.replace(/<\/(p|div|li|h[1-6]|blockquote|tr)>|<br\s*\/?>/gi, " ");
+  s = s.replace(/<[^>]*>/g, "");
+  s = decodeEntities(s);
+  s = s
+    .replace(/```[a-z]*\n?([\s\S]*?)```/gi, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s{0,3}>\s?/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+\.\s+/gm, "")
+    .replace(/(\*\*|__)(.+?)\1/g, "$2")
+    .replace(/~~(.+?)~~/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=[\s).,!?:;]|$)/g, "$1$2")
+    .replace(/\*\*|__/g, "");
+  return s.replace(/\s+/g, " ").trim();
+}
