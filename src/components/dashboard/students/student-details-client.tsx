@@ -12,6 +12,7 @@ import {
   FileCheck2,
   FileText,
   GraduationCap,
+  KeyRound,
   MapPin,
   MessageSquare,
   UserCheck,
@@ -55,6 +56,7 @@ import { Student, StudentTransaction, TransactionType } from "@/types/student";
 import { toast } from "sonner";
 import { BalanceTransactionDialog } from "./balance-transaction-dialog";
 import { StudentInvoiceModal } from "./student-invoice-modal";
+import { ResetStudentPasswordDialog } from "./reset-student-password-dialog";
 import { StudentReportModal } from "./student-report-modal";
 
 interface StudentDetailsClientProps {
@@ -79,6 +81,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
   const t = useTranslations("studentsPage");
   const tDetails = useTranslations("studentsPage.details");
   const tModal = useTranslations("studentsPage.transactionModal");
+  const tResetPassword = useTranslations("studentsPage.resetPasswordDialog");
   const tGrades = useTranslations("courses.new.grades");
 
   const { data: backendStudent, isLoading } = useStudentDetail(studentId);
@@ -122,6 +125,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
     React.useState<StudentTransaction | null>(null);
   const [isInvoiceOpen, setIsInvoiceOpen] = React.useState(false);
   const [isReportOpen, setIsReportOpen] = React.useState(false);
+  const [isResetPasswordOpen, setIsResetPasswordOpen] = React.useState(false);
 
   const formatGrade = React.useCallback(
     (key?: string) => {
@@ -457,6 +461,17 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
                 <Edit2 className="size-3.5" />
                 <span>{tDetails("editStudent")}</span>
               </Link>
+            </Button>
+
+            {/* Reset Password Button (assisted password reset) */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsResetPasswordOpen(true)}
+              className="gap-2 font-semibold"
+            >
+              <KeyRound className="size-3.5" />
+              <span>{tResetPassword("resetPassword")}</span>
             </Button>
 
             {/* Generate Report Button */}
@@ -878,7 +893,12 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
         />
       )}
 
-      {/* Student Comprehensive Report Modal */}
+      <ResetStudentPasswordDialog
+        studentId={student.id}
+        studentName={fullName}
+        isOpen={isResetPasswordOpen}
+        onClose={() => setIsResetPasswordOpen(false)}
+      />
       <StudentReportModal
         student={student}
         courses={studentCoursesForReport}

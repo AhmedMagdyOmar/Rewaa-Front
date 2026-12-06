@@ -165,6 +165,18 @@ export const studentsService = {
     });
   },
 
+  async resetStudentPassword(
+    id: number | string,
+    password: string,
+    passwordConfirmation: string,
+  ): Promise<void> {
+    await api({
+      url: `/api/dashboard/provider/students/${id}/password`,
+      method: "POST",
+      data: { password, password_confirmation: passwordConfirmation },
+    });
+  },
+
   async updateStudentStatus(
     id: number | string,
     status: "active" | "suspended",

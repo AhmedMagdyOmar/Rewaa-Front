@@ -115,22 +115,14 @@
     },
     "forgotPassword": {
       "title": "Forgot your password?",
-      "subtitle": "Enter your email address and we will send you a reset link.",
-      "submitText": "Send Reset Link",
-      "successTitle": "Reset Link Sent!",
-      "successDescription": "Please check your email inbox for password reset instructions.",
+      "subtitle": "Password resets are handled by a person, not by email.",
+      "studentTitle": "Students",
+      "studentBody": "Contact your teacher and ask them to set a new password for you. If you can't reach your teacher, contact support.",
+      "teacherTitle": "Teachers and assistants",
+      "teacherBody": "Contact the platform admin to reset your password.",
+      "supportCta": "Contact support on WhatsApp",
+      "supportHint": "Tell us your name and the phone number or email on your account.",
       "backToLogin": "Back to log in"
-    },
-    "resetPassword": {
-      "title": "Reset Password",
-      "subtitle": "Enter a new password for your account below.",
-      "submitText": "Update Password",
-      "newPasswordLabel": "New Password",
-      "confirmPasswordLabel": "Confirm New Password",
-      "passwordsDoNotMatch": "Passwords do not match",
-      "successMessage": "Password reset successfully! You can now log in.",
-      "invalidToken": "Invalid or expired password reset link. Please request a new one.",
-      "requestNewLink": "Request New Link"
     },
     "register": {
       "title": "Create Student Account",
@@ -2019,6 +2011,17 @@
       "imageLabel": "Profile Image",
       "imagePrompt": "Click or drag image to upload as profile photo",
       "imageChange": "Change Profile Photo"
+    },
+    "resetPasswordDialog": {
+      "resetPassword": "Reset password",
+      "resetPasswordTitle": "Reset student password",
+      "resetPasswordDesc": "Set a new password for \"{name}\". Their current sessions will be signed out and their device lock released so they can log in on a new device.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "cancel": "Cancel",
+      "save": "Save password",
+      "saving": "Saving...",
+      "success": "Password updated. Share the new password with the student."
     }
   },
   "billingRequestsPage": {
