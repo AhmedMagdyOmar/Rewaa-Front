@@ -458,7 +458,7 @@ export type ExamClassification =
   | "quiz"
   | "placement";
 
-export type QuestionTypeBackend = "multiple_choice" | "true_false" | "essay";
+export type QuestionTypeBackend = "single_choice" | "multiple_choice" | "true_false" | "essay";
 export type QuestionDifficultyBackend = "easy" | "medium" | "hard";
 export type QuestionClassificationBackend =
   | "theoretical"

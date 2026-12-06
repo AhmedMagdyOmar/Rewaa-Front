@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ExamSection, Question } from "@/types/exam";
+import { isChoiceType, questionTypeI18nKey } from "@/lib/question-types";
 
 interface ExamSectionsStepProps {
   examSections: ExamSection[];
@@ -163,7 +164,7 @@ export function ExamSectionsStep({
                           className="flex flex-col sm:flex-row sm:items-center justify-between text-xs py-2.5 px-3 rounded-lg bg-background border gap-2"
                         >
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            {q.type === "mcq" && (
+                            {isChoiceType(q.type) && (
                               <ListOrdered className="size-4 text-primary shrink-0" />
                             )}
                             {q.type === "true/false" && (
@@ -182,9 +183,7 @@ export function ExamSectionsStep({
                               variant="outline"
                               className="text-[10px] bg-primary/5 text-primary border-primary/20"
                             >
-                              {t(
-                                `questionDialog.types.${q.type === "mcq" ? "mcq" : q.type === "true/false" ? "trueFalse" : "text"}`,
-                              )}
+                              {t(`questionDialog.types.${questionTypeI18nKey(q.type)}`)}
                             </Badge>
 
                             <Badge

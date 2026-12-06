@@ -203,6 +203,9 @@ export function QuestionDialog({
 
   const getTypeLabel = (type: QuestionType | string) => {
     switch (type) {
+      case "single":
+      case "single_choice":
+        return t("types.single");
       case "mcq":
       case "multiple_choice":
         return t("types.mcq");
@@ -341,6 +344,7 @@ export function QuestionDialog({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{t("bank.allTypes")}</SelectItem>
+                    <SelectItem value="single_choice">{t("types.single")}</SelectItem>
                     <SelectItem value="multiple_choice">{t("types.mcq")}</SelectItem>
                     <SelectItem value="true_false">{t("types.trueFalse")}</SelectItem>
                     <SelectItem value="essay">{t("types.text")}</SelectItem>

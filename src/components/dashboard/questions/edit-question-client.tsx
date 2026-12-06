@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useProviderQuestion, useUpdateQuestion } from "@/hooks/use-questions";
 import { mapBackendKindToFrontend, mapFrontendKindToBackend } from "@/lib/adapters/exam-adapters";
 import { getErrorMessage } from "@/lib/api-utils";
+import { fromBackendQuestionType, isChoiceType, toBackendQuestionType } from "@/lib/question-types";
 import type { UpdateQuestionData } from "@/types/api-contracts";
 import { Question } from "@/types/exam";
 
@@ -62,12 +63,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
         : question.type === "true_false"
           ? String(question.correct_answer ?? true)
           : (question.options?.find((o) => o.is_correct)?.id?.toString() ?? "opt-1"),
-    type:
-      question.type === "multiple_choice"
-        ? "mcq"
-        : question.type === "true_false"
-          ? "true/false"
-          : "text",
+    type: fromBackendQuestionType(question.type),
     options: question.options?.map((o, idx) => ({
       id: o.id ? String(o.id) : `opt-${idx + 1}`,
       text: o.text[locale] || o.text.ar || "",
@@ -101,12 +97,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
       const payload: UpdateQuestionData = {
         title: { ar: updated.questionName, en: updated.questionName },
         body: { ar: updated.questionContent, en: updated.questionContent },
-        type:
-          updated.type === "mcq"
-            ? "multiple_choice"
-            : updated.type === "true/false"
-              ? "true_false"
-              : "essay",
+        type: toBackendQuestionType(updated.type),
         difficulty: updated.difficulty || "medium",
         classification: mapFrontendKindToBackend(updated.questionType),
         score: Number(updated.grade) || 1,
@@ -128,7 +119,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
         };
       } else if (updated.type === "true/false") {
         payload.correct_answer = updated.modelAnswer === "true";
-      } else if (updated.type === "mcq" && updated.options) {
+      } else if (isChoiceType(updated.type) && updated.options) {
         payload.options = updated.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
           is_correct: opt.id === updated.modelAnswer,

@@ -40,6 +40,7 @@ import type {
   QuestionKind,
   QuestionType,
 } from "@/types/exam";
+import { isChoiceType } from "@/lib/question-types";
 import { QuestionMcqOptionsList } from "@/components/dashboard/questions/question-mcq-options-list";
 import { QuestionAcademicContextSection } from "@/components/dashboard/questions/question-academic-context-section";
 
@@ -170,7 +171,7 @@ export function QuestionFormContent({
   const isPointsEditable = initialQuestion?.isPointsEditable ?? true;
 
   // Input groups state
-  const [type, setType] = React.useState<QuestionType>(initialQuestion?.type || "mcq");
+  const [type, setType] = React.useState<QuestionType>(initialQuestion?.type || "single");
   const [questionName, setQuestionName] = React.useState(initialQuestion?.questionName || "");
   const [questionContent, setQuestionContent] = React.useState(
     initialQuestion?.questionContent || "",
@@ -331,7 +332,7 @@ export function QuestionFormContent({
       return false;
     }
 
-    if (type === "mcq") {
+    if (isChoiceType(type)) {
       const hasEmptyOption = options.some((opt) => !opt.text.trim());
       if (hasEmptyOption) {
         toast.error(t("errors.mcqOptionEmpty"));
@@ -366,7 +367,7 @@ export function QuestionFormContent({
       hasAnswerExplanation,
       answerExplanation: hasAnswerExplanation ? answerExplanation : undefined,
       modelAnswer,
-      options: type === "mcq" ? options : undefined,
+      options: isChoiceType(type) ? options : undefined,
     };
 
     setIsSubmitting(true);
@@ -395,7 +396,29 @@ export function QuestionFormContent({
     <div className="space-y-6">
       {/* 1. Question Type Selection */}
       <FormSectionCard title={t("questionTypeSelector")} icon={ListOrdered}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            type="button"
+            disabled={isEditing}
+            onClick={() => {
+              if (isEditing) return;
+              setType("single");
+              setModelAnswer("");
+            }}
+            className={cn(
+              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5",
+              isEditing ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+              type === "single"
+                ? "border-primary bg-primary/10 ring-2 ring-primary/20 font-bold"
+                : "border-border bg-card hover:bg-muted/40",
+            )}
+          >
+            <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+              <ListOrdered className="size-4 text-primary" />
+              <span>{t("types.single")}</span>
+            </div>
+          </button>
+
           <button
             type="button"
             disabled={isEditing}
@@ -681,7 +704,7 @@ export function QuestionFormContent({
         )}
 
         {/* MCQ Options List */}
-        {type === "mcq" && (
+        {isChoiceType(type) && (
           <QuestionMcqOptionsList
             options={options}
             modelAnswer={modelAnswer}

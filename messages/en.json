@@ -1164,6 +1164,7 @@
       "selectSectionPlaceholder": "Select section...",
       "questionTypeSelector": "Question Type",
       "types": {
+        "single": "Multiple Choice (Single Answer)",
         "mcq": "Multiple Choice (MCQ)",
         "trueFalse": "True / False",
         "text": "Essay / Text Answer"
@@ -1286,6 +1287,7 @@
         "explanation": "Answer Explanation",
         "hint": "Hint",
         "type": {
+          "single": "Multiple Choice (Single Answer)",
           "mcq": "Multiple Choice",
           "text": "Text Answer",
           "true/false": "True / False"

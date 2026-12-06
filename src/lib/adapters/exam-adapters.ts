@@ -6,6 +6,7 @@ import {
   BackendQuestion,
   QuestionClassificationBackend,
 } from "@/types/api-contracts";
+import { fromBackendQuestionType } from "@/lib/question-types";
 import { ExamComplaint } from "@/types/complaint";
 import {
   Exam,
@@ -100,7 +101,7 @@ export function mapBackendQuestionToFrontend(bq: BackendQuestion, locale: string
   let modelAnswer = "";
   if (bq.type === "true_false") {
     modelAnswer = bq.correct_answer ? "true" : "false";
-  } else if (bq.type === "multiple_choice") {
+  } else if (bq.type === "multiple_choice" || bq.type === "single_choice") {
     const correctOpt = bq.options?.find((o) => o.is_correct);
     modelAnswer = correctOpt
       ? String(correctOpt.id)
@@ -120,8 +121,7 @@ export function mapBackendQuestionToFrontend(bq: BackendQuestion, locale: string
     text: isEn ? opt.text.en || opt.text.ar : opt.text.ar || opt.text.en || "",
   }));
 
-  const frontendType: QuestionType =
-    bq.type === "multiple_choice" ? "mcq" : bq.type === "true_false" ? "true/false" : "text";
+  const frontendType: QuestionType = fromBackendQuestionType(bq.type);
 
   const questionKind: QuestionKind = mapBackendKindToFrontend(bq.classification);
 

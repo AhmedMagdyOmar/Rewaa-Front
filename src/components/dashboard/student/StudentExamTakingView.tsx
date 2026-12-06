@@ -244,6 +244,9 @@ export function StudentExamTakingView({
 
   const getQuestionTypeLabel = (type: string) => {
     switch (type) {
+      case "single_choice":
+      case "single":
+        return isAr ? "اختيار من متعدد (إجابة واحدة)" : "Multiple Choice (Single Answer)";
       case "multiple_choice":
       case "mcq":
         return isAr ? "اختيار من متعدد" : "Multiple Choice";
@@ -374,8 +377,8 @@ export function StudentExamTakingView({
             </div>
 
             {/* ── Option Selectors ─────────────────────────────────────────── */}
-            {/* 1. Multiple Choice (MCQ) Options */}
-            {currentQ.type === "multiple_choice" &&
+            {/* 1. Choice options (single_choice and multiple_choice: both one option id, per backend grading) */}
+            {(currentQ.type === "single_choice" || currentQ.type === "multiple_choice") &&
               currentQ.options &&
               currentQ.options.length > 0 && (
                 <div className="space-y-3 pt-2">
