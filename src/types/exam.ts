@@ -1,6 +1,6 @@
 // ─── Question Entity (standalone — future question-bank CRUD pages) ───────────
 
-export type QuestionType = "mcq" | "text" | "true/false";
+export type QuestionType = "single" | "mcq" | "text" | "true/false";
 
 export type QuestionKind =
   | "theoretical"
@@ -27,7 +27,7 @@ export interface Question {
   questionContent: string; // full markdown body
   modelAnswer: string;
   type: QuestionType;
-  options?: MCQOption[]; // only when type === "mcq"
+  options?: MCQOption[]; // only for choice types ("single" | "mcq")
   grade: number; // points awarded
   hint?: string;
   required: boolean; // default true

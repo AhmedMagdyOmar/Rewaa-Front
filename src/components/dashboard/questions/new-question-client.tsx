@@ -13,6 +13,7 @@ import { getErrorMessage } from "@/lib/api-utils";
 import { Question } from "@/types/exam";
 import type { StoreQuestionData } from "@/types/api-contracts";
 import { mapFrontendKindToBackend } from "@/lib/adapters/exam-adapters";
+import { isChoiceType, toBackendQuestionType } from "@/lib/question-types";
 
 export function NewQuestionClient() {
   const locale = useLocale();
@@ -37,12 +38,7 @@ export function NewQuestionClient() {
       const payload: StoreQuestionData = {
         title: { ar: newQuestion.questionName, en: newQuestion.questionName },
         body: { ar: newQuestion.questionContent, en: newQuestion.questionContent },
-        type:
-          newQuestion.type === "mcq"
-            ? "multiple_choice"
-            : newQuestion.type === "true/false"
-              ? "true_false"
-              : "essay",
+        type: toBackendQuestionType(newQuestion.type),
         difficulty: newQuestion.difficulty || "medium",
         classification: mapFrontendKindToBackend(newQuestion.questionType),
         score: Number(newQuestion.grade) || 1,
@@ -67,7 +63,7 @@ export function NewQuestionClient() {
         };
       } else if (newQuestion.type === "true/false") {
         payload.correct_answer = newQuestion.modelAnswer === "true";
-      } else if (newQuestion.type === "mcq" && newQuestion.options) {
+      } else if (isChoiceType(newQuestion.type) && newQuestion.options) {
         payload.options = newQuestion.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
           is_correct: opt.id === newQuestion.modelAnswer,

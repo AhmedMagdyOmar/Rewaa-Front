@@ -32,6 +32,7 @@ import { useProviderExam } from "@/hooks/use-exams";
 import { mapBackendExamToFrontend } from "@/lib/adapters/exam-adapters";
 import { getOptionLetter } from "@/lib/utils";
 import { QuestionDifficulty, QuestionKind } from "@/types/exam";
+import { isChoiceType } from "@/lib/question-types";
 
 interface ExamDetailsClientProps {
   examId: string;
@@ -267,7 +268,7 @@ export function ExamDetailsClient({ examId }: ExamDetailsClientProps) {
                           </div>
 
                           {/* MCQ Options if present */}
-                          {q.type === "mcq" && q.options && q.options.length > 0 && (
+                          {isChoiceType(q.type) && q.options && q.options.length > 0 && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                               {q.options.map((opt, optIdx) => {
                                 const letter = getOptionLetter(optIdx, locale);
@@ -297,7 +298,7 @@ export function ExamDetailsClient({ examId }: ExamDetailsClientProps) {
                           )}
 
                           {/* Model Answer for Non-MCQ */}
-                          {q.type !== "mcq" && q.modelAnswer && (
+                          {!isChoiceType(q.type) && q.modelAnswer && (
                             <div className="p-2.5 rounded-md bg-green-500/10 border border-green-500/30 text-xs text-green-700 space-y-1">
                               <span className="font-semibold block">
                                 {tDetails("questions.modelAnswer")}:

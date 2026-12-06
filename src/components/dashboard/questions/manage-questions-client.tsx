@@ -252,6 +252,9 @@ export function ManageQuestionsClient() {
                   ))
                 ) : (
                   <>
+                    <SelectItem value="single_choice">
+                      {tExams("questionDialog.types.single")}
+                    </SelectItem>
                     <SelectItem value="multiple_choice">
                       {tExams("questionDialog.types.mcq")}
                     </SelectItem>

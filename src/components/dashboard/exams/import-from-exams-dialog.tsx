@@ -28,6 +28,7 @@ import { useProviderExam } from "@/hooks/use-exams";
 import { mapBackendExamToFrontend } from "@/lib/adapters/exam-adapters";
 import { cn } from "@/lib/utils";
 import { Exam, ExamSection, Question } from "@/types/exam";
+import { questionTypeI18nKey } from "@/lib/question-types";
 
 interface ImportFromExamsDialogProps {
   open: boolean;
@@ -466,9 +467,7 @@ export function ImportFromExamsDialog({
                                         variant="outline"
                                         className="text-[9px] px-1.5 py-0 h-4 bg-background text-muted-foreground shrink-0"
                                       >
-                                        {tQ(
-                                          `types.${q.type === "mcq" ? "mcq" : q.type === "true/false" ? "trueFalse" : "text"}`,
-                                        )}
+                                        {tQ(`types.${questionTypeI18nKey(q.type)}`)}
                                       </Badge>
                                       <Badge
                                         variant="outline"

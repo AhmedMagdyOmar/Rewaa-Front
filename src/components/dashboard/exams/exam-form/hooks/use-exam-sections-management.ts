@@ -25,6 +25,7 @@ import { Exam, ExamSection, Question } from "@/types/exam";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isChoiceType, toBackendQuestionType } from "@/lib/question-types";
 import { ExamDialogType, ParentExamContext } from "../types";
 
 interface UseExamSectionsManagementProps {
@@ -201,12 +202,7 @@ export function useExamSectionsManagement({
       const payload: StoreQuestionData = {
         title: { ar: savedQuestion.questionName, en: savedQuestion.questionName },
         body: { ar: savedQuestion.questionContent, en: savedQuestion.questionContent },
-        type:
-          savedQuestion.type === "mcq"
-            ? "multiple_choice"
-            : savedQuestion.type === "true/false"
-              ? "true_false"
-              : "essay",
+        type: toBackendQuestionType(savedQuestion.type),
         difficulty: savedQuestion.difficulty || "medium",
         classification: mapFrontendKindToBackend(savedQuestion.questionType),
         score: Number(savedQuestion.grade) || 1,
@@ -234,7 +230,7 @@ export function useExamSectionsManagement({
         };
       } else if (savedQuestion.type === "true/false") {
         payload.correct_answer = savedQuestion.modelAnswer === "true";
-      } else if (savedQuestion.type === "mcq" && savedQuestion.options) {
+      } else if (isChoiceType(savedQuestion.type) && savedQuestion.options) {
         payload.options = savedQuestion.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
           is_correct: opt.id === savedQuestion.modelAnswer,

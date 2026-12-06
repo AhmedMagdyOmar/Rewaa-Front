@@ -587,7 +587,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                           {index + 1}
                         </span>
                         <Badge variant="outline" className="text-[10px] font-semibold">
-                          {q.type === "multiple_choice"
+                          {q.type === "multiple_choice" || q.type === "single_choice"
                             ? t("question.mcqBadge")
                             : t("question.tfBadge")}
                         </Badge>

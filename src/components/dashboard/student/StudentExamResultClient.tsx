@@ -1032,11 +1032,13 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                         )}
 
                         <Badge variant="secondary" className="text-[10px]">
-                          {q.type === "multiple_choice"
-                            ? tDetails("questions.type.mcq")
-                            : q.type === "true_false"
-                              ? tDetails("questions.type.true/false")
-                              : tDetails("questions.type.text")}
+                          {q.type === "single_choice"
+                            ? tDetails("questions.type.single")
+                            : q.type === "multiple_choice"
+                              ? tDetails("questions.type.mcq")
+                              : q.type === "true_false"
+                                ? tDetails("questions.type.true/false")
+                                : tDetails("questions.type.text")}
                         </Badge>
                       </div>
 
@@ -1071,86 +1073,88 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
                     {/* ── Question Answer Review Component ─────────────────────── */}
                     {/* Case 1: Multiple Choice Question */}
-                    {q.type === "multiple_choice" && q.options && q.options.length > 0 && (
-                      <div className="space-y-2 pt-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {q.options.map((opt, optIdx) => {
-                            const letter = getOptionLetter(optIdx, locale);
-                            const optText = getLocalizedString(opt.text);
-                            const isStudentSelection =
-                              Number(q.submitted_answer) === Number(opt.id);
-                            const isCorrectOpt = opt.is_correct === true;
+                    {(q.type === "multiple_choice" || q.type === "single_choice") &&
+                      q.options &&
+                      q.options.length > 0 && (
+                        <div className="space-y-2 pt-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {q.options.map((opt, optIdx) => {
+                              const letter = getOptionLetter(optIdx, locale);
+                              const optText = getLocalizedString(opt.text);
+                              const isStudentSelection =
+                                Number(q.submitted_answer) === Number(opt.id);
+                              const isCorrectOpt = opt.is_correct === true;
 
-                            let optionStyle = "bg-muted/30 border-border/50 text-foreground/80";
+                              let optionStyle = "bg-muted/30 border-border/50 text-foreground/80";
 
-                            if (isStudentSelection) {
-                              if (hasRevealedAnswers) {
-                                optionStyle = isCorrectOpt
-                                  ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-800 font-semibold"
-                                  : "bg-rose-500/15 border-rose-500/50 text-rose-800 font-semibold";
-                              } else {
-                                optionStyle = isCorrect
-                                  ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-800 font-semibold"
-                                  : isIncorrect
-                                    ? "bg-rose-500/15 border-rose-500/50 text-rose-800 font-semibold"
-                                    : "bg-primary/10 border-primary/40 text-primary font-semibold";
+                              if (isStudentSelection) {
+                                if (hasRevealedAnswers) {
+                                  optionStyle = isCorrectOpt
+                                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-800 font-semibold"
+                                    : "bg-rose-500/15 border-rose-500/50 text-rose-800 font-semibold";
+                                } else {
+                                  optionStyle = isCorrect
+                                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-800 font-semibold"
+                                    : isIncorrect
+                                      ? "bg-rose-500/15 border-rose-500/50 text-rose-800 font-semibold"
+                                      : "bg-primary/10 border-primary/40 text-primary font-semibold";
+                                }
+                              } else if (hasRevealedAnswers && isCorrectOpt) {
+                                optionStyle =
+                                  "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 font-medium";
                               }
-                            } else if (hasRevealedAnswers && isCorrectOpt) {
-                              optionStyle =
-                                "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 font-medium";
-                            }
 
-                            return (
-                              <div
-                                key={opt.id}
-                                className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors ${optionStyle}`}
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="size-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 bg-muted border border-border/80 text-foreground/80">
-                                    {letter}
-                                  </span>
-                                  {isStudentSelection ? (
-                                    isCorrect ? (
+                              return (
+                                <div
+                                  key={opt.id}
+                                  className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors ${optionStyle}`}
+                                >
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="size-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 bg-muted border border-border/80 text-foreground/80">
+                                      {letter}
+                                    </span>
+                                    {isStudentSelection ? (
+                                      isCorrect ? (
+                                        <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                                      ) : isIncorrect ? (
+                                        <XCircle className="size-4 text-rose-600 shrink-0" />
+                                      ) : (
+                                        <span className="size-3.5 rounded-full bg-primary/20 border border-primary shrink-0" />
+                                      )
+                                    ) : hasRevealedAnswers && isCorrectOpt ? (
                                       <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                                    ) : isIncorrect ? (
-                                      <XCircle className="size-4 text-rose-600 shrink-0" />
                                     ) : (
-                                      <span className="size-3.5 rounded-full bg-primary/20 border border-primary shrink-0" />
-                                    )
-                                  ) : hasRevealedAnswers && isCorrectOpt ? (
-                                    <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
-                                  ) : (
-                                    <span className="size-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
-                                  )}
-                                  <span className="truncate">{optText}</span>
-                                </div>
+                                      <span className="size-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
+                                    )}
+                                    <span className="truncate">{optText}</span>
+                                  </div>
 
-                                <div className="flex items-center gap-1 shrink-0">
-                                  {isStudentSelection && (
-                                    <span
-                                      className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-                                        isCorrect
-                                          ? "bg-emerald-600 text-white"
-                                          : isIncorrect
-                                            ? "bg-rose-600 text-white"
-                                            : "bg-primary text-white"
-                                      }`}
-                                    >
-                                      {t("questions.studentSelected")}
-                                    </span>
-                                  )}
-                                  {hasRevealedAnswers && isCorrectOpt && !isStudentSelection && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white">
-                                      {t("questions.correctChoice")}
-                                    </span>
-                                  )}
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {isStudentSelection && (
+                                      <span
+                                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                          isCorrect
+                                            ? "bg-emerald-600 text-white"
+                                            : isIncorrect
+                                              ? "bg-rose-600 text-white"
+                                              : "bg-primary text-white"
+                                        }`}
+                                      >
+                                        {t("questions.studentSelected")}
+                                      </span>
+                                    )}
+                                    {hasRevealedAnswers && isCorrectOpt && !isStudentSelection && (
+                                      <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white">
+                                        {t("questions.correctChoice")}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
                     {/* Case 2: True / False Question */}
                     {q.type === "true_false" && (
