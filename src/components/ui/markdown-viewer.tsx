@@ -1,7 +1,15 @@
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { isHtml, sanitizeRichHtml } from "@/lib/rich-content";
+
+// Markdown from MDXEditor may embed inline HTML (e.g. <u> for underline): parse it, then sanitize.
+const markdownSanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), "u"],
+};
 
 interface MarkdownViewerProps {
   content: string;
@@ -32,7 +40,12 @@ export function MarkdownViewer({ content, className, isRtl = false }: MarkdownVi
   }
   return (
     <div dir={isRtl ? "rtl" : "ltr"} className={classes}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, markdownSanitizeSchema]]}
+      >
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }
