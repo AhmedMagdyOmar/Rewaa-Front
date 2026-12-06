@@ -1729,6 +1729,7 @@
     }
   },
   "editor": {
+    "parseError": "Some content could not be displayed in the editor. Saving may overwrite it.",
     "contentArea": {
       "editableMarkdown": "Editable Markdown"
     },

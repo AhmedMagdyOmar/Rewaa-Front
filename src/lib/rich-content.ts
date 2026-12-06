@@ -1,4 +1,5 @@
 import DOMPurify from "isomorphic-dompurify";
+import TurndownService from "turndown";
 
 /**
  * Rich fields are stored in two formats: HTML (Filament RichEditor in the admin panel)
@@ -136,4 +137,47 @@ export function toPlainText(value: string | null | undefined): string {
     .replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=[\s).,!?:;]|$)/g, "$1$2")
     .replace(/\*\*|__/g, "");
   return s.replace(/\s+/g, " ").trim();
+}
+
+let turndown: TurndownService | null = null;
+function getTurndown(): TurndownService {
+  if (turndown) return turndown;
+  const td = new TurndownService({
+    headingStyle: "atx",
+    bulletListMarker: "-",
+    emDelimiter: "*",
+    strongDelimiter: "**",
+    codeBlockStyle: "fenced",
+  });
+  td.addRule("underline", {
+    filter: ["u"],
+    replacement: (content) => (content.trim() ? `<u>${content}</u>` : content),
+  });
+  td.addRule("strikethrough", {
+    filter: (node) => ["S", "DEL", "STRIKE"].includes(node.nodeName),
+    replacement: (content) => (content.trim() ? `~~${content}~~` : content),
+  });
+  // Empty paragraphs (<p></p>, <p><br></p>, <p>&nbsp;</p>) would otherwise yield junk blank blocks.
+  td.addRule("emptyParagraph", {
+    filter: (node) =>
+      node.nodeName === "P" &&
+      (node.textContent ?? "").replace(/[\s\u00a0]+/g, "") === "" &&
+      !node.querySelector("img"),
+    replacement: () => "",
+  });
+  turndown = td;
+  return td;
+}
+
+/**
+ * Convert admin-authored (Filament) HTML to Markdown for MDXEditor.
+ * Needs a DOM: call from client components only. dir/style/class attributes are dropped.
+ */
+export function htmlToMarkdown(html: string): string {
+  if (!html) return "";
+  const prepared = html.replace(/&nbsp;|\u00a0/g, " ");
+  return getTurndown()
+    .turndown(prepared)
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
