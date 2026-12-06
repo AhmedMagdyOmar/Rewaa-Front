@@ -19,6 +19,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import * as React from "react";
+import { toPlainText } from "@/lib/rich-content";
 
 export function renderSubjectIcon(subjectName: string, className = "size-3.5"): React.ReactNode {
   if (subjectName.includes("فيزياء")) return <Atom className={className} />;
@@ -182,7 +183,7 @@ export function StudentAvailableCourseCard({
           )}
           {description && (
             <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed font-normal">
-              {description}
+              {toPlainText(description)}
             </p>
           )}
         </div>

@@ -9,6 +9,7 @@ import { Link } from "@/i18n/routing";
 import { ArrowRight, ExternalLink, Megaphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { toPlainText } from "@/lib/rich-content";
 
 export function StudentRecentAnnouncement() {
   const t = useTranslations("studentDashboard.announcement");
@@ -90,7 +91,7 @@ export function StudentRecentAnnouncement() {
         {/* Description */}
         {description && (
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-3">
-            {description}
+            {toPlainText(description)}
           </p>
         )}
 

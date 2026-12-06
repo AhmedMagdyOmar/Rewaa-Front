@@ -303,7 +303,9 @@ export function ExamDetailsClient({ examId }: ExamDetailsClientProps) {
                               <span className="font-semibold block">
                                 {tDetails("questions.modelAnswer")}:
                               </span>
-                              <p className="font-medium">{q.modelAnswer}</p>
+                              <div className="font-medium">
+                                <MarkdownViewer content={q.modelAnswer} isRtl={isRtl} />
+                              </div>
                             </div>
                           )}
 

@@ -32,6 +32,7 @@ import { useGradeExamAttempt, useProviderExamAttempt } from "@/hooks/use-exams";
 import { getErrorMessage } from "@/lib/api-utils";
 import { getOptionLetter } from "@/lib/utils";
 import { BackendExamAttemptQuestion } from "@/types/api-contracts";
+import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 
 interface ExamGradingClientProps {
   examId: string;
@@ -437,9 +438,9 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                       <div className="space-y-1">
                         <h4 className="text-sm font-bold text-foreground">{questionTitle}</h4>
                         {questionBody && questionBody !== questionTitle && (
-                          <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                            {questionBody}
-                          </p>
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            <MarkdownViewer content={questionBody} isRtl={isAr} />
+                          </div>
                         )}
                       </div>
 
@@ -467,9 +468,9 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                             <BookOpen className="size-3.5" />
                             {t("question.modelAnswer")}
                           </span>
-                          <p className="text-xs text-foreground/80 whitespace-pre-wrap leading-relaxed">
-                            {modelAnswer}
-                          </p>
+                          <div className="text-xs text-foreground/80 leading-relaxed">
+                            <MarkdownViewer content={modelAnswer} isRtl={isAr} />
+                          </div>
                         </div>
                       )}
                     </div>
