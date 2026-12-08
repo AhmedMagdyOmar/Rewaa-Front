@@ -20,6 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: process.env.NEXT_PUBLIC_API_URL,
     title: "Rewaa",
     description: "Rewaa Educational Platform",
+    // The dashboard is behind login; public pages live on rewaaedu.com.
+    robots: { index: false, follow: false },
   };
 }
 
