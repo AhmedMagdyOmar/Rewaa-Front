@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/ahmedmagdyomar/rewaa-front:latest
+    image: ghcr.io/ahmedmagdyomar/rewaa-front:${IMAGE_TAG:-latest}
     container_name: rewaa-app
     restart: always
     environment:
