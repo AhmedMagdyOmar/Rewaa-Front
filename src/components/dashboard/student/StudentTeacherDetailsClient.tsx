@@ -84,6 +84,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
   // Fetch teacher's courses
   const { data, isLoading: isCoursesLoading } = useExploreCourses({
     instructor_id: teacherId,
+    include_enrolled: true,
     search: searchQuery || undefined,
     sort: sortBy || undefined,
     educational_stage_id: gradeFilter ? Number(gradeFilter) : undefined,
