@@ -10,9 +10,42 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
+# Serialize production deploys: two merges raced on container recreate before.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
+  verify:
+    name: Lint & Type-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type-check
+        run: pnpm type-check
+
   build-and-push:
     name: Build & Push Docker Image
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -77,7 +110,12 @@ jobs:
             # Authenticate with GHCR using the current workflow token
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            # Pull the latest image
+            # Deploy the immutable commit tag (same format as docker/metadata-action type=sha,format=short).
+            # Requires docker-compose.prod.yml on the droplet to use image: ...:${IMAGE_TAG:-latest}
+            # (see audit/runbooks/p1-infra.md). Until then compose ignores IMAGE_TAG and uses :latest.
+            export IMAGE_TAG="sha-$(echo '${{ github.sha }}' | cut -c1-7)"
+            echo "Deploying image tag: $IMAGE_TAG"
+
             docker compose -f docker-compose.prod.yml pull
 
             # Recreate containers with zero unnecessary downtime
