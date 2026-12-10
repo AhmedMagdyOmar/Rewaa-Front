@@ -18,7 +18,11 @@ export const exploreCoursesService = {
     return api<ExploreCoursesListResponse>({
       url: "/api/website/courses",
       method: "GET",
-      params,
+      // Laravel's `boolean` rule rejects the string "true", so send 1.
+      params: params && {
+        ...params,
+        include_enrolled: params.include_enrolled ? 1 : undefined,
+      },
     });
   },
 

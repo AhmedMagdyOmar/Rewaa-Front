@@ -1541,7 +1541,7 @@ export interface MyCoursesOptions {
 /** Matches AvailableCourseResource from GET /api/website/courses */
 export interface AvailableCourse {
   id: number;
-  is_enrolled: boolean; // always false — backend filters enrolled courses out
+  is_enrolled: boolean; // false unless the request sets include_enrolled=1
   has_pending_order?: boolean;
   has_unpaid_order?: boolean;
   title: Record<string, string>; // { ar: "...", en: "..." }
@@ -1577,6 +1577,8 @@ export interface ExploreCoursesFilterParams {
   subject_id?: number | string;
   instructor_id?: number | string;
   category?: string;
+  /** Also return courses the student is already enrolled in (flagged with is_enrolled). */
+  include_enrolled?: boolean;
   page?: number;
   per_page?: number;
 }

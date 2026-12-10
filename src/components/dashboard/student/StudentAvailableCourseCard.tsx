@@ -55,6 +55,7 @@ export function StudentAvailableCourseCard({
   hasPendingOrder = false,
 }: StudentAvailableCourseCardProps) {
   const locale = useLocale();
+  const enrolled = isEnrolled || Boolean(course.is_enrolled);
   const isAr = locale === "ar";
   const tCourses = useTranslations("courses");
   const tStudent = useTranslations("studentDashboard.latestCourses");
@@ -257,14 +258,14 @@ export function StudentAvailableCourseCard({
         <Button
           asChild
           variant={
-            isEnrolled
+            enrolled
               ? "outline"
               : hasPendingOrder || course.has_pending_order
                 ? "secondary"
                 : "default"
           }
           className={`mt-3.5 w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer ${
-            isEnrolled
+            enrolled
               ? "border-primary text-primary hover:bg-primary/10"
               : hasPendingOrder || course.has_pending_order
                 ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20"
@@ -272,7 +273,7 @@ export function StudentAvailableCourseCard({
           }`}
         >
           <Link href={targetHref}>
-            {isEnrolled ? (
+            {enrolled ? (
               <span>{tStudent("goToCourse")}</span>
             ) : hasPendingOrder || course.has_pending_order ? (
               <span className="flex items-center justify-center gap-1.5">
