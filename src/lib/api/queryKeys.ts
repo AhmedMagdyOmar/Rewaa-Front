@@ -157,7 +157,8 @@ export const queryKeys = {
       [...queryKeys.student.all, "orders", filters ?? {}] as const,
     orderDetail: (orderId: number | string) =>
       [...queryKeys.student.all, "order", orderId] as const,
-    paymentAccounts: () => [...queryKeys.student.all, "paymentAccounts"] as const,
+    paymentAccounts: (orderId: number | string) =>
+      [...queryKeys.student.all, "paymentAccounts", orderId] as const,
   },
 
   // Public / Shared Website Keys
