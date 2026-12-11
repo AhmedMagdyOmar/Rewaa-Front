@@ -50,11 +50,16 @@ export const profileService = {
       }
     }
 
+    // Laravel only parses multipart bodies on POST, so FormData is sent as POST
+    // with method spoofing. Callers may hand us a ready-made FormData (no _method).
+    if (payload instanceof FormData && !payload.has("_method")) {
+      payload.append("_method", "PUT");
+    }
+
     const res = await api<{ user: BackendProviderProfile } | BackendProviderProfile>({
       url: "/api/dashboard/provider/profile",
       method: payload instanceof FormData ? "POST" : "PUT",
       data: payload,
-      headers: payload instanceof FormData ? { "Content-Type": "multipart/form-data" } : undefined,
     });
 
     if ("user" in res) return res.user;
