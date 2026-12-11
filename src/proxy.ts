@@ -49,6 +49,20 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${currentLocale}/auth/login`, request.url));
   }
 
+  // 1b. Expired session: clear stale auth cookies and let the login page render
+  if (isAuthPage && request.nextUrl.searchParams.has("session_expired")) {
+    for (const name of [
+      process.env.COOKIE_NAME || "rewaa_auth",
+      "rewaa_role",
+      "rewaa_auth_token",
+      "rewaa_provider_token",
+      "rewaa_student_token",
+    ]) {
+      response.cookies.delete(name);
+    }
+    return response;
+  }
+
   // 2. Authenticated user trying to access login/register pages
   if (hasAuthCookie && isAuthPage) {
     const targetDashboard = userRole === "student" ? "/student-dashboard" : "/dashboard";

@@ -81,6 +81,7 @@
       "student": "Student"
     },
     "login": {
+      "sessionExpired": "Your session expired, please sign in again",
       "title": "Login",
       "subtitle": "Enter your credentials to access your account",
       "submitText": "Log in",

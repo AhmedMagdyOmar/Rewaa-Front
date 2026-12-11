@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { authTokens } from "./auth-token";
+import { routing } from "@/i18n/routing";
 import type { ApiResponse } from "@/types/api-contracts";
 
 export interface CustomAxiosError extends AxiosError {
@@ -72,6 +73,31 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+let isRedirectingToLogin = false;
+
+/**
+ * Clears stale auth state and sends the user to the login page once,
+ * regardless of how many concurrent requests return 401.
+ */
+function handleSessionExpired(requestUrl: string) {
+  const pathname = window.location.pathname;
+  const segments = pathname.split("/");
+  const firstSegment = segments[1];
+  const locale = (routing.locales as readonly string[]).includes(firstSegment)
+    ? firstSegment
+    : routing.defaultLocale;
+  const isAuthPage = pathname.replace(/^\/(ar|en)/, "").startsWith("/auth");
+
+  if (isRedirectingToLogin || requestUrl.includes("/auth/") || isAuthPage) return;
+  isRedirectingToLogin = true;
+
+  authTokens.clearToken("general");
+  for (const name of ["rewaa_auth", "rewaa_role"]) {
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+  }
+  window.location.replace(`/${locale}/auth/login?session_expired=1`);
+}
+
 /**
  * Response Interceptor:
  * 1. Unwraps Laravel standard ApiResponse envelope: { status, message, data }.
@@ -123,10 +149,10 @@ axiosInstance.interceptors.response.use(
       // 401 Unauthorized - Expired or invalid token
       if (status === 401) {
         if (typeof window !== "undefined") {
-          // Optional: Dispatched event or callback can be registered here
           window.dispatchEvent(
             new CustomEvent("rewaa:unauthorized", { detail: { url: error.config?.url } }),
           );
+          handleSessionExpired(error.config?.url || "");
         }
       }
     }

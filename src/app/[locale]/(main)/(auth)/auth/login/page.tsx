@@ -14,10 +14,11 @@ import { Link, useRouter } from "@/i18n/routing";
 import { getErrorMessage } from "@/lib/api-utils";
 import { authService } from "@/lib/api/auth-service";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { authTokens } from "@/lib/auth-token";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -46,6 +47,15 @@ export default function LoginPage() {
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => {
+    const expired = new URLSearchParams(window.location.search).has("session_expired");
+    // Proxy already cleared the cookies; also drop stale tokens kept in localStorage.
+    if (expired) authTokens.clearToken("general");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSessionExpired(expired);
+  }, []);
 
   const handleSubmit = async (values: LoginFormValues) => {
     setIsSubmitting(true);
@@ -83,6 +93,11 @@ export default function LoginPage() {
         <CardHeader className="text-center pb-4 pt-6">
           <CardTitle className="text-3xl font-bold tracking-tight">{t("title")}</CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
+          {sessionExpired && (
+            <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+              {t("sessionExpired")}
+            </p>
+          )}
         </CardHeader>
 
         <CardContent>
