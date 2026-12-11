@@ -91,15 +91,16 @@ export const studentOrdersService = {
   },
 
   /**
-   * Get active payment accounts for checkout bank transfer
-   * GET /api/website/payment-accounts
+   * Get the payment accounts the given order can be paid to
+   * GET /api/website/payment-accounts?order_id=
    */
-  async getPaymentAccounts(): Promise<BackendPaymentAccount[]> {
+  async getPaymentAccounts(orderId: number | string): Promise<BackendPaymentAccount[]> {
     const res = await api<
       StudentPaymentAccountsResponse | { data: BackendPaymentAccount[] } | BackendPaymentAccount[]
     >({
       url: "/api/website/payment-accounts",
       method: "GET",
+      params: { order_id: orderId },
     });
 
     if (Array.isArray(res)) {

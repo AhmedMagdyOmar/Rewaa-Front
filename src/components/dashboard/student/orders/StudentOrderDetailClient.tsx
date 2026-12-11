@@ -62,8 +62,11 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
     refetch: refetchOrder,
   } = useStudentOrder(orderId);
 
-  // Fetch payment accounts for manual bank transfer
-  const { data: paymentAccounts = [] } = useStudentPaymentAccounts();
+  // Fetch the payment accounts of this order's provider (only once the order is known and payable)
+  const { data: paymentAccounts = [] } = useStudentPaymentAccounts(
+    order?.id,
+    order?.status === "awaiting_payment" || order?.status === "rejected",
+  );
 
   // Fetch live student wallet
   const { data: walletData } = useStudentWebsiteWallet();

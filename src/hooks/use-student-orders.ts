@@ -38,10 +38,11 @@ export function useStudentOrder(orderId: number | string | undefined) {
 /**
  * Fetch available payment accounts for manual bank transfer
  */
-export function useStudentPaymentAccounts() {
+export function useStudentPaymentAccounts(orderId: number | string | undefined, enabled = true) {
   return useQuery<BackendPaymentAccount[]>({
-    queryKey: queryKeys.student.paymentAccounts(),
-    queryFn: () => studentOrdersService.getPaymentAccounts(),
+    queryKey: queryKeys.student.paymentAccounts(orderId ?? ""),
+    queryFn: () => studentOrdersService.getPaymentAccounts(orderId as number | string),
+    enabled: enabled && orderId !== undefined && orderId !== "",
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
