@@ -2540,7 +2540,86 @@
     "tabs": {
       "platformSettings": "Platform Settings",
       "platformInfo": "Platform Information",
-      "announcements": "Announcements"
+      "announcements": "Announcements",
+      "paymentAccounts": "Payment accounts"
+    },
+    "paymentAccounts": {
+      "title": "Payment accounts",
+      "subtitle": "Accounts students transfer money to when paying manually (Vodafone Cash, InstaPay, bank transfer).",
+      "add": "Add account",
+      "loading": "Loading payment accounts...",
+      "noActiveWarning": "No active payment account. Students cannot pay by transfer until at least one account is active.",
+      "empty": {
+        "title": "No payment accounts yet",
+        "description": "Students cannot pay by bank or wallet transfer until you add at least one payment account. Add your Vodafone Cash, InstaPay or bank details so they know where to send the money."
+      },
+      "types": {
+        "vodafone_cash": "Vodafone Cash",
+        "instapay": "InstaPay",
+        "bank_account": "Bank account",
+        "other": "Other"
+      },
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "number": "Number / Account",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "actions": {
+        "edit": "Edit",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "delete": "Delete"
+      },
+      "toasts": {
+        "created": "Payment account added",
+        "updated": "Payment account updated",
+        "deleted": "Payment account deleted",
+        "activated": "Payment account activated",
+        "deactivated": "Payment account deactivated"
+      },
+      "deleteDialog": {
+        "title": "Delete payment account",
+        "description": "Are you sure you want to delete \"{name}\"? Students will no longer see it when paying by transfer.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      },
+      "dialog": {
+        "titleAdd": "Add payment account",
+        "titleEdit": "Edit payment account",
+        "description": "Students see the name, number and instructions when they pay by transfer.",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "fields": {
+        "type": "Account type",
+        "typeLocked": "The type cannot be changed after creation.",
+        "nameAr": "Display name (Arabic)",
+        "nameEn": "Display name (English)",
+        "namePlaceholder": "مثال: فودافون كاش",
+        "namePlaceholderEn": "e.g. Vodafone Cash",
+        "numberOrAccount": "Number / account",
+        "accountNumber": "Account number",
+        "instapayUsername": "InstaPay username (optional)",
+        "paymentLink": "Payment link (optional)",
+        "bankName": "Bank name",
+        "accountHolder": "Account holder name",
+        "iban": "IBAN (optional)",
+        "swift": "SWIFT code (optional)",
+        "branch": "Branch (optional)",
+        "instructionsAr": "Instructions for students (Arabic, optional)",
+        "instructionsEn": "Instructions for students (English, optional)",
+        "instructionsPlaceholder": "مثال: أرسل المبلغ ثم ارفع صورة الإيصال",
+        "active": "Active",
+        "activeHint": "Only active accounts are shown to students."
+      },
+      "validation": {
+        "required": "This field is required",
+        "url": "Enter a valid link starting with http:// or https://"
+      }
     },
     "teachers": {
       "title": "Teachers",
