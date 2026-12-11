@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Settings, Info, Megaphone } from "lucide-react";
+import { Settings, Info, Megaphone, CreditCard } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TeachersSection } from "@/components/dashboard/settings/teachers-section";
 import { AssistantsSection } from "@/components/dashboard/settings/assistants-section";
 import { GradesSection } from "@/components/dashboard/settings/grades-section";
 import { SubjectsSection } from "@/components/dashboard/settings/subjects-section";
 import { AnnouncementsSection } from "@/components/dashboard/settings/announcements-section";
+import { PaymentAccountsSection } from "@/components/dashboard/settings/payment-accounts-section";
 import { PlatformInfoTab } from "@/components/dashboard/settings/platform-info/platform-info-tab";
 import { useProviderRole } from "@/hooks/use-provider-role";
 import { useCan } from "@/hooks/use-can";
@@ -18,6 +19,9 @@ export default function SettingsPage() {
   const { isAdmin, isTeacher } = useProviderRole();
   // Center instructors are also user_type "teacher" but lack provider_admins:read.
   const canManageAssistants = useCan(AUTHORITIES.assistant.read);
+  // Payment accounts: students transfer to these for manual payments. Gated by the backend authority
+  // (center instructors and assistants without it never see the tab).
+  const canSeePaymentAccounts = useCan(AUTHORITIES.paymentAccount.read);
 
   return (
     <div className="space-y-6">
@@ -27,9 +31,11 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
-      {/* 3 Tabs Selector */}
+      {/* Tabs Selector */}
       <Tabs defaultValue="platform-settings" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 max-w-md">
+        <TabsList
+          className={`grid w-full ${canSeePaymentAccounts ? "grid-cols-4 max-w-2xl" : "grid-cols-3 max-w-md"}`}
+        >
           <TabsTrigger value="platform-settings" className="gap-2">
             <Settings className="size-4 shrink-0" />
             <span>{t("tabs.platformSettings")}</span>
@@ -42,6 +48,12 @@ export default function SettingsPage() {
             <Megaphone className="size-4 shrink-0" />
             <span>{t("tabs.announcements")}</span>
           </TabsTrigger>
+          {canSeePaymentAccounts && (
+            <TabsTrigger value="payment-accounts" className="gap-2">
+              <CreditCard className="size-4 shrink-0" />
+              <span>{t("tabs.paymentAccounts")}</span>
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* Tab 1: Platform Settings */}
@@ -68,6 +80,13 @@ export default function SettingsPage() {
         <TabsContent value="announcements">
           <AnnouncementsSection />
         </TabsContent>
+
+        {/* Tab 4: Payment Accounts */}
+        {canSeePaymentAccounts && (
+          <TabsContent value="payment-accounts">
+            <PaymentAccountsSection />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

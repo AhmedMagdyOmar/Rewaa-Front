@@ -30,15 +30,25 @@ export interface PaymentFilterParams {
   per_page?: number;
 }
 
+export type PaymentAccountType = "vodafone_cash" | "instapay" | "bank_account" | "other";
+
 export interface StorePaymentAccountData {
-  type: string;
+  type: PaymentAccountType;
   account_name: Record<string, string>;
-  account_number: string;
+  account_number?: string | null;
+  instapay_username?: string | null;
+  payment_link?: string | null;
+  bank_name?: string | null;
+  account_holder_name?: string | null;
+  iban?: string | null;
+  swift_code?: string | null;
+  branch_name?: string | null;
   instructions?: Record<string, string>;
-  is_active?: boolean;
+  is_active: boolean;
 }
 
-export type UpdatePaymentAccountData = Partial<StorePaymentAccountData>;
+// The backend update request validates the full payload (type must stay unchanged).
+export type UpdatePaymentAccountData = StorePaymentAccountData;
 
 export interface RejectPaymentData {
   rejection_reason: string;
@@ -203,7 +213,7 @@ export const billingService = {
 
   // Payment Accounts (Provider Setup)
   async getPaymentAccounts(): Promise<BackendPaymentAccount[]> {
-    const res = await api<{ accounts: BackendPaymentAccount[] } | BackendPaymentAccount[]>({
+    const res = await api<{ payment_accounts: BackendPaymentAccount[] } | BackendPaymentAccount[]>({
       url: "/api/dashboard/provider/payment-accounts",
       method: "GET",
     });
@@ -211,21 +221,18 @@ export const billingService = {
     if (Array.isArray(res)) {
       return res;
     }
-    if ("accounts" in res) {
-      return res.accounts;
-    }
-    return [];
+    return res.payment_accounts ?? [];
   },
 
   async createPaymentAccount(data: StorePaymentAccountData): Promise<BackendPaymentAccount> {
-    const res = await api<{ account: BackendPaymentAccount } | BackendPaymentAccount>({
+    const res = await api<{ payment_account: BackendPaymentAccount } | BackendPaymentAccount>({
       url: "/api/dashboard/provider/payment-accounts",
       method: "POST",
       data,
     });
 
-    if ("account" in res) {
-      return res.account;
+    if ("payment_account" in res) {
+      return res.payment_account;
     }
     return res as BackendPaymentAccount;
   },
@@ -234,14 +241,14 @@ export const billingService = {
     accountId: number | string,
     data: UpdatePaymentAccountData,
   ): Promise<BackendPaymentAccount> {
-    const res = await api<{ account: BackendPaymentAccount } | BackendPaymentAccount>({
+    const res = await api<{ payment_account: BackendPaymentAccount } | BackendPaymentAccount>({
       url: `/api/dashboard/provider/payment-accounts/${accountId}`,
       method: "PUT",
       data,
     });
 
-    if ("account" in res) {
-      return res.account;
+    if ("payment_account" in res) {
+      return res.payment_account;
     }
     return res as BackendPaymentAccount;
   },

@@ -1205,6 +1205,17 @@ export interface BackendPaymentAccount {
   type_label?: string;
   account_name: Record<string, string>;
   account_number: string;
+  instapay_username?: string | null;
+  payment_link?: string | null;
+  bank_details?: {
+    bank_name?: string | null;
+    account_holder_name?: string | null;
+    account_number?: string | null;
+    iban?: string | null;
+    swift_code?: string | null;
+    branch_name?: string | null;
+  } | null;
+  owner?: "platform" | "provider";
   instructions?: Record<string, string> | null;
   is_active: boolean;
   created_at: string;

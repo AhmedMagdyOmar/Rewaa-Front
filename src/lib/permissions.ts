@@ -63,6 +63,12 @@ export const AUTHORITIES = {
     update: "provider_announcements:update",
     delete: "provider_announcements:delete",
   },
+  paymentAccount: {
+    read: "provider_payment_accounts:read",
+    create: "provider_payment_accounts:create",
+    update: "provider_payment_accounts:update",
+    delete: "provider_payment_accounts:delete",
+  },
   finance: {
     readOrders: "provider_orders:read",
     readPayments: "provider_payments:read",
