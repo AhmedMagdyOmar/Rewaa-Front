@@ -39,7 +39,7 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
   const [triesAllowed, setTriesAllowed] = useState<number>(1);
   const [durationMinutes, setDurationMinutes] = useState<number>(30);
   const [passingPercentage, setPassingPercentage] = useState<number>(60);
-  const [numberOfQuestions, setNumberOfQuestions] = useState<number>(10);
+  const [numberOfQuestions, setNumberOfQuestions] = useState<number | null>(null);
 
   // Academic Info
   const [grade, setGrade] = useState("");
@@ -54,6 +54,8 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
   const [randomizeMCQChoices, setRandomizeMCQChoices] = useState(false);
 
   // Template & Public Status
+  // Preserve the exam's active flag on update (new exams start active)
+  const [isActive, setIsActive] = useState<boolean>(true);
   const [isPublic, setIsPublic] = useState<boolean>(false);
   const [isTemplate, setIsTemplate] = useState<boolean>(true);
   const [coursesCount, setCoursesCount] = useState<number>(0);
@@ -97,10 +99,11 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
           initialBackendExam.description?.en ||
           "",
       );
-      setTriesAllowed(initialBackendExam.max_attempts || 1);
-      setDurationMinutes(initialBackendExam.duration_minutes || 30);
+      setTriesAllowed(initialBackendExam.max_attempts ?? 1);
+      setDurationMinutes(initialBackendExam.duration_minutes ?? 30);
       setPassingPercentage(initialBackendExam.passing_percentage ?? 60);
-      setNumberOfQuestions(initialBackendExam.questions_limit || 10);
+      setNumberOfQuestions(initialBackendExam.questions_limit ?? null);
+      setIsActive(initialBackendExam.is_active ?? true);
 
       const stageIdStr = String(initialBackendExam.educational_stage_id || "");
       setGrade(stageIdStr);
@@ -132,7 +135,8 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
       setTriesAllowed(initialData.triesAllowed);
       setDurationMinutes(initialData.durationMinutes);
       setPassingPercentage(initialData.passingPercentage);
-      setNumberOfQuestions(initialData.numberOfQuestions);
+      // initialData.numberOfQuestions is a question count, not the limit
+      setNumberOfQuestions(null);
       setGrade(initialData.grade);
       setSubject(initialData.subject);
       setTeacherName(initialData.teacherName);
@@ -219,8 +223,8 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
       description: description.trim()
         ? { ar: description.trim(), en: description.trim() }
         : undefined,
-      educational_stage_id: Number(grade) || 1,
-      subject_id: Number(subject) || 1,
+      educational_stage_id: Number(grade),
+      subject_id: Number(subject),
       ...(requiresInstructor && instId ? { instructor_id: instId } : {}),
       course_id: initialBackendExam?.course_id ?? null,
       course_section_id: initialBackendExam?.course_section_id ?? null,
@@ -229,15 +233,28 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
       is_template: isTemplate,
       is_public: isPublic,
       classification: category,
-      duration_minutes: Number(durationMinutes) || 30,
-      passing_percentage: Number(passingPercentage) || 60,
-      max_attempts: Number(triesAllowed) || 1,
-      questions_limit: Number(numberOfQuestions) || 10,
+      duration_minutes: Number(durationMinutes),
+      passing_percentage: Number(passingPercentage),
+      max_attempts: Number(triesAllowed),
+      // null = all questions
+      questions_limit: numberOfQuestions && numberOfQuestions > 0 ? numberOfQuestions : null,
       show_correct_answers_after_submission: showModelAnswers,
       shuffle_questions: randomizeQuestionsOrder,
       shuffle_answer_options: randomizeMCQChoices,
-      is_active: true,
+      is_active: isActive,
     };
+  };
+
+  const validateAcademicInfo = (): boolean => {
+    if (!Number(grade)) {
+      toast.error(t("form.validation.stageRequired"));
+      return false;
+    }
+    if (!Number(subject)) {
+      toast.error(t("form.validation.subjectRequired"));
+      return false;
+    }
+    return true;
   };
 
   const handleProceedToStep2 = async () => {
@@ -247,6 +264,8 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
       );
       return;
     }
+
+    if (!validateAcademicInfo()) return;
 
     const requiresInstructor = optionsData?.requires_instructor_selection ?? true;
     if (requiresInstructor && !teacherName) {
@@ -290,6 +309,8 @@ export function useExamForm({ mode, initialExamId, initialData }: UseExamFormPro
       );
       return;
     }
+
+    if (!validateAcademicInfo()) return;
 
     try {
       const payload = buildStorePayload();

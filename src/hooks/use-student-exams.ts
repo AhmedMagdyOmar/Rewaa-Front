@@ -113,6 +113,12 @@ export function useSaveExamAnswer() {
       questionId: number | string;
       payload: SaveExamAnswerPayload;
     }) => studentExamsService.saveAnswer(attemptId, questionId, payload),
+    // Retry transient failures (network / 5xx) but not definitive 4xx responses
+    retry: (failureCount, error) => {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status && status >= 400 && status < 500) return false;
+      return failureCount < 2;
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.student.attemptDetail(data.id), data);
     },

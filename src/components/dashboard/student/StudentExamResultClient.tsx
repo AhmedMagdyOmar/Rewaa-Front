@@ -24,6 +24,7 @@ import {
   useSubmitExamComplaint,
 } from "@/hooks/use-student-exams";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { studentExamsService } from "@/lib/api/student-exams-service";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/routing";
 import type { BackendStudentAttemptQuestion } from "@/types/api-contracts";
@@ -159,10 +160,29 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
   const queryClient = useQueryClient();
 
-  // Submit exam handler
-  const handleSubmitExam = async (answers: Array<{ question_id: number; answer?: unknown }>) => {
+  // Submit exam handler. Resolves true when the attempt is finished (the student moves to
+  // review) and false when it failed and the attempt is still in progress (stay on the exam).
+  const handleSubmitExam = async (
+    answers: Array<{ question_id: number; answer?: unknown }>,
+  ): Promise<boolean> => {
     const attemptIdToSubmit = activeAttemptId || exam?.current_attempt_id;
-    if (!attemptIdToSubmit) return;
+    if (!attemptIdToSubmit) return false;
+
+    const invalidateRelated = () => {
+      if (exam?.id) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.student.examDetail(exam.id) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.student.examResult(exam.id) });
+      }
+      if (exam?.course?.id) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.student.courseContent(exam.course.id),
+        });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.student.courseDetail(exam.course.id),
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.student.exams() });
+    };
 
     try {
       const resp = await submitAttemptMutation.mutateAsync({
@@ -183,57 +203,31 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           queryKey: queryKeys.student.courseDetail(exam.course.id),
         });
       }
+      return true;
     } catch (err: unknown) {
       console.error("Failed to submit exam attempt", err);
 
-      // Invalidate queries so fresh state and latest attempt result are fetched
-      if (exam?.id) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.student.examDetail(exam.id),
-        });
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.student.examResult(exam.id),
-        });
+      // Ask the server what happened to the attempt. Only leave the exam when the server
+      // confirms it is no longer in progress (submitted/expired/graded).
+      try {
+        const fresh = await studentExamsService.getAttempt(attemptIdToSubmit);
+        if (fresh.status !== "in_progress") {
+          queryClient.setQueryData(queryKeys.student.attemptDetail(attemptIdToSubmit), fresh);
+          invalidateRelated();
+          setActiveAttemptId(attemptIdToSubmit);
+          setActiveMode("review");
+          toast.info(t("examEndedAutoSubmitted"));
+          return true;
+        }
+      } catch (refetchErr) {
+        console.error("Failed to refetch exam attempt after submit error", refetchErr);
       }
-      if (exam?.course?.id) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.student.courseContent(exam.course.id),
-        });
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.student.courseDetail(exam.course.id),
-        });
-      }
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.student.attemptDetail(attemptIdToSubmit),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.student.exams(),
-      });
 
-      // Switch to review mode automatically so student is never trapped in the active exam view
-      setActiveAttemptId(attemptIdToSubmit);
-      setActiveMode("review");
-
+      // Still in progress (or unknown): stay on the exam with local answers intact
       const errorMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message || "";
-      if (
-        errorMsg.includes("expired") ||
-        errorMsg.includes("already been submitted") ||
-        errorMsg.includes("انتهى")
-      ) {
-        toast.info(
-          locale === "ar"
-            ? "انتهى وقت الامتحان، وتم تسليم إجاباتك تلقائياً."
-            : "The exam time has ended and your answers have been submitted automatically.",
-        );
-      } else {
-        toast.error(
-          errorMsg ||
-            (locale === "ar"
-              ? "تعذر إرسال الامتحان، يرجى المحاولة مرة أخرى."
-              : "Failed to submit exam attempt."),
-        );
-      }
+      toast.error(errorMsg || t("submitFailed"));
+      return false;
     }
   };
 

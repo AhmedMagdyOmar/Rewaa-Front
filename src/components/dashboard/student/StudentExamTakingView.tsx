@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MarkdownViewer } from "@/components/ui/markdown-viewer";
+import { toast } from "sonner";
 import { useSaveExamAnswer } from "@/hooks/use-student-exams";
 import { getOptionLetter } from "@/lib/utils";
 import type {
@@ -35,7 +36,13 @@ import { DashboardCard } from "../overview/dashboard-card";
 
 interface StudentExamTakingViewProps {
   attempt: BackendStudentExamAttempt;
-  onSubmitExam: (answers: Array<{ question_id: number; answer?: unknown }>) => void;
+  /**
+   * Resolves true when the attempt is finished (submitted, or the server says it is no longer
+   * in progress) and false when it failed and the student must stay on the exam.
+   */
+  onSubmitExam: (
+    answers: Array<{ question_id: number; answer?: unknown }>,
+  ) => void | boolean | Promise<boolean | void>;
   isSubmitting?: boolean;
 }
 
@@ -53,6 +60,7 @@ export function StudentExamTakingView({
   const totalQuestionsCount = questions.length;
 
   const saveAnswerMutation = useSaveExamAnswer();
+  const { mutateAsync: saveAnswerAsync } = saveAnswerMutation;
 
   // Active state
   const [currentIndex, setCurrentIndex] = React.useState(0);
@@ -71,6 +79,18 @@ export function StudentExamTakingView({
   });
 
   const [isSubmitModalOpen, setIsSubmitModalOpen] = React.useState(false);
+
+  // Submit failure state (student stays on the exam and can retry)
+  const [submitFailed, setSubmitFailed] = React.useState(false);
+  const [isAutoRetrying, setIsAutoRetrying] = React.useState(false);
+
+  // Question ids whose latest answer/flag could not be saved to the server
+  const unsavedIdsRef = React.useRef<Set<number>>(new Set());
+  const [unsavedCount, setUnsavedCount] = React.useState(0);
+  const flaggedRef = React.useRef<number[]>(flaggedIds);
+  React.useEffect(() => {
+    flaggedRef.current = flaggedIds;
+  }, [flaggedIds]);
 
   // Timer: Duration from server expires_at or duration_minutes
   const getInitialSecondsRemaining = React.useCallback(() => {
@@ -105,18 +125,56 @@ export function StudentExamTakingView({
     [questions],
   );
 
+  // True once an auto-submit sequence has started; it stays true after the retries are
+  // exhausted so the countdown effect cannot loop, and the manual retry button takes over.
   const hasAutoSubmittedRef = React.useRef(false);
+  const isMountedRef = React.useRef(true);
+  React.useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   const answersRef = React.useRef(answers);
   React.useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
 
+  const runSubmit = React.useCallback(
+    async (payload: Array<{ question_id: number; answer?: unknown }>) => {
+      try {
+        const result = await onSubmitExam(payload);
+        return result !== false;
+      } catch {
+        return false;
+      }
+    },
+    [onSubmitExam],
+  );
+
+  const onSubmitExamRef = React.useRef(runSubmit);
+  React.useEffect(() => {
+    onSubmitExamRef.current = runSubmit;
+  }, [runSubmit]);
+
   const triggerAutoSubmit = React.useCallback(() => {
-    if (hasAutoSubmittedRef.current || isSubmitting) return;
+    if (hasAutoSubmittedRef.current) return;
     hasAutoSubmittedRef.current = true;
     setIsSubmitModalOpen(false);
-    onSubmitExam(buildSubmitPayload(answersRef.current));
-  }, [buildSubmitPayload, onSubmitExam, isSubmitting]);
+    setIsAutoRetrying(true);
+    void (async () => {
+      const retryDelaysMs = [2000, 5000, 10000];
+      for (let attemptNo = 0; ; attemptNo++) {
+        const ok = await onSubmitExamRef.current(buildSubmitPayload(answersRef.current));
+        if (ok || !isMountedRef.current) return;
+        setSubmitFailed(true);
+        if (attemptNo >= retryDelaysMs.length) break;
+        await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attemptNo]));
+        if (!isMountedRef.current) return;
+      }
+      setIsAutoRetrying(false);
+    })();
+  }, [buildSubmitPayload]);
 
   // Countdown timer effect
   React.useEffect(() => {
@@ -151,22 +209,56 @@ export function StudentExamTakingView({
   };
 
   // Handlers
+  const setUnsaved = (qId: number, unsaved: boolean) => {
+    if (unsaved) unsavedIdsRef.current.add(qId);
+    else unsavedIdsRef.current.delete(qId);
+    setUnsavedCount(unsavedIdsRef.current.size);
+  };
+
+  // Save one question; failures are tracked (not silent) and re-sent on the next success.
+  const persistAnswer = async (
+    qId: number,
+    answer: unknown,
+    isFlagged: boolean,
+    resendPending = true,
+  ) => {
+    try {
+      await saveAnswerAsync({
+        attemptId: attempt.id,
+        questionId: qId,
+        payload: { answer: answer ?? null, is_flagged: isFlagged },
+      });
+      if (!isMountedRef.current) return;
+      setUnsaved(qId, false);
+      if (resendPending) {
+        for (const pendingId of Array.from(unsavedIdsRef.current)) {
+          void persistAnswer(
+            pendingId,
+            answersRef.current[pendingId],
+            flaggedRef.current.includes(pendingId),
+            false,
+          );
+        }
+      }
+    } catch {
+      if (!isMountedRef.current) return;
+      const wasEmpty = unsavedIdsRef.current.size === 0;
+      setUnsaved(qId, true);
+      if (wasEmpty) toast.error(t("saveError.toast"), { id: "exam-answer-save-error" });
+    }
+  };
+
+  // Handlers
   const handleSelectAnswer = (ans: unknown) => {
     if (!currentQ) return;
+    answersRef.current = { ...answersRef.current, [currentQ.id]: ans };
     setAnswers((prev) => ({
       ...prev,
       [currentQ.id]: ans,
     }));
 
     // Autosave to backend
-    saveAnswerMutation.mutate({
-      attemptId: attempt.id,
-      questionId: currentQ.id,
-      payload: {
-        answer: ans,
-        is_flagged: flaggedIds.includes(currentQ.id),
-      },
-    });
+    void persistAnswer(currentQ.id, ans, flaggedIds.includes(currentQ.id));
   };
 
   const handleToggleFlag = (qId: number) => {
@@ -175,16 +267,10 @@ export function StudentExamTakingView({
       : [...flaggedIds, qId];
 
     setFlaggedIds(nextFlagged);
+    flaggedRef.current = nextFlagged;
 
     // Autosave flag state
-    saveAnswerMutation.mutate({
-      attemptId: attempt.id,
-      questionId: qId,
-      payload: {
-        answer: answers[qId] ?? null,
-        is_flagged: nextFlagged.includes(qId),
-      },
-    });
+    void persistAnswer(qId, answers[qId] ?? null, nextFlagged.includes(qId));
   };
 
   const handleNext = () => {
@@ -215,9 +301,12 @@ export function StudentExamTakingView({
     }
   };
 
-  const handleConfirmSubmit = () => {
-    onSubmitExam(buildSubmitPayload(answers));
+  const handleConfirmSubmit = async () => {
     setIsSubmitModalOpen(false);
+    setSubmitFailed(false);
+    // The submit payload carries every answer, which also covers any unsaved autosaves
+    const ok = await runSubmit(buildSubmitPayload(answersRef.current));
+    if (!ok && isMountedRef.current) setSubmitFailed(true);
   };
 
   // Timer format (HH:MM:SS or MM:SS)
@@ -228,6 +317,7 @@ export function StudentExamTakingView({
     return `${pad(mins)}:${pad(secs)}`;
   };
 
+  const isBusy = isSubmitting || isAutoRetrying;
   const isLowTime = secondsRemaining <= 120; // less than 2 minutes
   const answeredQuestionsCount = Object.keys(answers).filter(
     (k) =>
@@ -298,11 +388,11 @@ export function StudentExamTakingView({
 
             <Button
               onClick={() => setIsSubmitModalOpen(true)}
-              disabled={isSubmitting}
+              disabled={isBusy}
               size="sm"
               className="rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer"
             >
-              {isSubmitting ? (
+              {isBusy ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
                 <Send className="size-3.5 rtl:rotate-180" />
@@ -322,6 +412,37 @@ export function StudentExamTakingView({
           />
         </div>
       </div>
+
+      {/* Non-blocking status banners: unsaved autosaves and submit failures */}
+      {unsavedCount > 0 && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+        >
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>{t("saveError.banner", { count: unsavedCount })}</span>
+        </div>
+      )}
+      {submitFailed && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-800 dark:text-rose-300"
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="size-4 shrink-0" />
+            {isAutoRetrying ? t("submitError.autoRetrying") : t("submitError.message")}
+          </span>
+          <Button
+            size="sm"
+            onClick={handleConfirmSubmit}
+            disabled={isBusy}
+            className="rounded-xl text-xs font-bold cursor-pointer"
+          >
+            {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : null}
+            {t("submitError.retry")}
+          </Button>
+        </div>
+      )}
 
       {/* ── 2. Main 2-Column Grid (8 Cols Active Question / 4 Cols Navigator) ─ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -655,7 +776,7 @@ export function StudentExamTakingView({
               type="button"
               variant="outline"
               onClick={() => setIsSubmitModalOpen(false)}
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="rounded-xl text-xs font-semibold"
             >
               {t("submitDialog.cancel")}
@@ -663,17 +784,15 @@ export function StudentExamTakingView({
             <Button
               type="button"
               onClick={handleConfirmSubmit}
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-xs"
             >
-              {isSubmitting ? (
+              {isBusy ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
                 <Send className="size-3.5 rtl:rotate-180" />
               )}
-              <span>
-                {isSubmitting ? t("submitDialog.submitting") : t("submitDialog.confirmSubmit")}
-              </span>
+              <span>{isBusy ? t("submitDialog.submitting") : t("submitDialog.confirmSubmit")}</span>
             </Button>
           </DialogFooter>
         </DialogContent>

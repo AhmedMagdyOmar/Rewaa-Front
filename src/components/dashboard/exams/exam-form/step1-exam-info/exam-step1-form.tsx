@@ -189,9 +189,14 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
               id="number-of-questions-input"
               type="number"
               min={1}
-              value={form.numberOfQuestions}
-              onChange={(e) => form.setNumberOfQuestions(parseInt(e.target.value) || 10)}
+              placeholder={tForm("fields.numberOfQuestionsPlaceholder")}
+              value={form.numberOfQuestions ?? ""}
+              onChange={(e) => {
+                const n = parseInt(e.target.value, 10);
+                form.setNumberOfQuestions(Number.isFinite(n) && n > 0 ? n : null);
+              }}
             />
+            <p className="text-xs text-muted-foreground">{tForm("fields.numberOfQuestionsHint")}</p>
           </div>
         </div>
       </FormSectionCard>
