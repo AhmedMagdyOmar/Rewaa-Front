@@ -138,7 +138,8 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     try {
       const resp = await startAttemptMutation.mutateAsync({
         examId: exam.id,
-        courseId: exam.course?.id || undefined,
+        // General-scope exams must use the general endpoint even when a course is linked
+        courseId: exam.scope === "general" ? undefined : exam.course?.id || undefined,
       });
       setActiveAttemptId(resp.id);
       setActiveMode("taking");
@@ -255,6 +256,8 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       }, 1500);
     } catch (err) {
       console.error("Failed to submit complaint", err);
+      const apiErr = err as { response?: { data?: { message?: string } }; apiMessage?: string };
+      toast.error(apiErr.response?.data?.message || apiErr.apiMessage || t("complaintError"));
     }
   };
 

@@ -31,6 +31,8 @@ export type FieldConfig<T> = {
   type?: "text" | "textarea" | "email" | "password" | "tel";
   /** Optional placeholder text for the input */
   placeholder?: string;
+  /** Optional input mode hint for virtual keyboards (e.g. "email", "tel") */
+  inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
   /** Optional descriptive text displayed below the field */
   description?: string;
 };
@@ -215,6 +217,7 @@ export function GenericForm<T>({
                       id={field.name}
                       name={field.name}
                       type={fieldConfig.type || "text"}
+                      inputMode={fieldConfig.inputMode}
                       value={(field.state.value as string) || ""}
                       onBlur={field.handleBlur}
                       onChange={(e) =>

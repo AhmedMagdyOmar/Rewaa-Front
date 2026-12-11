@@ -14,6 +14,7 @@ import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { toast } from "sonner";
 import { useSaveExamAnswer } from "@/hooks/use-student-exams";
 import { getOptionLetter } from "@/lib/utils";
+import { getServerOffsetMs, setServerTimeFromHeader } from "@/lib/server-time";
 import type {
   BackendStudentAttemptQuestion,
   BackendStudentExamAttempt,
@@ -92,8 +93,11 @@ export function StudentExamTakingView({
     flaggedRef.current = flaggedIds;
   }, [flaggedIds]);
 
-  // Timer: Duration from server expires_at or duration_minutes
-  const getInitialSecondsRemaining = React.useCallback(() => {
+  // Timer: the deadline is fixed once from the server's expires_at, shifted by the measured
+  // server/client clock offset, and the remaining time is recomputed from it on every tick so
+  // a skewed device clock or a throttled background tab cannot make the countdown drift.
+  const [deadlineMs] = React.useState<number>(() => {
+    if (attempt.server_time) setServerTimeFromHeader(attempt.server_time);
     if (attempt.expires_at) {
       // Ensure UTC/ISO string parsing works consistently across browsers
       const expiresAtStr =
@@ -101,17 +105,13 @@ export function StudentExamTakingView({
           ? attempt.expires_at
           : attempt.expires_at.replace(" ", "T") + "Z";
       const parsedTime = new Date(expiresAtStr).getTime();
-      if (!isNaN(parsedTime)) {
-        const diffSec = Math.floor((parsedTime - Date.now()) / 1000);
-        // Only return 0 if the diff is actually expired on a resumed attempt
-        return Math.max(0, diffSec);
-      }
+      if (!isNaN(parsedTime)) return parsedTime - getServerOffsetMs();
     }
-    return Math.max(60, (attempt.duration_minutes || 30) * 60);
-  }, [attempt.expires_at, attempt.duration_minutes]);
+    return Date.now() + Math.max(60, (attempt.duration_minutes || 30) * 60) * 1000;
+  });
 
-  const [secondsRemaining, setSecondsRemaining] = React.useState<number>(
-    getInitialSecondsRemaining,
+  const [secondsRemaining, setSecondsRemaining] = React.useState<number>(() =>
+    Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000)),
   );
 
   // Helper to construct submit payload ensuring every question is included
@@ -128,6 +128,9 @@ export function StudentExamTakingView({
   // True once an auto-submit sequence has started; it stays true after the retries are
   // exhausted so the countdown effect cannot loop, and the manual retry button takes over.
   const hasAutoSubmittedRef = React.useRef(false);
+  const flushPendingWithinRef = React.useRef<(maxMs: number) => Promise<void>>(() =>
+    Promise.resolve(),
+  );
   const isMountedRef = React.useRef(true);
   React.useEffect(() => {
     isMountedRef.current = true;
@@ -164,6 +167,7 @@ export function StudentExamTakingView({
     setIsAutoRetrying(true);
     void (async () => {
       const retryDelaysMs = [2000, 5000, 10000];
+      await flushPendingWithinRef.current(3000);
       for (let attemptNo = 0; ; attemptNo++) {
         const ok = await onSubmitExamRef.current(buildSubmitPayload(answersRef.current));
         if (ok || !isMountedRef.current) return;
@@ -178,26 +182,17 @@ export function StudentExamTakingView({
 
   // Countdown timer effect
   React.useEffect(() => {
-    if (secondsRemaining <= 0) {
-      triggerAutoSubmit();
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setTimeout(() => {
-            triggerAutoSubmit();
-          }, 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
+    if (secondsRemaining <= 0) triggerAutoSubmit();
   }, [secondsRemaining, triggerAutoSubmit]);
+
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setSecondsRemaining(remaining);
+      if (remaining <= 0) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [deadlineMs]);
 
   // Current Question
   const currentQ: BackendStudentAttemptQuestion | undefined =
@@ -215,41 +210,120 @@ export function StudentExamTakingView({
     setUnsavedCount(unsavedIdsRef.current.size);
   };
 
-  // Save one question; failures are tracked (not silent) and re-sent on the next success.
-  const persistAnswer = async (
-    qId: number,
-    answer: unknown,
-    isFlagged: boolean,
-    resendPending = true,
-  ) => {
-    try {
-      await saveAnswerAsync({
-        attemptId: attempt.id,
-        questionId: qId,
-        payload: { answer: answer ?? null, is_flagged: isFlagged },
-      });
-      if (!isMountedRef.current) return;
-      setUnsaved(qId, false);
-      if (resendPending) {
-        for (const pendingId of Array.from(unsavedIdsRef.current)) {
-          void persistAnswer(
-            pendingId,
-            answersRef.current[pendingId],
-            flaggedRef.current.includes(pendingId),
-            false,
-          );
-        }
-      }
-    } catch {
-      if (!isMountedRef.current) return;
-      const wasEmpty = unsavedIdsRef.current.size === 0;
-      setUnsaved(qId, true);
-      if (wasEmpty) toast.error(t("saveError.toast"), { id: "exam-answer-save-error" });
+  // Autosave pipeline. Saves are serialised per question (so responses cannot arrive out of
+  // order) and always send the latest local value; essay typing is debounced.
+  const timersRef = React.useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const chainRef = React.useRef(new Map<number, Promise<void>>());
+  const seqRef = React.useRef(new Map<number, number>());
+  const inflightRef = React.useRef(0);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [hasSaved, setHasSaved] = React.useState(false);
+
+  const scheduleSaveRef = React.useRef<(qId: number, delayMs: number) => void>(() => {});
+
+  const saveNow = React.useCallback(
+    (qId: number): Promise<void> => {
+      const seq = (seqRef.current.get(qId) ?? 0) + 1;
+      seqRef.current.set(qId, seq);
+      inflightRef.current += 1;
+      setIsSaving(true);
+      const prev = chainRef.current.get(qId) ?? Promise.resolve();
+      const run = prev
+        .then(async () => {
+          // A newer save for this question is queued behind us and will send the latest value
+          if (seqRef.current.get(qId) !== seq) return;
+          try {
+            await saveAnswerAsync({
+              attemptId: attempt.id,
+              questionId: qId,
+              payload: {
+                answer: answersRef.current[qId] ?? null,
+                is_flagged: flaggedRef.current.includes(qId),
+              },
+            });
+            if (!isMountedRef.current) return;
+            // Only clear the unsaved mark when no newer edit is waiting
+            if (seqRef.current.get(qId) === seq) setUnsaved(qId, false);
+            setHasSaved(true);
+          } catch {
+            if (!isMountedRef.current) return;
+            const wasEmpty = unsavedIdsRef.current.size === 0;
+            setUnsaved(qId, true);
+            if (wasEmpty) toast.error(t("saveError.toast"), { id: "exam-answer-save-error" });
+            // Retry later unless a newer edit or an auto-submit already took over
+            if (seqRef.current.get(qId) === seq && !hasAutoSubmittedRef.current) {
+              scheduleSaveRef.current(qId, 5000);
+            }
+          }
+        })
+        .finally(() => {
+          inflightRef.current -= 1;
+          if (isMountedRef.current && inflightRef.current === 0) setIsSaving(false);
+        });
+      chainRef.current.set(qId, run);
+      return run;
+    },
+    [attempt.id, saveAnswerAsync, t],
+  );
+
+  const scheduleSave = React.useCallback(
+    (qId: number, delayMs: number) => {
+      const existing = timersRef.current.get(qId);
+      if (existing) clearTimeout(existing);
+      setIsSaving(true);
+      timersRef.current.set(
+        qId,
+        setTimeout(() => {
+          timersRef.current.delete(qId);
+          void saveNow(qId);
+        }, delayMs),
+      );
+    },
+    [saveNow],
+  );
+  React.useEffect(() => {
+    scheduleSaveRef.current = scheduleSave;
+  }, [scheduleSave]);
+
+  // Send every debounced/retry-pending save right now and resolve once all in-flight saves settle
+  const flushPending = React.useCallback((): Promise<void> => {
+    for (const [qId, timer] of Array.from(timersRef.current.entries())) {
+      clearTimeout(timer);
+      timersRef.current.delete(qId);
+      void saveNow(qId);
     }
-  };
+    return Promise.all(Array.from(chainRef.current.values())).then(() => undefined);
+  }, [saveNow]);
+
+  const flushPendingWithin = React.useCallback(
+    (maxMs: number) =>
+      Promise.race([flushPending(), new Promise<void>((resolve) => setTimeout(resolve, maxMs))]),
+    [flushPending],
+  );
+  React.useEffect(() => {
+    flushPendingWithinRef.current = flushPendingWithin;
+  }, [flushPendingWithin]);
+
+  // Flush when the student leaves the current question and when the view unmounts
+  React.useEffect(() => {
+    return () => {
+      void flushPending();
+    };
+  }, [currentIndex, flushPending]);
+
+  // Warn before closing the tab while answers are unsaved or still being saved
+  React.useEffect(() => {
+    if (unsavedCount === 0 && !isSaving) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [unsavedCount, isSaving]);
 
   // Handlers
-  const handleSelectAnswer = (ans: unknown) => {
+  const handleSelectAnswer = (ans: unknown, debounce = false) => {
     if (!currentQ) return;
     answersRef.current = { ...answersRef.current, [currentQ.id]: ans };
     setAnswers((prev) => ({
@@ -257,8 +331,17 @@ export function StudentExamTakingView({
       [currentQ.id]: ans,
     }));
 
-    // Autosave to backend
-    void persistAnswer(currentQ.id, ans, flaggedIds.includes(currentQ.id));
+    // Autosave to backend (essay text is debounced, choices are saved immediately)
+    if (debounce) {
+      scheduleSave(currentQ.id, 800);
+    } else {
+      const pending = timersRef.current.get(currentQ.id);
+      if (pending) {
+        clearTimeout(pending);
+        timersRef.current.delete(currentQ.id);
+      }
+      void saveNow(currentQ.id);
+    }
   };
 
   const handleToggleFlag = (qId: number) => {
@@ -269,8 +352,13 @@ export function StudentExamTakingView({
     setFlaggedIds(nextFlagged);
     flaggedRef.current = nextFlagged;
 
-    // Autosave flag state
-    void persistAnswer(qId, answers[qId] ?? null, nextFlagged.includes(qId));
+    // Autosave flag state (also sends the latest pending answer text for this question)
+    const pending = timersRef.current.get(qId);
+    if (pending) {
+      clearTimeout(pending);
+      timersRef.current.delete(qId);
+    }
+    void saveNow(qId);
   };
 
   const handleNext = () => {
@@ -304,6 +392,8 @@ export function StudentExamTakingView({
   const handleConfirmSubmit = async () => {
     setIsSubmitModalOpen(false);
     setSubmitFailed(false);
+    // Let pending autosaves land first (the payload below also carries every answer)
+    await flushPendingWithin(10000);
     // The submit payload carries every answer, which also covers any unsaved autosaves
     const ok = await runSubmit(buildSubmitPayload(answersRef.current));
     if (!ok && isMountedRef.current) setSubmitFailed(true);
@@ -414,6 +504,11 @@ export function StudentExamTakingView({
       </div>
 
       {/* Non-blocking status banners: unsaved autosaves and submit failures */}
+      {unsavedCount === 0 && (isSaving || hasSaved) && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {isSaving ? t("saveStatus.saving") : t("saveStatus.saved")}
+        </p>
+      )}
       {unsavedCount > 0 && (
         <div
           role="status"
@@ -603,7 +698,7 @@ export function StudentExamTakingView({
                 </p>
                 <textarea
                   value={typeof currentAnswer === "string" ? currentAnswer : ""}
-                  onChange={(e) => handleSelectAnswer(e.target.value)}
+                  onChange={(e) => handleSelectAnswer(e.target.value, true)}
                   placeholder={t("question.textPlaceholder")}
                   rows={4}
                   className="w-full rounded-xl border border-input bg-background p-3 text-xs sm:text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs resize-y"

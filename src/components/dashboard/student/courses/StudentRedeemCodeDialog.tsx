@@ -51,7 +51,7 @@ export function StudentRedeemCodeDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCode = code.trim().toUpperCase();
-    if (!cleanCode) return;
+    if (!cleanCode || redeemMutation.isPending) return;
 
     setErrorMessage(null);
 

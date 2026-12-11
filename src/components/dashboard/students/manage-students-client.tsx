@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdempotencyKey } from "@/lib/idempotency";
 import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
 import { usePermissions } from "@/hooks/use-can";
 import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
@@ -156,6 +157,7 @@ export function ManageStudentsClient() {
   const updateStatusMutation = useUpdateStudentStatus();
   const deleteStudentMutation = useDeleteStudent();
   const adjustWalletMutation = useAdjustStudentWallet();
+  const idempotency = useIdempotencyKey();
 
   const students: Student[] = React.useMemo(() => {
     if (!studentsData?.students) return [];
@@ -292,7 +294,7 @@ export function ManageStudentsClient() {
     activeBalance: number;
     notes?: string;
   }) => {
-    if (!balanceStudent) return;
+    if (!balanceStudent || adjustWalletMutation.isPending) return;
 
     let direction: "credit" | "debit" = "credit";
     let transactionAmount = amount;
@@ -319,13 +321,17 @@ export function ManageStudentsClient() {
       transactionAmount = amount;
     }
 
-    const idempotencyKey =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-            const r = (Math.random() * 16) | 0;
-            return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-          });
+    // Same key for a retry of the same adjustment until it succeeds
+    const idempotencyKey = idempotency.get(
+      [
+        balanceStudent.id,
+        direction,
+        transactionAmount.toFixed(2),
+        reason,
+        fundingSource ?? "",
+        notes ?? "",
+      ].join("|"),
+    );
 
     adjustWalletMutation.mutate(
       {
@@ -341,6 +347,7 @@ export function ManageStudentsClient() {
       },
       {
         onSuccess: () => {
+          idempotency.reset();
           toast.success(
             locale === "ar" ? "تم تعديل رصيد الطالب بنجاح" : "Student balance updated successfully",
           );

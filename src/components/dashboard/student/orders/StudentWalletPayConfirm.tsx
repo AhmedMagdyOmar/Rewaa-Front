@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdempotencyKey } from "@/lib/idempotency";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
@@ -30,19 +31,23 @@ export function StudentWalletPayConfirm({
   const balanceAfter = Math.max(0, walletBalance - remainingAmount);
 
   const payMutation = usePayWithWallet(order.id);
+  const idempotency = useIdempotencyKey();
 
   const handlePay = () => {
+    if (payMutation.isPending) return;
     if (!hasSufficient) {
       toast.error(t("insufficientToast"));
       return;
     }
 
-    const idempotencyKey = crypto.randomUUID();
+    // Same key for retries of this order payment until it succeeds
+    const idempotencyKey = idempotency.get(`${order.id}|${remainingAmount}`);
 
     payMutation.mutate(
       { idempotency_key: idempotencyKey },
       {
         onSuccess: () => {
+          idempotency.reset();
           router.push("/student-dashboard/orders/payment-success");
         },
         onError: (err: unknown) => {
