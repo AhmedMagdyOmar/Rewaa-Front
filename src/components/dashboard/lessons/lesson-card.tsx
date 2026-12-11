@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -48,6 +50,9 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
   const t = useTranslations("lessons");
   const tGrades = useTranslations("courses.new.grades");
   const tSubjects = useTranslations("courses.new.subjects");
+  const { can } = usePermissions();
+  const canUpdate = can(AUTHORITIES.course.update);
+  const canDelete = can(AUTHORITIES.course.delete);
 
   const isIndependent =
     lesson.classification === "standalone" ||
@@ -288,16 +293,18 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
 
         {/* 4. FOOTER ACTIONS */}
         <div className="flex items-center gap-2 mt-4 pt-1">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="flex-1 font-bold text-sm border border-primary! text-primary hover:text-primary py-3.5! cursor-pointer"
-          >
-            <Link href={`/${locale}/dashboard/lessons/${lesson.id}/edit`}>
-              {t("card.editLesson")}
-            </Link>
-          </Button>
+          {canUpdate && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="flex-1 font-bold text-sm border border-primary! text-primary hover:text-primary py-3.5! cursor-pointer"
+            >
+              <Link href={`/${locale}/dashboard/lessons/${lesson.id}/edit`}>
+                {t("card.editLesson")}
+              </Link>
+            </Button>
+          )}
 
           {/* Action Menu */}
           <DropdownMenu>
@@ -308,12 +315,14 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem asChild>
-                <Link href={`/${locale}/dashboard/lessons/${lesson.id}/edit`}>
-                  <Pencil className="h-4 w-4 me-2" />
-                  <span>{t("card.editLesson")}</span>
-                </Link>
-              </DropdownMenuItem>
+              {canUpdate && (
+                <DropdownMenuItem asChild>
+                  <Link href={`/${locale}/dashboard/lessons/${lesson.id}/edit`}>
+                    <Pencil className="h-4 w-4 me-2" />
+                    <span>{t("card.editLesson")}</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
 
               {linkedCourses.length > 0 && (
                 <DropdownMenuItem onClick={() => setShowLinkedCoursesDialog(true)}>
@@ -322,13 +331,15 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                 </DropdownMenuItem>
               )}
 
-              <DropdownMenuItem
-                onClick={() => onDeleteRequest(lesson)}
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash2 className="h-4 w-4 me-2" />
-                <span>{t("card.deleteLesson")}</span>
-              </DropdownMenuItem>
+              {canDelete && (
+                <DropdownMenuItem
+                  onClick={() => onDeleteRequest(lesson)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4 me-2" />
+                  <span>{t("card.deleteLesson")}</span>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

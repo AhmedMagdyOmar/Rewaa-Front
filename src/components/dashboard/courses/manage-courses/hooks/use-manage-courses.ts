@@ -47,6 +47,7 @@ export function useManageCourses({ filters, itemsPerPage = 9 }: UseManageCourses
     data: coursesData,
     isLoading,
     isFetching,
+    error,
   } = useProviderCourses({
     search: filters.searchQuery.trim() || undefined,
     status: statusParam,
@@ -147,6 +148,7 @@ export function useManageCourses({ filters, itemsPerPage = 9 }: UseManageCourses
 
   return {
     courses,
+    error,
     isLoading,
     isLoadingOptions,
     isFetching,

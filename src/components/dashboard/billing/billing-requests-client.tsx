@@ -1,6 +1,8 @@
 "use client";
 
 import { resolveErrorMessage } from "@/lib/api-utils";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import { StudentInvoiceModal } from "@/components/dashboard/students/student-invoice-modal";
 import type { Student, StudentTransaction } from "@/types/student";
 
@@ -101,6 +103,7 @@ export function BillingRequestsClient() {
     isLoading,
     isFetching,
     refetch,
+    error,
   } = usePaymentsList({
     search: searchQuery.trim() || undefined,
     status: statusTab !== "all" ? statusTab : undefined,
@@ -261,6 +264,8 @@ export function BillingRequestsClient() {
       toast.error(errorMsg);
     }
   };
+
+  if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
     <div className="space-y-6">

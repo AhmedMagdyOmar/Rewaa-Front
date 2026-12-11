@@ -1,5 +1,8 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { useCan } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import { BookOpen, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -46,7 +49,8 @@ export function ManageLessonsClient() {
     activeTab === "course-linked" ? "course" : undefined;
   const sort = sortBy === "date-oldest" ? "oldest" : "latest";
 
-  const { data, isLoading } = useProviderLessons({
+  const canCreate = useCan(AUTHORITIES.course.create);
+  const { data, isLoading, error } = useProviderLessons({
     search: searchQuery.trim() || undefined,
     classification,
     course_id: courseId || undefined,
@@ -158,6 +162,8 @@ export function ManageLessonsClient() {
     total: totalItems,
   });
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="space-y-6">
       {/* Top Header Row */}
@@ -168,14 +174,16 @@ export function ManageLessonsClient() {
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("manageSubtitle")}</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Button asChild size="default" className="gap-2 shadow-sm font-semibold">
-            <Link href={`/${locale}/dashboard/lessons/new`}>
-              <Plus className="h-4 w-4" />
-              <span>{t("addNewLesson")}</span>
-            </Link>
-          </Button>
-        </div>
+        {canCreate && (
+          <div className="flex items-center gap-3">
+            <Button asChild size="default" className="gap-2 shadow-sm font-semibold">
+              <Link href={`/${locale}/dashboard/lessons/new`}>
+                <Plus className="h-4 w-4" />
+                <span>{t("addNewLesson")}</span>
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Filter and Controls Row */}

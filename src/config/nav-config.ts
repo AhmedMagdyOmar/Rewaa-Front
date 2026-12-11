@@ -12,6 +12,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { getWhatsAppUrl } from "@/components/ui/phone-link";
+import { AUTHORITIES } from "@/lib/permissions";
 
 export const SUPPORT_WHATSAPP_PHONE = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "+201009876543";
 export const SUPPORT_WHATSAPP_URL = getWhatsAppUrl(SUPPORT_WHATSAPP_PHONE);
@@ -21,6 +22,8 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   isExternal?: boolean;
+  /** Authorities (any-of) required to see this item. Omitted = always visible. */
+  permissions?: readonly string[];
 }
 
 export interface NavConfig {
@@ -46,31 +49,37 @@ export const navConfig: NavConfig = {
       label: "Courses",
       href: "/dashboard/courses",
       icon: BookOpen,
+      permissions: [AUTHORITIES.course.read],
     },
     {
       label: "Lessons",
       href: "/dashboard/lessons",
       icon: Video,
+      permissions: [AUTHORITIES.course.read],
     },
     {
       label: "Exams",
       href: "/dashboard/exams",
       icon: FileQuestion,
+      permissions: [AUTHORITIES.exam.read],
     },
     {
       label: "Questions",
       href: "/dashboard/questions",
       icon: HelpCircle,
+      permissions: [AUTHORITIES.question.read],
     },
     {
       label: "Students",
       href: "/dashboard/students",
       icon: Users,
+      permissions: [AUTHORITIES.student.read],
     },
     {
       label: "Billing",
       href: "/dashboard/billing",
       icon: CreditCard,
+      permissions: [AUTHORITIES.finance.readPayments, AUTHORITIES.finance.readFinance],
     },
     {
       label: "contactUs",

@@ -1,6 +1,9 @@
 "use client";
 
 import { resolveErrorMessage } from "@/lib/api-utils";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -58,7 +61,11 @@ export function AnnouncementsSection() {
   const tCommon = useTranslations("common");
   const t = useTranslations("settings.announcements");
 
-  const { data: backendAnnouncements, isLoading } = useAnnouncementsList();
+  const { data: backendAnnouncements, isLoading, error } = useAnnouncementsList();
+  const { can } = usePermissions();
+  const canCreate = can(AUTHORITIES.announcement.create);
+  const canUpdate = can(AUTHORITIES.announcement.update);
+  const canDelete = can(AUTHORITIES.announcement.delete);
   const createAnnouncementMutation = useCreateAnnouncement();
   const updateAnnouncementMutation = useUpdateAnnouncement();
   const deleteAnnouncementMutation = useDeleteAnnouncement();
@@ -198,6 +205,8 @@ export function AnnouncementsSection() {
     }
   };
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5">
       {/* Toast Notice Banner for Auto-Deactivation */}
@@ -234,10 +243,12 @@ export function AnnouncementsSection() {
 
         {/* Action Header Buttons */}
         <div className="flex items-center gap-2 shrink-0">
-          <Button onClick={handleOpenAdd} className="gap-1.5">
-            <Plus className="size-4" />
-            <span>{t("addAnnouncement")}</span>
-          </Button>
+          {canCreate && (
+            <Button onClick={handleOpenAdd} className="gap-1.5">
+              <Plus className="size-4" />
+              <span>{t("addAnnouncement")}</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -360,40 +371,47 @@ export function AnnouncementsSection() {
                           <span>{t("actions.viewDetails")}</span>
                         </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                          onClick={() => handleOpenEdit(item)}
-                          className="gap-2 cursor-pointer"
-                        >
-                          <Pencil className="size-4 text-muted-foreground" />
-                          <span>{t("actions.edit")}</span>
-                        </DropdownMenuItem>
+                        {canUpdate && (
+                          <DropdownMenuItem
+                            onClick={() => handleOpenEdit(item)}
+                            className="gap-2 cursor-pointer"
+                          >
+                            <Pencil className="size-4 text-muted-foreground" />
+                            <span>{t("actions.edit")}</span>
+                          </DropdownMenuItem>
+                        )}
 
-                        <DropdownMenuItem
-                          onClick={() => handleToggleStatus(item)}
-                          className="gap-2 cursor-pointer"
-                        >
-                          {item.active ? (
-                            <>
-                              <XCircle className="size-4 text-amber-600" />
-                              <span>{t("actions.markInactive")}</span>
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle className="size-4 text-emerald-600" />
-                              <span>{t("actions.markActive")}</span>
-                            </>
-                          )}
-                        </DropdownMenuItem>
+                        {canUpdate && (
+                          <DropdownMenuItem
+                            onClick={() => handleToggleStatus(item)}
+                            className="gap-2 cursor-pointer"
+                          >
+                            {item.active ? (
+                              <>
+                                <XCircle className="size-4 text-amber-600" />
+                                <span>{t("actions.markInactive")}</span>
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle className="size-4 text-emerald-600" />
+                                <span>{t("actions.markActive")}</span>
+                              </>
+                            )}
+                          </DropdownMenuItem>
+                        )}
 
-                        <DropdownMenuSeparator />
-
-                        <DropdownMenuItem
-                          onClick={() => handleOpenDelete(item)}
-                          className="gap-2 cursor-pointer text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="size-4" />
-                          <span>{t("actions.delete")}</span>
-                        </DropdownMenuItem>
+                        {canDelete && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => handleOpenDelete(item)}
+                              className="gap-2 cursor-pointer text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="size-4" />
+                              <span>{t("actions.delete")}</span>
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

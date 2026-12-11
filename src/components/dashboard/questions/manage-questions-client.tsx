@@ -1,5 +1,8 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import { ArrowUpDown, Edit2, FileQuestion, MoreVertical, Plus, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -87,7 +90,15 @@ export function ManageQuestionsClient() {
   );
 
   // Live Query from backend (Question Bank shows standalone master questions)
-  const { data: questionsResponse, isLoading } = useProviderQuestions({
+  const { can } = usePermissions();
+  const canCreate = can(AUTHORITIES.question.create);
+  const canUpdate = can(AUTHORITIES.question.update);
+  const canDelete = can(AUTHORITIES.question.delete);
+  const {
+    data: questionsResponse,
+    isLoading,
+    error,
+  } = useProviderQuestions({
     search: searchQuery || undefined,
     type: selectedType !== "all" ? selectedType : undefined,
     educational_stage_id: selectedGrade !== "all" ? selectedGrade : undefined,
@@ -172,6 +183,8 @@ export function ManageQuestionsClient() {
 
   const currentSortObj = sortOptions.find((o) => o.value === sortBy) || sortOptions[0];
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
@@ -183,14 +196,16 @@ export function ManageQuestionsClient() {
           <p className="text-sm text-muted-foreground mt-1">{t("manageSubtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
-            <Link href={`/${locale}/dashboard/questions/new`}>
-              <Plus className="h-4 w-4" />
-              <span>{t("addNewQuestion")}</span>
-            </Link>
-          </Button>
-        </div>
+        {canCreate && (
+          <div className="flex items-center gap-2">
+            <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
+              <Link href={`/${locale}/dashboard/questions/new`}>
+                <Plus className="h-4 w-4" />
+                <span>{t("addNewQuestion")}</span>
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Filters Bar: Search Box, Grade Select, Subject Select, Type Select, Exam Select, Sort Dropdown & Reset button */}
@@ -451,22 +466,26 @@ export function ManageQuestionsClient() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-44">
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/${locale}/dashboard/questions/${q.id}/edit`}
-                                className="flex items-center gap-2 cursor-pointer"
+                            {canUpdate && (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/${locale}/dashboard/questions/${q.id}/edit`}
+                                  className="flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                  <span>{t("actions.edit")}</span>
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
+                                onClick={() => setQuestionToDelete(q)}
                               >
-                                <Edit2 className="h-4 w-4" />
-                                <span>{t("actions.edit")}</span>
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
-                              onClick={() => setQuestionToDelete(q)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              <span>{t("actions.delete")}</span>
-                            </DropdownMenuItem>
+                                <Trash2 className="h-4 w-4" />
+                                <span>{t("actions.delete")}</span>
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
