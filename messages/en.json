@@ -843,6 +843,11 @@
           "importAction": "Import Sections",
           "noCoursesAvailable": "No other courses available to import from"
         }
+      },
+      "validation": {
+        "stageRequired": "Please select a grade level",
+        "subjectRequired": "Please select a subject",
+        "instructorRequired": "Please select an instructor"
       }
     },
     "studentsPage": {
@@ -1726,7 +1731,12 @@
       "selectSectionPlaceholder": "Choose section...",
       "inCoursesInfo": "{count, plural, =0 {This lesson is not linked to any courses.} one {This lesson is included in 1 course.} other {This lesson is included in {count} courses.}}",
       "isGeneralLesson": "General Lesson",
-      "isGeneralLessonSubtitle": "Toggle on if this lesson is general and available independently outside courses."
+      "isGeneralLessonSubtitle": "Toggle on if this lesson is general and available independently outside courses.",
+      "validation": {
+        "stageRequired": "Please select a grade level",
+        "subjectRequired": "Please select a subject",
+        "instructorRequired": "Please select an instructor"
+      }
     },
     "pagination": {
       "showing": "Showing {start} to {end} of {total} lessons"

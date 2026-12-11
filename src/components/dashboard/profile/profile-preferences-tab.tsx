@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bell, Globe, Sliders } from "lucide-react";
@@ -67,7 +68,7 @@ export function ProfilePreferencesTab({ profile }: ProfilePreferencesTabProps) {
       );
       router.replace(pathname, { locale: newLocale });
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : t("errors.localeUpdateFailed");
+      const errorMsg = resolveErrorMessage(err, t("errors.localeUpdateFailed"));
       toast.error(errorMsg);
     }
   };
@@ -79,7 +80,7 @@ export function ProfilePreferencesTab({ profile }: ProfilePreferencesTabProps) {
       toast.success(checked ? t("toasts.notificationsEnabled") : t("toasts.notificationsDisabled"));
     } catch (err: unknown) {
       setNotificationsEnabled(!checked);
-      const errorMsg = err instanceof Error ? err.message : t("errors.notificationUpdateFailed");
+      const errorMsg = resolveErrorMessage(err, t("errors.notificationUpdateFailed"));
       toast.error(errorMsg);
     }
   };
@@ -94,7 +95,7 @@ export function ProfilePreferencesTab({ profile }: ProfilePreferencesTabProps) {
   //     toast.success(checked ? t("toasts.darkModeEnabled") : t("toasts.darkModeDisabled"));
   //   } catch (err: unknown) {
   //     setDarkModeEnabled(!checked);
-  //     const errorMsg = err instanceof Error ? err.message : t("errors.darkModeUpdateFailed");
+  //     const errorMsg = resolveErrorMessage(err, t("errors.darkModeUpdateFailed"));
   //     toast.error(errorMsg);
   //   }
   // };

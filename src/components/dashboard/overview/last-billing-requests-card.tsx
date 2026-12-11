@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import { RequestDetailsModal } from "@/components/dashboard/billing/request-details-modal";
 import { StudentInvoiceModal } from "@/components/dashboard/students/student-invoice-modal";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ interface LastBillingRequestsCardProps {
 }
 
 export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequestsCardProps) {
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const t = useTranslations("dashboard");
 
@@ -126,7 +128,7 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
       setGeneratedInvoiceData({ student: studentObj, transaction: transactionObj });
       setIsInvoiceModalOpen(true);
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to approve payment";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };
@@ -139,7 +141,7 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
       });
       toast.success(locale === "ar" ? "تم رفض الطلب بنجاح" : "Payment rejected successfully");
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to reject payment";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };

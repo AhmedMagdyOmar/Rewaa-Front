@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -42,7 +43,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { AnnouncementItem } from "@/types/settings";
-import { getErrorMessage } from "@/lib/api-utils";
 import { adaptBackendAnnouncementToUI } from "@/lib/adapters/settings-adapter";
 import {
   useAnnouncementsList,
@@ -55,6 +55,7 @@ import { AnnouncementDialog } from "./announcement-dialog";
 import { AnnouncementDetailsDialog } from "./announcement-details-dialog";
 
 export function AnnouncementsSection() {
+  const tCommon = useTranslations("common");
   const t = useTranslations("settings.announcements");
 
   const { data: backendAnnouncements, isLoading } = useAnnouncementsList();
@@ -111,7 +112,7 @@ export function AnnouncementsSection() {
         setAnnouncementToDelete(null);
         setDeleteDialogOpen(false);
       } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : "Failed to delete announcement";
+        const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
         toast.error(errorMsg);
       }
     }
@@ -143,7 +144,8 @@ export function AnnouncementsSection() {
       });
       toast.success(t("title"));
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err) || "Failed to update status");
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
+      toast.error(errorMsg);
     }
   };
 
@@ -191,7 +193,7 @@ export function AnnouncementsSection() {
       toast.success(t("title"));
       setCreateDialogOpen(false);
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to save announcement";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };

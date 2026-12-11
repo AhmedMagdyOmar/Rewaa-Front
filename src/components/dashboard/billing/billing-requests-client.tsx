@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import { StudentInvoiceModal } from "@/components/dashboard/students/student-invoice-modal";
 import type { Student, StudentTransaction } from "@/types/student";
 
@@ -50,6 +51,7 @@ import { toast } from "sonner";
 import { RequestDetailsModal } from "./request-details-modal";
 
 export function BillingRequestsClient() {
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const t = useTranslations("billingRequestsPage");
 
@@ -242,7 +244,7 @@ export function BillingRequestsClient() {
       toast.success(t("approveSuccess"));
       handleViewInvoice(targetPayment);
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to approve payment";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };
@@ -255,7 +257,7 @@ export function BillingRequestsClient() {
       });
       toast.success(t("rejectSuccess"));
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to reject payment";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };

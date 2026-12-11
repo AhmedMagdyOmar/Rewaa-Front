@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { resolveErrorMessage } from "@/lib/api-utils";
+import { useLocale, useTranslations } from "next-intl";
 import { adaptBackendPlatformSettingsToUI } from "@/lib/adapters/settings-adapter";
 import { usePlatformSettings, useUpdatePlatformSettings } from "@/hooks/use-settings";
 import { Loader2 } from "lucide-react";
@@ -10,6 +11,7 @@ import { WhoWeAreGroup } from "./who-we-are-group";
 import { TermsGroup } from "./terms-group";
 
 export function PlatformInfoTab() {
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const { data: backendSettings, isLoading } = usePlatformSettings();
   const updateSettingsMutation = useUpdatePlatformSettings();
@@ -34,7 +36,7 @@ export function PlatformInfoTab() {
         locale === "ar" ? "تم حفظ معلومات التواصل بنجاح" : "Communication settings saved",
       );
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to update platform info";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };
@@ -46,7 +48,7 @@ export function PlatformInfoTab() {
       });
       toast.success(locale === "ar" ? "تم حفظ من نحن بنجاح" : "About information saved");
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to update about info";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };
@@ -60,7 +62,7 @@ export function PlatformInfoTab() {
         locale === "ar" ? "تم حفظ الشروط والأحكام بنجاح" : "Terms and conditions saved",
       );
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to update terms";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };

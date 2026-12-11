@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +36,7 @@ import { toast } from "sonner";
 import { TeacherDialog } from "./teacher-dialog";
 
 export function TeachersSection() {
+  const tCommon = useTranslations("common");
   const t = useTranslations("settings.teachers");
   const tSubjects = useTranslations("courses.new.subjects");
   const locale = useLocale();
@@ -84,7 +86,7 @@ export function TeachersSection() {
         setTeacherToDelete(null);
         setDeleteDialogOpen(false);
       } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : "Failed to delete teacher";
+        const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
         toast.error(errorMsg);
       }
     }
@@ -121,7 +123,7 @@ export function TeachersSection() {
       toast.success(t("title"));
       setDialogOpen(false);
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to save teacher";
+      const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
       toast.error(errorMsg);
     }
   };

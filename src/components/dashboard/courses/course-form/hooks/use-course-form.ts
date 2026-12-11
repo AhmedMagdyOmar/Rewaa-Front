@@ -187,9 +187,9 @@ export function useCourseForm({ initialCourseId, onSuccessStepChange }: UseCours
   }, [initialCourseId, initialBackendCourse, isBackendCourseLoading, locale]);
 
   const buildCoursePayload = (targetStatusOverride?: string) => {
-    const stageId = Number(grade) || courseOptions?.educational_stages?.[0]?.id || 1;
-    const subjectId = Number(subject) || courseOptions?.subjects?.[0]?.id || 1;
-    const instructorId = Number(teacherName) || courseOptions?.instructors?.[0]?.id || undefined;
+    const stageId = Number(grade);
+    const subjectId = Number(subject);
+    const instructorId = Number(teacherName) || undefined;
     const subPeriod = period || "monthly";
 
     const isNewCourse =
@@ -242,8 +242,25 @@ export function useCourseForm({ initialCourseId, onSuccessStepChange }: UseCours
     };
   };
 
+  const validateAcademicInfo = (): boolean => {
+    if (!Number(grade)) {
+      toast.error(t("validation.stageRequired"));
+      return false;
+    }
+    if (!Number(subject)) {
+      toast.error(t("validation.subjectRequired"));
+      return false;
+    }
+    if ((courseOptions?.requires_instructor_selection ?? false) && !Number(teacherName)) {
+      toast.error(t("validation.instructorRequired"));
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.SubmitEvent, isDraftOnly = false) => {
     e.preventDefault();
+    if (!validateAcademicInfo()) return;
     if (isDraftOnly) {
       setIsSavingDraft(true);
     } else {
@@ -310,6 +327,8 @@ export function useCourseForm({ initialCourseId, onSuccessStepChange }: UseCours
       router.push("/dashboard/courses");
       return;
     }
+
+    if (!validateAcademicInfo()) return;
 
     try {
       // Use regular PUT /courses/{id} with full payload
