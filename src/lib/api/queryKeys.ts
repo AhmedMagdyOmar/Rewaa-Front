@@ -117,6 +117,11 @@ export const queryKeys = {
   student: {
     all: ["student"] as const,
     profile: () => [...queryKeys.student.all, "profile"] as const,
+    notifications: {
+      all: () => [...queryKeys.student.all, "notifications"] as const,
+      list: (filters?: Record<string, unknown>) =>
+        [...queryKeys.student.notifications.all(), "list", filters ?? {}] as const,
+    },
     options: () => [...queryKeys.student.all, "options"] as const,
     myCourses: (filters?: Record<string, unknown>) =>
       [...queryKeys.student.all, "myCourses", filters ?? {}] as const,

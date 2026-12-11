@@ -44,8 +44,8 @@ export interface StaffAdminData {
   phone_code?: string;
   phone?: string;
   password?: string;
-  role?: string; // "teacher" | "assistant"
-  role_id?: number;
+  password_confirmation?: string;
+  role_ids?: number[];
   permissions?: string[];
   is_active?: boolean;
 }

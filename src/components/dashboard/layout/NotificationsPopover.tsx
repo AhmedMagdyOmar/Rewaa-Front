@@ -10,30 +10,43 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
   useDeleteNotificationMutation,
+  useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
-  useProviderNotifications,
+  useNotifications,
 } from "@/hooks/use-notifications";
+import { useRouter } from "@/i18n/routing";
+import type { NotificationsRole } from "@/lib/api/notifications-service";
+import { getNotificationHref } from "@/lib/notification-links";
 import { cn } from "@/lib/utils";
-import type { BackendProviderNotification } from "@/types/api-contracts";
+import type { BackendNotification } from "@/types/api-contracts";
 import { toPlainText } from "@/lib/rich-content";
 
-export function NotificationsPopover() {
+export function NotificationsPopover({ role = "provider" }: { role?: NotificationsRole }) {
   const t = useTranslations("dashboard.notifications");
   const locale = useLocale();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   const [open, setOpen] = useState(false);
 
-  const { data: response, isLoading } = useProviderNotifications();
-  const markReadMutation = useMarkNotificationReadMutation();
-  const deleteMutation = useDeleteNotificationMutation();
+  const router = useRouter();
+
+  const { data: response, isLoading } = useNotifications(role);
+  const markReadMutation = useMarkNotificationReadMutation(role);
+  const markAllReadMutation = useMarkAllNotificationsReadMutation(role);
+  const deleteMutation = useDeleteNotificationMutation(role);
 
   const notifications = response?.notifications || [];
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const unreadCount = response?.unread_count ?? 0;
 
-  const handleMarkAsRead = (n: BackendProviderNotification) => {
+  const handleOpenNotification = (n: BackendNotification) => {
     if (!n.is_read) {
       markReadMutation.mutate(n.id);
+    }
+    const href = getNotificationHref(role, n.action?.screen, n.action?.params);
+    if (href) {
+      setOpen(false);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      router.push(href as any);
     }
   };
 
@@ -42,21 +55,8 @@ export function NotificationsPopover() {
     deleteMutation.mutate(id);
   };
 
-  const getTitle = (n: BackendProviderNotification) => {
-    if (!n.data?.title) return t("title");
-    if (typeof n.data.title === "object") {
-      return n.data.title[locale as "ar" | "en"] || Object.values(n.data.title)[0] || t("title");
-    }
-    return String(n.data.title);
-  };
-
-  const getMessage = (n: BackendProviderNotification) => {
-    if (!n.data?.message) return "";
-    if (typeof n.data.message === "object") {
-      return n.data.message[locale as "ar" | "en"] || Object.values(n.data.message)[0] || "";
-    }
-    return String(n.data.message);
-  };
+  const getTitle = (n: BackendNotification) => n.title || t("title");
+  const getMessage = (n: BackendNotification) => n.body || "";
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -103,7 +103,7 @@ export function NotificationsPopover() {
                 return (
                   <div
                     key={notification.id}
-                    onClick={() => handleMarkAsRead(notification)}
+                    onClick={() => handleOpenNotification(notification)}
                     className={cn(
                       "group flex flex-col items-start gap-1 rounded-md p-3 text-start text-sm transition-all hover:bg-accent cursor-pointer relative",
                       isUnread && "bg-accent/40",
@@ -124,7 +124,8 @@ export function NotificationsPopover() {
                           type="button"
                           onClick={(e) => handleDelete(e, notification.id)}
                           className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity"
-                          title="Delete"
+                          title={t("delete")}
+                          aria-label={t("delete")}
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -169,10 +170,8 @@ export function NotificationsPopover() {
           <Button
             variant="ghost"
             className="w-full justify-center text-xs font-medium h-8"
-            onClick={() => {
-              notifications.filter((n) => !n.is_read).forEach((n) => markReadMutation.mutate(n.id));
-            }}
-            disabled={unreadCount === 0}
+            onClick={() => markAllReadMutation.mutate()}
+            disabled={unreadCount === 0 || markAllReadMutation.isPending}
           >
             <CheckCheck className="size-3.5 me-1.5" />
             {t("markAllRead")}

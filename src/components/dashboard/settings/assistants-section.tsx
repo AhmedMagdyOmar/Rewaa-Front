@@ -28,6 +28,8 @@ import {
   useUpdateStaffAdmin,
 } from "@/hooks/use-settings";
 import { adaptBackendAdminToAssistantItem } from "@/lib/adapters/settings-adapter";
+import { permissionsToAuthorities } from "@/lib/assistant-permissions";
+import { getErrorMessage } from "@/lib/api-utils";
 import type { AssistantItem, AssistantPermission } from "@/types/settings";
 import { KeyRound, Loader2, Pencil, Plus, Trash2, UserLock } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -58,6 +60,8 @@ export function AssistantsSection() {
   );
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirmation, setNewPasswordConfirmation] = useState("");
+  const [resetPasswordError, setResetPasswordError] = useState<string | null>(null);
 
   const handleOpenAdd = () => {
     setAssistantToEdit(null);
@@ -91,56 +95,74 @@ export function AssistantsSection() {
   const handleOpenResetPassword = (assistant: AssistantItem) => {
     setAssistantToResetPassword(assistant);
     setNewPassword("");
+    setNewPasswordConfirmation("");
+    setResetPasswordError(null);
     setResetPasswordDialogOpen(true);
   };
 
   const handleConfirmResetPassword = async () => {
-    if (assistantToResetPassword && newPassword) {
-      try {
-        await updateAssistantMutation.mutateAsync({
-          adminId: assistantToResetPassword.id,
-          data: { password: newPassword },
-        });
-        toast.success(t("resetPasswordDialog.title"));
-        setResetPasswordDialogOpen(false);
-        setAssistantToResetPassword(null);
-        setNewPassword("");
-      } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : "Failed to reset password";
-        toast.error(errorMsg);
-      }
+    if (!assistantToResetPassword || !newPassword) return;
+    if (newPassword !== newPasswordConfirmation) {
+      setResetPasswordError(t("resetPasswordDialog.mismatch"));
+      return;
+    }
+    setResetPasswordError(null);
+    try {
+      await updateAssistantMutation.mutateAsync({
+        adminId: assistantToResetPassword.id,
+        data: {
+          full_name: assistantToResetPassword.name,
+          email: assistantToResetPassword.email,
+          is_active: assistantToResetPassword.isActive,
+          // The update endpoint requires permissions or role_ids; keep the effective ones.
+          permissions: assistantToResetPassword.authorities,
+          password: newPassword,
+          password_confirmation: newPasswordConfirmation,
+        },
+      });
+      toast.success(t("resetPasswordDialog.success"));
+      setResetPasswordDialogOpen(false);
+      setAssistantToResetPassword(null);
+      setNewPassword("");
+      setNewPasswordConfirmation("");
+    } catch (err: unknown) {
+      setResetPasswordError(getErrorMessage(err) || t("resetPasswordDialog.error"));
     }
   };
 
-  const handleSave = async (data: Omit<AssistantItem, "id"> & { id?: string }) => {
-    try {
-      if (data.id) {
-        await updateAssistantMutation.mutateAsync({
-          adminId: data.id,
-          data: {
-            full_name: data.name,
-            national_id: data.nationalId,
-            phone: data.phone,
-            permissions: data.permissions,
-          },
-        });
-      } else {
-        await createAssistantMutation.mutateAsync({
-          full_name: data.name,
-          national_id: data.nationalId,
-          email: `${data.phone ? data.phone.replace(/\+/g, "") : Date.now()}@rewaa.local`,
-          phone: data.phone,
-          role: "assistant",
-          permissions: data.permissions,
-          is_active: true,
-        });
-      }
-      toast.success(t("title"));
-      setDialogOpen(false);
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to save assistant";
-      toast.error(errorMsg);
+  // Throws on failure so the dialog can stay open and show the field errors.
+  const handleSave = async (
+    data: Omit<AssistantItem, "id" | "authorities" | "isActive"> & {
+      id?: string;
+      password?: string;
+      passwordConfirmation?: string;
+    },
+  ) => {
+    const base = {
+      full_name: data.name,
+      national_id: data.nationalId,
+      email: data.email,
+      phone: data.phone,
+      permissions: permissionsToAuthorities(data.permissions),
+    };
+    const passwordFields = data.password
+      ? { password: data.password, password_confirmation: data.passwordConfirmation }
+      : {};
+
+    if (data.id) {
+      const current = assistants.find((a) => a.id === data.id);
+      await updateAssistantMutation.mutateAsync({
+        adminId: data.id,
+        data: { ...base, ...passwordFields, is_active: current?.isActive ?? true },
+      });
+    } else {
+      await createAssistantMutation.mutateAsync({
+        ...base,
+        ...passwordFields,
+        is_active: true,
+      });
     }
+    toast.success(t("saved"));
   };
 
   return (
@@ -324,13 +346,28 @@ export function AssistantsSection() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
+            <Label htmlFor="new-assistant-password-confirmation">
+              {t("resetPasswordDialog.confirmPasswordLabel")}
+            </Label>
+            <Input
+              id="new-assistant-password-confirmation"
+              type="password"
+              placeholder={t("resetPasswordDialog.confirmPasswordPlaceholder")}
+              value={newPasswordConfirmation}
+              onChange={(e) => setNewPasswordConfirmation(e.target.value)}
+            />
+            {resetPasswordError && (
+              <p className="text-[11px] text-destructive">{resetPasswordError}</p>
+            )}
           </div>
           <DialogFooter className="gap-2 sm:gap-0 pt-2">
             <Button variant="outline" onClick={() => setResetPasswordDialogOpen(false)}>
               {t("resetPasswordDialog.cancel")}
             </Button>
             <Button
-              disabled={!newPassword || updateAssistantMutation.isPending}
+              disabled={
+                !newPassword || !newPasswordConfirmation || updateAssistantMutation.isPending
+              }
               onClick={handleConfirmResetPassword}
             >
               {t("resetPasswordDialog.confirm")}

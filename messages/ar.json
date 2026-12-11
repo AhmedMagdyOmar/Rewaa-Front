@@ -367,6 +367,7 @@
       "markAllRead": "تحديد الكل كمقروء",
       "empty": "لا توجد إشعارات بعد",
       "openAriaLabel": "فتح الإشعارات",
+      "delete": "حذف الإشعار",
       "items": {
         "item1": {
           "title": "ميزة جديدة متاحة!",
@@ -2644,6 +2645,7 @@
         "permissions": "الصلاحيات",
         "actions": "الإجراءات"
       },
+      "saved": "تم حفظ المساعد بنجاح.",
       "noAssistants": "لا يوجد مساعدون حالياً.",
       "dialog": {
         "titleAdd": "إضافة مساعد جديد",
@@ -2658,6 +2660,12 @@
         "phonePlaceholder": "01098765432",
         "passwordLabel": "كلمة المرور",
         "passwordPlaceholder": "••••••••",
+        "emailLabel": "البريد الإلكتروني",
+        "emailPlaceholder": "assistant@example.com",
+        "passwordConfirmationLabel": "تأكيد كلمة المرور",
+        "passwordConfirmationPlaceholder": "أعد إدخال كلمة المرور",
+        "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+        "saveError": "تعذّر حفظ المساعد. يرجى المحاولة مرة أخرى.",
         "passwordEditPlaceholder": "اتركه فارغاً للإبقاء على كلمة المرور الحالية",
         "permissionsLabel": "الصلاحيات",
         "permissionsError": "يرجى اختيار صلاحية واحدة على الأقل.",
@@ -2679,6 +2687,11 @@
       "resetPasswordDialog": {
         "title": "إعادة تعيين كلمة المرور",
         "description": "حدد كلمة مرور جديدة للمساعد \"{name}\".",
+        "confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
+        "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+        "mismatch": "كلمتا المرور غير متطابقتين.",
+        "success": "تم تحديث كلمة المرور بنجاح.",
+        "error": "تعذّر إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
         "newPasswordLabel": "كلمة المرور الجديدة",
         "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
         "cancel": "إلغاء",

@@ -13,14 +13,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AssistantItem, AssistantPermission } from "@/types/settings";
+import type { CustomAxiosError } from "@/lib/apiClient";
+import { getErrorMessage } from "@/lib/api-utils";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 interface AssistantDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   assistantToEdit?: AssistantItem | null;
-  onSave: (assistant: Omit<AssistantItem, "id"> & { id?: string }) => void;
+  /** Must reject on failure so the dialog stays open and shows the errors. */
+  onSave: (
+    assistant: Omit<AssistantItem, "id" | "authorities" | "isActive"> & {
+      id?: string;
+      password?: string;
+      passwordConfirmation?: string;
+    },
+  ) => Promise<void>;
 }
 
 const PERMISSION_KEYS: AssistantPermission[] = [
@@ -41,7 +51,12 @@ export function AssistantDialog({
   const [name, setName] = useState("");
   const [nationalId, setNationalId] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [selectedPermissions, setSelectedPermissions] = useState<AssistantPermission[]>([]);
 
   const [prevAssistant, setPrevAssistant] = useState<AssistantItem | null | undefined>(undefined);
@@ -54,15 +69,21 @@ export function AssistantDialog({
       setName(assistantToEdit.name || "");
       setNationalId(assistantToEdit.nationalId || "");
       setPhone(assistantToEdit.phone || "");
+      setEmail(assistantToEdit.email || "");
       setPassword("");
+      setPasswordConfirmation("");
       setSelectedPermissions(assistantToEdit.permissions || []);
     } else {
       setName("");
       setNationalId("");
       setPhone("");
+      setEmail("");
       setPassword("");
+      setPasswordConfirmation("");
       setSelectedPermissions([]);
     }
+    setFieldErrors({});
+    setFormError(null);
   }
 
   const togglePermission = (perm: AssistantPermission) => {
@@ -71,18 +92,51 @@ export function AssistantDialog({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const passwordMismatch = !!password && password !== passwordConfirmation;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || nationalId.length !== 14 || selectedPermissions.length === 0) return;
+    if (passwordMismatch) return;
 
-    onSave({
-      id: assistantToEdit?.id,
-      name: name.trim(),
-      nationalId: nationalId.trim(),
-      phone: phone.trim(),
-      permissions: selectedPermissions,
-    });
-    onOpenChange(false);
+    setSubmitting(true);
+    setFieldErrors({});
+    setFormError(null);
+    try {
+      await onSave({
+        id: assistantToEdit?.id,
+        name: name.trim(),
+        nationalId: nationalId.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        permissions: selectedPermissions,
+        password: password || undefined,
+        passwordConfirmation: password ? passwordConfirmation : undefined,
+      });
+      onOpenChange(false);
+    } catch (err: unknown) {
+      const axiosErr = err as CustomAxiosError & {
+        response?: { data?: { errors?: Record<string, string[]> } };
+      };
+      const backendErrors = axiosErr?.validationErrors || axiosErr?.response?.data?.errors;
+      if (backendErrors && Object.keys(backendErrors).length > 0) {
+        const mapped: Record<string, string> = {};
+        for (const [key, msgs] of Object.entries(backendErrors)) {
+          const field = key.split(".")[0];
+          if (!mapped[field] && msgs?.[0]) mapped[field] = msgs[0];
+        }
+        setFieldErrors(mapped);
+      } else {
+        setFormError(getErrorMessage(err) || t("saveError"));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const fieldError = (...keys: string[]) => {
+    const key = keys.find((k) => fieldErrors[k]);
+    return key ? <p className="text-[11px] text-destructive">{fieldErrors[key]}</p> : null;
   };
 
   return (
@@ -104,6 +158,7 @@ export function AssistantDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+            {fieldError("full_name")}
           </div>
 
           {/* National ID */}
@@ -124,6 +179,23 @@ export function AssistantDialog({
             {nationalId && nationalId.length !== 14 && (
               <p className="text-[11px] text-destructive">{t("nationalIdError")}</p>
             )}
+            {fieldError("national_id")}
+          </div>
+
+          {/* Email */}
+          <div className="space-y-2">
+            <Label htmlFor="assistant-email">{t("emailLabel")}</Label>
+            <Input
+              id="assistant-email"
+              type="email"
+              required
+              dir="ltr"
+              placeholder={t("emailPlaceholder")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="rtl:text-end"
+            />
+            {fieldError("email")}
           </div>
 
           {/* Phone Number */}
@@ -139,6 +211,7 @@ export function AssistantDialog({
               onChange={(e) => setPhone(e.target.value)}
               className="rtl:text-end font-mono"
             />
+            {fieldError("phone", "phone_code")}
           </div>
 
           {/* Password */}
@@ -154,6 +227,25 @@ export function AssistantDialog({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {fieldError("password")}
+          </div>
+
+          {/* Password confirmation */}
+          <div className="space-y-2">
+            <Label htmlFor="assistant-password-confirmation">
+              {t("passwordConfirmationLabel")}
+            </Label>
+            <Input
+              id="assistant-password-confirmation"
+              type="password"
+              required={!assistantToEdit}
+              placeholder={t("passwordConfirmationPlaceholder")}
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+            />
+            {passwordMismatch && (
+              <p className="text-[11px] text-destructive">{t("passwordMismatch")}</p>
+            )}
           </div>
 
           {/* Permissions Checkbox List */}
@@ -182,7 +274,10 @@ export function AssistantDialog({
             {selectedPermissions.length === 0 && (
               <p className="text-[11px] text-destructive">{t("permissionsError")}</p>
             )}
+            {fieldError("permissions", "role_ids")}
           </div>
+
+          {formError && <p className="text-xs text-destructive">{formError}</p>}
 
           <DialogFooter className="gap-2 sm:gap-0 pt-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -191,9 +286,15 @@ export function AssistantDialog({
             <Button
               type="submit"
               disabled={
-                !name.trim() || nationalId.length !== 14 || selectedPermissions.length === 0
+                submitting ||
+                !name.trim() ||
+                !email.trim() ||
+                nationalId.length !== 14 ||
+                selectedPermissions.length === 0 ||
+                passwordMismatch
               }
             >
+              {submitting && <Loader2 className="size-4 animate-spin" />}
               {t("save")}
             </Button>
           </DialogFooter>
