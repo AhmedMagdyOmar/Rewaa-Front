@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { useIdempotencyKey } from "@/lib/idempotency";
 import {
   ArrowLeft,
   Award,
@@ -89,6 +90,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
   const { data: txData } = useStudentTransactions(studentId);
   const { data: attemptsData } = useProviderExamAttempts({ student_id: studentId, per_page: 100 });
   const adjustWalletMutation = useAdjustStudentWallet();
+  const idempotency = useIdempotencyKey();
 
   const student: Student | null = React.useMemo(() => {
     if (!backendStudent) return null;
@@ -262,7 +264,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
     activeBalance: number;
     notes?: string;
   }) => {
-    if (!student) return;
+    if (!student || adjustWalletMutation.isPending) return;
 
     let direction: "credit" | "debit" = "credit";
     let transactionAmount = amount;
@@ -289,13 +291,17 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
       transactionAmount = amount;
     }
 
-    const idempotencyKey =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-            const r = (Math.random() * 16) | 0;
-            return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-          });
+    // Same key for a retry of the same adjustment until it succeeds
+    const idempotencyKey = idempotency.get(
+      [
+        student.id,
+        direction,
+        transactionAmount.toFixed(2),
+        reason,
+        fundingSource ?? "",
+        notes ?? "",
+      ].join("|"),
+    );
 
     adjustWalletMutation.mutate(
       {
@@ -311,6 +317,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
       },
       {
         onSuccess: () => {
+          idempotency.reset();
           toast.success(
             locale === "ar" ? "تم تعديل رصيد الطالب بنجاح" : "Student balance updated successfully",
           );

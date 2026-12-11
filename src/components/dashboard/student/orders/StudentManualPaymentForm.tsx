@@ -1,10 +1,11 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { useIdempotencyKey } from "@/lib/idempotency";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
-import { Building2, Upload, Copy, Check, Loader2, CheckCircle2 } from "lucide-react";
+import { Building2, Upload, Copy, Check, ExternalLink, Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,6 +63,52 @@ export function StudentManualPaymentForm({
     return paymentAccounts.find((acc) => String(acc.id) === selectedAccountId);
   }, [paymentAccounts, selectedAccountId]);
 
+  const detailRows = React.useMemo(() => {
+    const rows: { key: string; label: string; value: string; copy: boolean; ltr: boolean }[] = [];
+    if (!activeAccount) return rows;
+    const bank = activeAccount.bank_details;
+    const add = (
+      key: string,
+      label: string,
+      v: string | null | undefined,
+      copy: boolean,
+      ltr: boolean,
+    ) => {
+      if (v && String(v).trim()) rows.push({ key, label, value: String(v).trim(), copy, ltr });
+    };
+    if (activeAccount.type === "instapay") {
+      add("instapay_username", t("instapayUsername"), activeAccount.instapay_username, true, true);
+      add("acc_num", t("accountNumber"), activeAccount.account_number, true, true);
+    } else if (activeAccount.type === "bank_account") {
+      add("bank_name", t("bankName"), bank?.bank_name, false, false);
+      add("holder", t("accountHolderName"), bank?.account_holder_name, false, false);
+      add(
+        "acc_num",
+        t("accountNumber"),
+        bank?.account_number || activeAccount.account_number,
+        true,
+        true,
+      );
+      add("iban", t("iban"), bank?.iban, true, true);
+      add("swift", t("swiftCode"), bank?.swift_code, true, true);
+      add("branch", t("branchName"), bank?.branch_name, false, false);
+    } else {
+      add("acc_num", t("accountNumber"), activeAccount.account_number, true, true);
+    }
+    return rows;
+  }, [activeAccount, t]);
+
+  const safePaymentLink = React.useMemo(() => {
+    const link = activeAccount?.payment_link?.trim();
+    if (!link) return null;
+    try {
+      const u = new URL(link);
+      return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+    } catch {
+      return null;
+    }
+  }, [activeAccount]);
+
   const resolveTranslation = (field?: Record<string, string> | string | null): string => {
     if (!field) return "";
     if (typeof field === "string") return field;
@@ -98,8 +145,11 @@ export function StudentManualPaymentForm({
   const router = useRouter();
   const submitMutation = useSubmitManualPayment(order.id);
 
+  const idempotency = useIdempotencyKey();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitMutation.isPending) return;
 
     if (!selectedAccountId) {
       toast.error(t("accountRequiredError"));
@@ -117,7 +167,19 @@ export function StudentManualPaymentForm({
       return;
     }
 
-    const idempotencyKey = crypto.randomUUID();
+    // One key per logical attempt: reused on retry until success or the form data changes
+    const idempotencyKey = idempotency.get(
+      [
+        order.id,
+        selectedAccountId,
+        numAmount,
+        proofFile.name,
+        proofFile.size,
+        proofFile.lastModified,
+        submittedPhone.trim(),
+        transactionRef.trim(),
+      ].join("|"),
+    );
 
     submitMutation.mutate(
       {
@@ -130,6 +192,7 @@ export function StudentManualPaymentForm({
       },
       {
         onSuccess: () => {
+          idempotency.reset();
           router.push(
             `/student-dashboard/orders/payment-success?status=pending&order_id=${order.id}`,
           );
@@ -192,28 +255,49 @@ export function StudentManualPaymentForm({
                   </span>
                 </div>
 
-                {activeAccount.account_number && (
-                  <div className="flex items-center justify-between text-xs bg-background/80 p-2.5 rounded-lg border border-border/40">
-                    <span className="text-muted-foreground">{t("accountNumber")}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-medium text-foreground">
-                        {activeAccount.account_number}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 text-muted-foreground hover:text-foreground"
-                        onClick={() => handleCopy(activeAccount.account_number, "acc_num")}
+                {detailRows.map((row) => (
+                  <div
+                    key={row.key}
+                    className="flex items-center justify-between gap-3 text-xs bg-background/80 p-2.5 rounded-lg border border-border/40"
+                  >
+                    <span className="text-muted-foreground shrink-0">{row.label}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        dir={row.ltr ? "ltr" : undefined}
+                        className={`font-medium text-foreground break-all ${row.ltr ? "font-mono" : ""}`}
                       >
-                        {copiedKey === "acc_num" ? (
-                          <Check className="size-3 text-emerald-500" />
-                        ) : (
-                          <Copy className="size-3" />
-                        )}
-                      </Button>
+                        {row.value}
+                      </span>
+                      {row.copy && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t("copy")}
+                          className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+                          onClick={() => handleCopy(row.value, row.key)}
+                        >
+                          {copiedKey === row.key ? (
+                            <Check className="size-3 text-emerald-500" />
+                          ) : (
+                            <Copy className="size-3" />
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </div>
+                ))}
+
+                {safePaymentLink && (
+                  <a
+                    href={safePaymentLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 text-xs bg-background/80 p-2.5 rounded-lg border border-border/40 text-primary hover:underline"
+                  >
+                    <span>{t("openPaymentLink")}</span>
+                    <ExternalLink className="size-3.5 shrink-0" />
+                  </a>
                 )}
 
                 {activeAccount.instructions && (

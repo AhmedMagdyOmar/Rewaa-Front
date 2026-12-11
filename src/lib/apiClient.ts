@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { authTokens } from "./auth-token";
+import { setServerTimeFromHeader } from "./server-time";
 import { routing } from "@/i18n/routing";
 import type { ApiResponse } from "@/types/api-contracts";
 
@@ -106,6 +107,8 @@ function handleSessionExpired(requestUrl: string) {
  */
 axiosInstance.interceptors.response.use(
   (response) => {
+    // Keep the server/client clock offset fresh (Date header is only readable when exposed/same-origin)
+    setServerTimeFromHeader(response.headers?.["date"] as string | undefined);
     const body = response.data;
 
     // Unwrap Laravel ApiResponse envelope if present

@@ -68,6 +68,8 @@
   "validation": {
     "invalidEmail": "Invalid email address",
     "invalidPhone": "Invalid phone number",
+    "identifierRequired": "Phone number or email is required",
+    "invalidIdentifier": "Enter a valid phone number or email address",
     "phoneRequired": "Phone number is required",
     "passwordRequired": "Password is required",
     "passwordMinLength": "Password must be at least 8 characters",
@@ -93,6 +95,8 @@
       "emailPlaceholder": "john.doe@example.com",
       "phoneLabel": "Phone Number",
       "phonePlaceholder": "01012345678",
+      "identifierLabel": "Phone or Email",
+      "identifierPlaceholder": "01012345678 or name@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "••••••••",
       "or": "Or",
@@ -3176,6 +3180,7 @@
       }
     },
     "examResultPage": {
+      "complaintError": "Could not submit your complaint. Please try again.",
       "submitFailed": "Could not submit the exam. Please check your connection and try again.",
       "examEndedAutoSubmitted": "The exam time has ended and your answers have been submitted automatically.",
       "backToExams": "Back to Completed Exams",
@@ -3275,6 +3280,10 @@
         "message": "We couldn't submit your exam. Your answers are still saved on this screen.",
         "retry": "Retry submit",
         "autoRetrying": "Time is up. Submitting your answers, retrying automatically..."
+      },
+      "saveStatus": {
+        "saving": "Saving...",
+        "saved": "All changes saved"
       },
       "saveError": {
         "toast": "Your last answer could not be saved. We will keep retrying.",
@@ -3800,6 +3809,13 @@
       "changeImage": "Click to change file",
       "submitButton": "Submit Receipt for Review",
       "submitting": "Submitting Receipt...",
+      "instapayUsername": "InstaPay Username:",
+      "bankName": "Bank Name:",
+      "accountHolderName": "Account Holder:",
+      "swiftCode": "SWIFT Code:",
+      "branchName": "Branch:",
+      "openPaymentLink": "Open payment link",
+      "copy": "Copy",
       "copiedToast": "Copied to clipboard",
       "fileSizeError": "File size must not exceed 4MB",
       "fileTypeError": "Please upload an image in JPG, PNG, or WEBP format",

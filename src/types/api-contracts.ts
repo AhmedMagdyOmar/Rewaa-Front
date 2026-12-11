@@ -1933,6 +1933,8 @@ export interface BackendStudentAttemptSectionPerformance {
 
 export interface BackendStudentExamAttempt {
   id: number;
+  /** Optional server clock (ISO) used to correct the countdown for client clock skew */
+  server_time?: string | null;
   exam_id: number;
   exam: {
     id: number;

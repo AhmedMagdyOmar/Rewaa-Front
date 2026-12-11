@@ -68,6 +68,8 @@
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",
     "invalidPhone": "رقم الهاتف غير صالح",
+    "identifierRequired": "رقم الهاتف أو البريد الإلكتروني مطلوب",
+    "invalidIdentifier": "أدخل رقم هاتف أو بريداً إلكترونياً صالحاً",
     "phoneRequired": "رقم الهاتف مطلوب",
     "passwordRequired": "كلمة المرور مطلوبة",
     "passwordMinLength": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
@@ -93,6 +95,8 @@
       "emailPlaceholder": "john.doe@example.com",
       "phoneLabel": "رقم الهاتف",
       "phonePlaceholder": "01012345678",
+      "identifierLabel": "رقم الهاتف أو البريد الإلكتروني",
+      "identifierPlaceholder": "01012345678 أو name@example.com",
       "passwordLabel": "كلمة المرور",
       "passwordPlaceholder": "••••••••",
       "or": "أو",
@@ -3177,6 +3181,7 @@
       }
     },
     "examResultPage": {
+      "complaintError": "تعذر إرسال الشكوى. يرجى المحاولة مرة أخرى.",
       "submitFailed": "تعذر إرسال الامتحان. يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
       "examEndedAutoSubmitted": "انتهى وقت الامتحان، وتم تسليم إجاباتك تلقائياً.",
       "backToExams": "العودة إلى الامتحانات المكتملة",
@@ -3276,6 +3281,10 @@
         "message": "تعذر إرسال الامتحان. إجاباتك ما زالت محفوظة على هذه الشاشة.",
         "retry": "إعادة محاولة الإرسال",
         "autoRetrying": "انتهى الوقت. جارٍ إرسال إجاباتك وإعادة المحاولة تلقائياً..."
+      },
+      "saveStatus": {
+        "saving": "جارٍ الحفظ...",
+        "saved": "تم حفظ جميع التغييرات"
       },
       "saveError": {
         "toast": "تعذر حفظ آخر إجابة. سنواصل المحاولة.",
@@ -3801,6 +3810,13 @@
       "changeImage": "اضغط لتغيير الصورة",
       "submitButton": "إرسال إشعار الدفع للمراجعة",
       "submitting": "جاري رفع وإرسال الإشعار...",
+      "instapayUsername": "اسم مستخدم إنستا باي:",
+      "bankName": "اسم البنك:",
+      "accountHolderName": "اسم صاحب الحساب:",
+      "swiftCode": "رمز SWIFT:",
+      "branchName": "الفرع:",
+      "openPaymentLink": "فتح رابط الدفع",
+      "copy": "نسخ",
       "copiedToast": "تم النسخ للحافظة",
       "fileSizeError": "حجم الملف يجب ألا يتجاوز 4 ميجابايت",
       "fileTypeError": "يرجى رفع صورة بصيغة JPG أو PNG أو WEBP",

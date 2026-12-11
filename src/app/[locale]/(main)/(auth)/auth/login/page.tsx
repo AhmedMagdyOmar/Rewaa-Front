@@ -38,8 +38,13 @@ export default function LoginPage() {
     return z.object({
       identifier: z
         .string()
-        .min(1, tVal("phoneRequired"))
-        .refine((val) => !val || /^[0-9+\s-]{8,15}$/.test(val), tVal("invalidPhone")),
+        .trim()
+        .min(1, tVal("identifierRequired"))
+        .refine(
+          (val) =>
+            !val || /^[0-9+\s-]{8,15}$/.test(val) || z.string().email().safeParse(val).success,
+          tVal("invalidIdentifier"),
+        ),
       password: z.string().min(1, tVal("passwordRequired")),
     });
   }, [tVal]);
@@ -138,9 +143,9 @@ export default function LoginPage() {
             fields={[
               {
                 name: "identifier",
-                label: t("phoneLabel"),
-                type: "tel",
-                placeholder: t("phonePlaceholder"),
+                label: t("identifierLabel"),
+                type: "text",
+                placeholder: t("identifierPlaceholder"),
               },
               {
                 name: "password",
