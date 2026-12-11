@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import { GradeSelect, SubjectSelect, TeacherSelect } from "@/components/ui/academic-selects";
 import { Button } from "@/components/ui/button";
 import { FormMarkdownEditor } from "@/components/ui/form-markdown-editor";
@@ -107,21 +108,6 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
 
   // Top level submit error
   const [formError, setFormError] = useState<string | null>(null);
-
-  // Set default academic dropdowns when options load (for new lesson)
-  useEffect(() => {
-    if (!initialLessonId && optionsData) {
-      if (!grade && optionsData.educational_stages?.length > 0) {
-        setGrade(String(optionsData.educational_stages[0].id));
-      }
-      if (!subject && optionsData.subjects?.length > 0) {
-        setSubject(String(optionsData.subjects[0].id));
-      }
-      if (!instructorId && optionsData.instructors?.length > 0) {
-        setInstructorId(String(optionsData.instructors[0].id));
-      }
-    }
-  }, [optionsData, initialLessonId, grade, subject, instructorId]);
 
   // Populate existing lesson on edit
   useEffect(() => {
@@ -292,12 +278,16 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
       return;
     }
 
-    if (!grade || !subject) {
-      setFormError(
-        locale === "ar"
-          ? "يرجى تحديد المرحلة التعليمية والمادة الدراسية"
-          : "Please select educational stage and subject",
-      );
+    if (!Number(grade)) {
+      setFormError(t("validation.stageRequired"));
+      return;
+    }
+    if (!Number(subject)) {
+      setFormError(t("validation.subjectRequired"));
+      return;
+    }
+    if (optionsData?.requires_instructor_selection && !Number(instructorId)) {
+      setFormError(t("validation.instructorRequired"));
       return;
     }
 
@@ -349,8 +339,8 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
           pdf_files: newPdfFiles.length > 0 ? newPdfFiles : undefined,
           explanatory_images: newImageFiles.length > 0 ? newImageFiles : undefined,
           delete_media_ids: deleteMediaIds.length > 0 ? deleteMediaIds : undefined,
-          educational_stage_id: Number(grade) || (optionsData?.educational_stages[0]?.id ?? 1),
-          subject_id: Number(subject) || (optionsData?.subjects[0]?.id ?? 1),
+          educational_stage_id: Number(grade),
+          subject_id: Number(subject),
         };
 
         if (optionsData?.requires_instructor_selection && instructorId) {
@@ -387,8 +377,8 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
           cover_image: coverImageFile || undefined,
           pdf_files: newPdfFiles,
           explanatory_images: newImageFiles,
-          educational_stage_id: Number(grade) || (optionsData?.educational_stages[0]?.id ?? 1),
-          subject_id: Number(subject) || (optionsData?.subjects[0]?.id ?? 1),
+          educational_stage_id: Number(grade),
+          subject_id: Number(subject),
         };
 
         if (optionsData?.requires_instructor_selection && instructorId) {
@@ -402,12 +392,10 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
 
       router.push(`/${locale}/dashboard/lessons`);
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : locale === "ar"
-            ? "حدث خطأ أثناء حفظ الدرس"
-            : "An error occurred while saving the lesson";
+      const msg = resolveErrorMessage(
+        err,
+        locale === "ar" ? "حدث خطأ أثناء حفظ الدرس" : "An error occurred while saving the lesson",
+      );
       setFormError(msg);
       toast.error(msg);
     }

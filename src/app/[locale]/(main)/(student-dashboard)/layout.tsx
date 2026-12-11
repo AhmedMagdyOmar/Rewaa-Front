@@ -66,7 +66,7 @@ export default async function StudentDashboardLayout({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar initialProfileData={initialProfileData} variant="student" />
-      <div className="flex w-full flex-col flex-1">
+      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip">
         <DashboardNavbar
           initialProfileData={initialProfileData}
           links={studentNavbarLinks}

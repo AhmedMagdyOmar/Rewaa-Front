@@ -843,6 +843,11 @@
           "importAction": "استيراد الأقسام",
           "noCoursesAvailable": "لا توجد دورات أخرى متاحة للاستيراد منها"
         }
+      },
+      "validation": {
+        "stageRequired": "يرجى اختيار المرحلة الدراسية",
+        "subjectRequired": "يرجى اختيار المادة الدراسية",
+        "instructorRequired": "يرجى اختيار المعلم"
       }
     },
     "studentsPage": {
@@ -1726,7 +1731,12 @@
       "selectSectionPlaceholder": "اختر القسم داخل الدورة...",
       "inCoursesInfo": "{count, plural, =0 {هذا الدرس غير مرتبط بأي دورات.} zero {هذا الدرس غير مرتبط بأي دورات.} one {هذا الدرس مضمَّن في دورة واحدة.} two {هذا الدرس مضمَّن في دورتين.} few {هذا الدرس مضمَّن في {count} دورات.} many {هذا الدرس مضمَّن في {count} دورةً.} other {هذا الدرس مضمَّن في {count} دورة.}}",
       "isGeneralLesson": "درس عام",
-      "isGeneralLessonSubtitle": "قم بالتفعيل إذا كان هذا الدرس عاماً ومتاحاً بشكل مستقل خارج الدورات."
+      "isGeneralLessonSubtitle": "قم بالتفعيل إذا كان هذا الدرس عاماً ومتاحاً بشكل مستقل خارج الدورات.",
+      "validation": {
+        "stageRequired": "يرجى اختيار المرحلة الدراسية",
+        "subjectRequired": "يرجى اختيار المادة الدراسية",
+        "instructorRequired": "يرجى اختيار المعلم"
+      }
     },
     "pagination": {
       "showing": "{total, plural, =0 {عرض 0 درس} zero {عرض 0 درس} one {عرض درس واحد من أصل درس واحد} two {عرض درسين من أصل درسين} few {عرض {start} إلى {end} من أصل {total} دروس} many {عرض {start} إلى {end} من أصل {total} درساً} other {عرض {start} إلى {end} من أصل {total} درس}}"

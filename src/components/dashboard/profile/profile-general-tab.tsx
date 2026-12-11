@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Mail, Phone, Save, User as UserIcon } from "lucide-react";
@@ -101,7 +102,7 @@ export function ProfileGeneralTab({ profile }: ProfileGeneralTabProps) {
         locale === "ar" ? "تم تحديث الملف الشخصي بنجاح" : "Profile details updated successfully",
       );
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : t("errors.updateFailed");
+      const errorMsg = resolveErrorMessage(err, t("errors.updateFailed"));
       toast.error(errorMsg);
     }
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveErrorMessage } from "@/lib/api-utils";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from "lucide-react";
@@ -59,7 +60,7 @@ export function ProfileSecurityTab() {
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : t("errors.updateFailed");
+      const errorMsg = resolveErrorMessage(err, t("errors.updateFailed"));
       toast.error(errorMsg);
     }
   };

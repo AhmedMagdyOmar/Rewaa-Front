@@ -29,7 +29,7 @@ import {
 } from "@/hooks/use-settings";
 import { adaptBackendAdminToAssistantItem } from "@/lib/adapters/settings-adapter";
 import { permissionsToAuthorities } from "@/lib/assistant-permissions";
-import { getErrorMessage } from "@/lib/api-utils";
+import { getErrorMessage, resolveErrorMessage } from "@/lib/api-utils";
 import type { AssistantItem, AssistantPermission } from "@/types/settings";
 import { KeyRound, Loader2, Pencil, Plus, Trash2, UserLock } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -38,6 +38,7 @@ import { toast } from "sonner";
 import { AssistantDialog } from "./assistant-dialog";
 
 export function AssistantsSection() {
+  const tCommon = useTranslations("common");
   const t = useTranslations("settings.assistants");
 
   const { data: backendAdmins, isLoading } = useStaffAdminsList("assistant");
@@ -86,7 +87,7 @@ export function AssistantsSection() {
         setAssistantToDelete(null);
         setDeleteDialogOpen(false);
       } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : "Failed to delete assistant";
+        const errorMsg = resolveErrorMessage(err, tCommon("genericError"));
         toast.error(errorMsg);
       }
     }

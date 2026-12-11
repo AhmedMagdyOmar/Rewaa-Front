@@ -99,3 +99,12 @@ export function getErrorMessage(error: unknown, dataObj?: unknown): string | nul
 
   return null;
 }
+
+/**
+ * Returns the localized server message (or the first Laravel validation error)
+ * for a failed request, falling back to the provided translated string.
+ * Never returns the raw axios text ("Request failed with status code 422").
+ */
+export function resolveErrorMessage(error: unknown, fallback: string): string {
+  return getErrorMessage(error) || fallback;
+}
