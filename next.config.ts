@@ -1,6 +1,7 @@
 import createMDX from "@next/mdx";
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "./src/lib/legal-links";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -71,6 +72,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  async redirects() {
+    return [
+      { source: "/:locale(ar|en)?/privacy", destination: PRIVACY_POLICY_URL, permanent: false },
+      { source: "/:locale(ar|en)?/terms", destination: TERMS_URL, permanent: false },
+    ];
+  },
   images: {
     remotePatterns: getRemotePatterns(),
     dangerouslyAllowLocalIP: isLocalApi,

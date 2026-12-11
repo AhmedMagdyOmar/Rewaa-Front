@@ -2,6 +2,7 @@
 "use client";
 
 import { Link, useRouter } from "@/i18n/routing";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "@/lib/legal-links";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -531,13 +532,13 @@ export default function StudentRegisterPage() {
             {/* Terms notice */}
             <p className="text-xs text-muted-foreground text-center leading-relaxed">
               {t("termsNotice")}{" "}
-              <Link href="/terms" className="text-primary underline hover:text-primary/80">
+              <a href={TERMS_URL} className="text-primary underline hover:text-primary/80">
                 {t("termsOfService")}
-              </Link>{" "}
+              </a>{" "}
               &{" "}
-              <Link href="/privacy-policy" className="text-primary underline hover:text-primary/80">
+              <a href={PRIVACY_POLICY_URL} className="text-primary underline hover:text-primary/80">
                 {t("privacyPolicy")}
-              </Link>
+              </a>
             </p>
 
             {/* Submit Button */}
