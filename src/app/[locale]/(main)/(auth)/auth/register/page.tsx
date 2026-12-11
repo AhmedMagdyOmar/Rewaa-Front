@@ -25,6 +25,7 @@ import {
 import { getErrorMessage } from "@/lib/api-utils";
 import { StudentRegisterPayload, authService } from "@/lib/api/auth-service";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { redirectQuery, sanitizeRedirectPath } from "@/lib/safe-redirect";
 
 interface FormState {
   first_name: string;
@@ -108,8 +109,13 @@ export default function StudentRegisterPage() {
 
   const [isMounted, setIsMounted] = useState(false);
 
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
+
   useEffect(() => {
     setIsMounted(true);
+    setRedirectPath(
+      sanitizeRedirectPath(new URLSearchParams(window.location.search).get("redirect")),
+    );
   }, []);
 
   // Fetch registration lookup options
@@ -204,7 +210,7 @@ export default function StudentRegisterPage() {
       });
 
       toast.success(t("registerSuccess"));
-      router.push("/student-dashboard");
+      router.push(redirectPath ?? "/student-dashboard");
       router.refresh();
     } catch (err) {
       const axiosErr = err as {
@@ -566,7 +572,7 @@ export default function StudentRegisterPage() {
           <p className="text-sm text-muted-foreground">
             {t("alreadyHaveAccount")}{" "}
             <Link
-              href="/auth/login"
+              href={`/auth/login${redirectQuery(redirectPath)}`}
               className="font-semibold text-primary hover:underline transition-colors"
             >
               {t("signIn")}

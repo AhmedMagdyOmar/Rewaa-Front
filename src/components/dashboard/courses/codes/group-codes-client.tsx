@@ -1,5 +1,7 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -124,8 +126,8 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
   );
 
   // Queries
-  const { data: rawGroup } = useCodeGroupDetail(groupId);
-  const { data: rawCodesData } = useGroupCodesList(groupId, {
+  const { data: rawGroup, error: groupError } = useCodeGroupDetail(groupId);
+  const { data: rawCodesData, error: codesError } = useGroupCodesList(groupId, {
     search: searchQuery || undefined,
     status: activeTab !== "all" ? activeTab : undefined,
     sort: sortBy,
@@ -268,6 +270,10 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
   const handleResetFilters = () => {
     updateUrlParams({ search: null, status: null, sort: null, page: 1 });
   };
+
+  if (isForbiddenError(groupError) || isForbiddenError(codesError)) {
+    return <PermissionDenied className="m-4 sm:m-6" />;
+  }
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">

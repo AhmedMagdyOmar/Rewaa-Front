@@ -1,5 +1,7 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import {
   Barcode,
   CheckCircle2,
@@ -94,7 +96,7 @@ export function CodeGroupsClient() {
   );
 
   // Queries
-  const { data: rawGroupsData } = useCodeGroupsList({
+  const { data: rawGroupsData, error: groupsError } = useCodeGroupsList({
     search: searchQuery || undefined,
     course_id: selectedCourseFilter !== "all" ? selectedCourseFilter : undefined,
     sort: sortBy,
@@ -183,6 +185,8 @@ export function CodeGroupsClient() {
   const handleResetFilters = () => {
     updateUrlParams({ search: null, courseId: null, sort: null, page: 1 });
   };
+
+  if (isForbiddenError(groupsError)) return <PermissionDenied className="m-4 sm:m-6" />;
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">

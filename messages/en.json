@@ -2570,6 +2570,7 @@
         "phonePlaceholder": "+20 100 123 4567",
         "gradesLabel": "Grades",
         "subjectsLabel": "Subjects",
+        "stagesSubjectsForbidden": "Grades and subjects are unavailable because your account lacks permission to view them.",
         "selectGrades": "Select grades...",
         "selectSubjects": "Select subjects...",
         "save": "Save Teacher",
