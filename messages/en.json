@@ -1015,6 +1015,10 @@
         "classification": "Classification & Course Linkage",
         "classificationDesc": "Specify whether this exam is standalone or linked to a course, section, or lesson."
       },
+      "validation": {
+        "stageRequired": "Please select a grade level",
+        "subjectRequired": "Please select a subject"
+      },
       "fields": {
         "title": "Exam Title",
         "titlePlaceholder": "e.g., Comprehensive Physics Midterm Exam",
@@ -1024,6 +1028,8 @@
         "durationMinutes": "Duration (Minutes)",
         "passingPercentage": "Passing Score Percentage (%)",
         "numberOfQuestions": "Maximum Number of Questions",
+        "numberOfQuestionsPlaceholder": "All questions",
+        "numberOfQuestionsHint": "Leave empty to include all questions of the exam.",
         "grade": "Grade Level",
         "selectGrade": "Select grade level...",
         "subject": "Subject",
@@ -3063,6 +3069,8 @@
       }
     },
     "examResultPage": {
+      "submitFailed": "Could not submit the exam. Please check your connection and try again.",
+      "examEndedAutoSubmitted": "The exam time has ended and your answers have been submitted automatically.",
       "backToExams": "Back to Completed Exams",
       "statusPassed": "Passed Successfully",
       "statusFailed": "Needs Retake",
@@ -3155,6 +3163,15 @@
         "maxAttemptsAllowedText": "{count, plural, =1 {Allowed: 1 attempt only} other {Allowed: {count} attempts only}}",
         "viewResultButton": "View Exam Result",
         "teacher": "Instructor"
+      },
+      "submitError": {
+        "message": "We couldn't submit your exam. Your answers are still saved on this screen.",
+        "retry": "Retry submit",
+        "autoRetrying": "Time is up. Submitting your answers, retrying automatically..."
+      },
+      "saveError": {
+        "toast": "Your last answer could not be saved. We will keep retrying.",
+        "banner": "{count, plural, one {1 answer is not saved yet} other {{count} answers are not saved yet}}. They will be sent again automatically and with your final submission."
       },
       "timerBar": {
         "timeRemaining": "Time Remaining",
