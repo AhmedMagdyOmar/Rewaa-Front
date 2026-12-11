@@ -189,7 +189,7 @@ export function DashboardNavbar({
 
         {/* User Actions & Controls */}
         <div className="flex items-center gap-2 md:gap-4">
-          <NotificationsPopover />
+          {!isStudent && <NotificationsPopover />}
           <LanguageSwitcher variant={variant === "student" ? "light" : variant} />
           <Separator className="max-md:hidden h-8 my-auto" orientation="vertical" />
 

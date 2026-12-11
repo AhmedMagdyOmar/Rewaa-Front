@@ -152,7 +152,15 @@ axiosInstance.interceptors.response.use(
           window.dispatchEvent(
             new CustomEvent("rewaa:unauthorized", { detail: { url: error.config?.url } }),
           );
-          handleSessionExpired(error.config?.url || "");
+          // Only a request that actually carried a token can signal an expired session.
+          const headers = error.config?.headers as
+            | (Record<string, unknown> & { get?: (name: string) => unknown })
+            | undefined;
+          const sentAuth =
+            typeof headers?.get === "function"
+              ? headers.get("Authorization")
+              : headers?.Authorization;
+          if (sentAuth) handleSessionExpired(error.config?.url || "");
         }
       }
     }
