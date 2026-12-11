@@ -35,8 +35,12 @@ export interface AssistantItem {
   id: string;
   name: string;
   nationalId: string;
+  email: string;
   phone: string;
+  isActive: boolean;
   permissions: AssistantPermission[];
+  /** Raw authorities returned by the API (effective, including role-derived). */
+  authorities: string[];
 }
 
 export interface PlatformCustomLink {

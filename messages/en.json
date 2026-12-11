@@ -367,6 +367,7 @@
       "markAllRead": "Mark all as read",
       "empty": "No notifications yet",
       "openAriaLabel": "Open notifications",
+      "delete": "Delete notification",
       "items": {
         "item1": {
           "title": "New feature available!",
@@ -2643,6 +2644,7 @@
         "permissions": "Permissions",
         "actions": "Actions"
       },
+      "saved": "Assistant saved successfully.",
       "noAssistants": "No assistants added yet.",
       "dialog": {
         "titleAdd": "Add New Assistant",
@@ -2657,6 +2659,12 @@
         "phonePlaceholder": "+20 109 876 5432",
         "passwordLabel": "Password",
         "passwordPlaceholder": "••••••••",
+        "emailLabel": "Email Address",
+        "emailPlaceholder": "assistant@example.com",
+        "passwordConfirmationLabel": "Confirm Password",
+        "passwordConfirmationPlaceholder": "Re-enter the password",
+        "passwordMismatch": "Passwords do not match.",
+        "saveError": "Failed to save the assistant. Please try again.",
         "passwordEditPlaceholder": "Leave blank to keep existing password",
         "permissionsLabel": "Permissions",
         "permissionsError": "Please select at least one permission.",
@@ -2678,6 +2686,11 @@
       "resetPasswordDialog": {
         "title": "Reset Password",
         "description": "Set a new password for assistant \"{name}\".",
+        "confirmPasswordLabel": "Confirm New Password",
+        "confirmPasswordPlaceholder": "Re-enter the new password",
+        "mismatch": "Passwords do not match.",
+        "success": "Password updated successfully.",
+        "error": "Failed to reset the password. Please try again.",
         "newPasswordLabel": "New Password",
         "newPasswordPlaceholder": "Enter new password",
         "cancel": "Cancel",

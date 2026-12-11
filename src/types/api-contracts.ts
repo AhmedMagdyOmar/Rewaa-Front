@@ -2047,27 +2047,33 @@ export interface RedeemActivationCodeResponse {
 // Phase 9: Provider Notifications
 // ---------------------------------------------------------------------------
 
-export interface BackendProviderNotification {
-  id: string | number;
+/** Mirrors App\Http\Resources\Api\Notification\NotificationResource. */
+export interface BackendNotification {
+  id: string;
   type: string;
-  data?: {
-    title?: string | Record<string, string>;
-    message?: string | Record<string, string>;
-    action_url?: string;
-    [key: string]: unknown;
+  title: string;
+  body: string;
+  data?: Record<string, unknown>;
+  action?: {
+    screen: string | null;
+    params?: Record<string, unknown>;
   };
   is_read: boolean;
   read_at: string | null;
   created_at: string;
 }
 
+/** @deprecated use BackendNotification */
+export type BackendProviderNotification = BackendNotification;
+
 export interface NotificationFilterParams {
-  status?: "read" | "unread";
+  status?: "all" | "read" | "unread";
   page?: number;
   per_page?: number;
 }
 
 export interface NotificationsListResponse {
-  notifications: BackendProviderNotification[];
+  notifications: BackendNotification[];
+  unread_count: number;
   pagination?: ApiPaginationMeta;
 }

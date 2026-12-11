@@ -1,3 +1,4 @@
+import { ASSISTANT_PERMISSION_AUTHORITIES } from "@/lib/assistant-permissions";
 import type {
   BackendAdmin,
   BackendAnnouncement,
@@ -71,25 +72,20 @@ export function adaptBackendAdminToTeacher(admin: BackendAdmin): Teacher {
 }
 
 export function adaptBackendAdminToAssistantItem(admin: BackendAdmin): AssistantItem {
-  const rawPermissions = (admin.permissions || [])
-    .map((p) => {
-      if (p.includes("course")) return "manage-courses";
-      if (p.includes("exam") || p.includes("question")) return "manage-exams-and-questions";
-      if (p.includes("student")) return "manage-students";
-      if (p.includes("bill") || p.includes("payment") || p.includes("finance"))
-        return "manage-billing";
-      return null;
-    })
-    .filter(Boolean) as AssistantPermission[];
-
-  const permissions = Array.from(new Set(rawPermissions));
+  const authorities = admin.permissions || [];
+  const permissions = (
+    Object.keys(ASSISTANT_PERMISSION_AUTHORITIES) as AssistantPermission[]
+  ).filter((group) => ASSISTANT_PERMISSION_AUTHORITIES[group].some((a) => authorities.includes(a)));
 
   return {
     id: String(admin.id),
     name: admin.full_name || "",
     nationalId: admin.national_id || "",
+    email: admin.email || "",
     phone: admin.phone || "",
-    permissions: permissions.length > 0 ? permissions : ["manage-courses"],
+    isActive: admin.is_active,
+    permissions,
+    authorities,
   };
 }
 

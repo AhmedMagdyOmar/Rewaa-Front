@@ -42,6 +42,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { AnnouncementItem } from "@/types/settings";
+import { getErrorMessage } from "@/lib/api-utils";
 import { adaptBackendAnnouncementToUI } from "@/lib/adapters/settings-adapter";
 import {
   useAnnouncementsList,
@@ -117,17 +118,32 @@ export function AnnouncementsSection() {
   };
 
   const handleToggleStatus = async (announcement: AnnouncementItem) => {
+    // The update endpoint validates the full payload (title/details in ar+en), so
+    // resend the stored announcement with only is_active flipped.
+    const raw = (backendAnnouncements || []).find((a) => String(a.id) === announcement.id);
+    const pick = (v?: Record<string, string> | null) => ({
+      ar: v?.ar || v?.en || "",
+      en: v?.en || v?.ar || "",
+    });
     try {
       await updateAnnouncementMutation.mutateAsync({
         announcementId: announcement.id,
         data: {
+          title: raw?.title ? pick(raw.title) : { ar: announcement.title, en: announcement.title },
+          details: raw?.details
+            ? pick(raw.details)
+            : { ar: announcement.description, en: announcement.description },
+          image_url: announcement.coverImage?.startsWith("http")
+            ? announcement.coverImage
+            : undefined,
+          link: announcement.url,
+          url: announcement.url,
           is_active: !announcement.active,
         },
       });
       toast.success(t("title"));
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : "Failed to update status";
-      toast.error(errorMsg);
+      toast.error(getErrorMessage(err) || "Failed to update status");
     }
   };
 
