@@ -14,6 +14,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { getErrorMessage } from "@/lib/api-utils";
 import { authService } from "@/lib/api/auth-service";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { redirectQuery, sanitizeRedirectPath } from "@/lib/safe-redirect";
 import { authTokens } from "@/lib/auth-token";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -48,12 +49,15 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
 
   useEffect(() => {
-    const expired = new URLSearchParams(window.location.search).has("session_expired");
+    const params = new URLSearchParams(window.location.search);
+    const expired = params.has("session_expired");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRedirectPath(sanitizeRedirectPath(params.get("redirect")));
     // Proxy already cleared the cookies; also drop stale tokens kept in localStorage.
     if (expired) authTokens.clearToken("general");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSessionExpired(expired);
   }, []);
 
@@ -72,7 +76,7 @@ export default function LoginPage() {
       });
 
       toast.success(t("loginSuccess"));
-      router.push("/student-dashboard");
+      router.push(redirectPath ?? "/student-dashboard");
       router.refresh();
     } catch (err) {
       const friendlyMsg = getErrorMessage(err);
@@ -152,7 +156,7 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground">
             {t("noAccount")}{" "}
             <Link
-              href="/auth/register"
+              href={`/auth/register${redirectQuery(redirectPath)}`}
               className="font-semibold text-primary hover:underline transition-colors"
             >
               {tReg("signUpAsStudent")}

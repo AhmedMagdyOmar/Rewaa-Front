@@ -18,6 +18,7 @@ import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useStagesList, useSubjectsList } from "@/hooks/use-settings";
+import { isForbiddenError } from "@/lib/permissions";
 
 interface TeacherDialogProps {
   open: boolean;
@@ -58,8 +59,9 @@ export function TeacherDialog({ open, onOpenChange, teacherToEdit, onSave }: Tea
   const t = useTranslations("settings.teachers.dialog");
   const locale = useLocale();
 
-  const { data: backendStages } = useStagesList();
-  const { data: backendSubjects } = useSubjectsList();
+  const { data: backendStages, error: stagesError } = useStagesList();
+  const { data: backendSubjects, error: subjectsError } = useSubjectsList();
+  const lookupsForbidden = isForbiddenError(stagesError) || isForbiddenError(subjectsError);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -220,6 +222,11 @@ export function TeacherDialog({ open, onOpenChange, teacherToEdit, onSave }: Tea
           {/* Grades Select Buttons */}
           <div className="space-y-2">
             <Label>{t("gradesLabel")}</Label>
+            {lookupsForbidden && (
+              <p role="alert" className="text-xs text-muted-foreground">
+                {t("stagesSubjectsForbidden")}
+              </p>
+            )}
             <div className="flex flex-wrap gap-1.5 p-3 rounded-lg border bg-muted/10 max-h-36 overflow-y-auto">
               {gradesList.map((g) => {
                 const isSelected =

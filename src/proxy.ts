@@ -1,5 +1,6 @@
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
+import { redirectQuery, sanitizeRedirectPath } from "@/lib/safe-redirect";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -46,7 +47,13 @@ export function proxy(request: NextRequest) {
 
   // 1. Unauthenticated user trying to access a protected route
   if (!hasAuthCookie && !isAuthPage && !isPublicPage) {
-    return NextResponse.redirect(new URL(`/${currentLocale}/auth/login`, request.url));
+    // Remember the student route so login can return them there.
+    const returnTo = isStudentDashboardPage
+      ? sanitizeRedirectPath(`${pathname}${request.nextUrl.search}`)
+      : null;
+    return NextResponse.redirect(
+      new URL(`/${currentLocale}/auth/login${redirectQuery(returnTo)}`, request.url),
+    );
   }
 
   // 1b. Expired session: clear stale auth cookies and let the login page render
@@ -65,6 +72,14 @@ export function proxy(request: NextRequest) {
 
   // 2. Authenticated user trying to access login/register pages
   if (hasAuthCookie && isAuthPage) {
+    // Students opening login/register with a (validated) redirect go straight there.
+    const returnTo =
+      userRole === "student"
+        ? sanitizeRedirectPath(request.nextUrl.searchParams.get("redirect"))
+        : null;
+    if (returnTo) {
+      return NextResponse.redirect(new URL(`/${currentLocale}${returnTo}`, request.url));
+    }
     const targetDashboard = userRole === "student" ? "/student-dashboard" : "/dashboard";
     return NextResponse.redirect(new URL(`/${currentLocale}${targetDashboard}`, request.url));
   }

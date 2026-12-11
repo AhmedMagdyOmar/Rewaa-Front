@@ -2571,6 +2571,7 @@
         "phonePlaceholder": "01001234567",
         "gradesLabel": "الصفوف الدراسية",
         "subjectsLabel": "المواد الدراسية",
+        "stagesSubjectsForbidden": "المراحل والمواد غير متاحة لأن حسابك لا يملك صلاحية عرضها.",
         "selectGrades": "اختر الصفوف الدراسية...",
         "selectSubjects": "اختر المواد الدراسية...",
         "save": "حفظ المعلم",
