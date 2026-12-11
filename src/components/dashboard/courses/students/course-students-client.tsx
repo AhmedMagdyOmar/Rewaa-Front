@@ -18,6 +18,9 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import { ContentPagination } from "@/components/dashboard/common/content-pagination";
 import { DeleteStudentDialog } from "@/components/dashboard/students/delete-student-dialog";
 import { GradeSelect } from "@/components/ui/academic-selects";
@@ -98,7 +101,15 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
 
   // Real backend queries
   const { data: backendCourse } = useProviderCourse(courseId);
-  const { data: studentsResponse, isLoading } = useStudentsList({
+  const { can } = usePermissions();
+  const canCreate = can(AUTHORITIES.student.create);
+  const canUpdate = can(AUTHORITIES.student.update);
+  const canDelete = can(AUTHORITIES.student.delete);
+  const {
+    data: studentsResponse,
+    isLoading,
+    error,
+  } = useStudentsList({
     course_id: courseId,
     search: searchQuery || undefined,
     gender: selectedGender !== "all" ? (selectedGender as "male" | "female") : undefined,
@@ -169,6 +180,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
     }
   };
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
@@ -192,12 +205,14 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-3 self-end sm:self-auto">
-          <Button asChild size="sm" className="flex items-center gap-2">
-            <Link href={`/${locale}/dashboard/students/new?courseId=${courseId}`}>
-              <Plus className="size-4" />
-              <span>{t("addStudent")}</span>
-            </Link>
-          </Button>
+          {canCreate && (
+            <Button asChild size="sm" className="flex items-center gap-2">
+              <Link href={`/${locale}/dashboard/students/new?courseId=${courseId}`}>
+                <Plus className="size-4" />
+                <span>{t("addStudent")}</span>
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -382,12 +397,14 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                 {t("resetFilters")}
               </Button>
             ) : (
-              <Button asChild>
-                <Link href={`/${locale}/dashboard/students/new?courseId=${courseId}`}>
-                  <Plus className="size-4 me-2" />
-                  {t("addStudent")}
-                </Link>
-              </Button>
+              canCreate && (
+                <Button asChild>
+                  <Link href={`/${locale}/dashboard/students/new?courseId=${courseId}`}>
+                    <Plus className="size-4 me-2" />
+                    {t("addStudent")}
+                  </Link>
+                </Button>
+              )
             )}
           </div>
         ) : (
@@ -516,22 +533,26 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                                 <span>{t("actions.viewDetails")}</span>
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/${locale}/dashboard/students/${student.id}/edit`}
-                                className="flex items-center gap-2 cursor-pointer"
+                            {canUpdate && (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/${locale}/dashboard/students/${student.id}/edit`}
+                                  className="flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Edit2 className="size-4" />
+                                  <span>{t("actions.edit")}</span>
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={() => setDeletingStudent(student)}
+                                className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
                               >
-                                <Edit2 className="size-4" />
-                                <span>{t("actions.edit")}</span>
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setDeletingStudent(student)}
-                              className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
-                            >
-                              <Trash2 className="size-4" />
-                              <span>{t("actions.delete")}</span>
-                            </DropdownMenuItem>
+                                <Trash2 className="size-4" />
+                                <span>{t("actions.delete")}</span>
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>

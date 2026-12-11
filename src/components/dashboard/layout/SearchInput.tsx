@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/hooks/use-can";
 import { navConfig } from "@/config/nav-config";
 
 // 1. The stateless trigger button
@@ -70,6 +71,8 @@ export function SearchDialog({
     return () => document.removeEventListener("keydown", down);
   }, [shortcut, setOpen]);
 
+  const { canAny } = usePermissions();
+
   const runCommand = React.useCallback(
     (command: () => void) => {
       setOpen(false);
@@ -84,24 +87,26 @@ export function SearchDialog({
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Navigation">
-          {navConfig.sidebarNav.map((item) => (
-            <CommandItem
-              key={item.href}
-              value={item.label}
-              onSelect={() => {
-                runCommand(() => {
-                  if (item.isExternal || item.href.startsWith("http")) {
-                    window.open(item.href, "_blank", "noopener,noreferrer");
-                  } else {
-                    router.push(item.href);
-                  }
-                });
-              }}
-            >
-              <item.icon className="mr-2 h-4 w-4" />
-              <span>{item.label}</span>
-            </CommandItem>
-          ))}
+          {navConfig.sidebarNav
+            .filter((item) => !item.permissions || canAny(item.permissions))
+            .map((item) => (
+              <CommandItem
+                key={item.href}
+                value={item.label}
+                onSelect={() => {
+                  runCommand(() => {
+                    if (item.isExternal || item.href.startsWith("http")) {
+                      window.open(item.href, "_blank", "noopener,noreferrer");
+                    } else {
+                      router.push(item.href);
+                    }
+                  });
+                }}
+              >
+                <item.icon className="mr-2 h-4 w-4" />
+                <span>{item.label}</span>
+              </CommandItem>
+            ))}
         </CommandGroup>
       </CommandList>
     </CommandDialog>

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -57,6 +59,12 @@ export function CourseCard({
   const t = useTranslations("courses");
   const tNew = useTranslations("courses.new");
   const tStudent = useTranslations("studentDashboard.latestCourses");
+  const { can } = usePermissions();
+  const canUpdate = can(AUTHORITIES.course.update);
+  const canDelete = can(AUTHORITIES.course.delete);
+  const canViewStudents = can(AUTHORITIES.student.read);
+  const canCreateStudent = can(AUTHORITIES.student.create);
+  const canViewCodes = can(AUTHORITIES.activationCode.read);
 
   const formatCategory = (catCode?: string, catLabel?: string) => {
     if (catLabel) return catLabel;
@@ -343,7 +351,7 @@ export function CourseCard({
           </div>
         ) : (
           <div className="flex items-center gap-2 mt-4 pt-1">
-            {!course.isDraft ? (
+            {!canUpdate ? null : !course.isDraft ? (
               <Button
                 asChild
                 variant="outline"
@@ -375,52 +383,62 @@ export function CourseCard({
               <DropdownMenuContent align={isAr ? "start" : "end"} className="min-w-40">
                 {course.isDraft ? (
                   <>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/${locale}/dashboard/courses/${course.id}/edit`}
-                        className="flex items-center gap-2"
+                    {canUpdate && (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/${locale}/dashboard/courses/${course.id}/edit`}
+                          className="flex items-center gap-2"
+                        >
+                          <Pencil className="h-4 w-4" />
+                          <span>{t("card.edit")}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    {canDelete && (
+                      <DropdownMenuItem
+                        onClick={() => onDeleteRequest?.(course)}
+                        className="flex items-center gap-2 text-destructive focus:text-destructive"
                       >
-                        <Pencil className="h-4 w-4" />
-                        <span>{t("card.edit")}</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onDeleteRequest?.(course)}
-                      className="flex items-center gap-2 text-destructive focus:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span>{t("card.delete")}</span>
-                    </DropdownMenuItem>
+                        <Trash2 className="h-4 w-4" />
+                        <span>{t("card.delete")}</span>
+                      </DropdownMenuItem>
+                    )}
                   </>
                 ) : (
                   <>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/${locale}/dashboard/courses/${course.id}/students`}
-                        className="flex items-center gap-2"
-                      >
-                        <Users className="h-4 w-4" />
-                        <span>{t("card.viewStudents")}</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/${locale}/dashboard/students/new?courseId=${course.id}`}
-                        className="flex items-center gap-2"
-                      >
-                        <UserPlus className="h-4 w-4" />
-                        <span>{t("card.addStudent")}</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/${locale}/dashboard/courses/${course.id}/codes`}
-                        className="flex items-center gap-2"
-                      >
-                        <Barcode className="h-4 w-4" />
-                        <span>{t("card.viewActivationCodes")}</span>
-                      </Link>
-                    </DropdownMenuItem>
+                    {canViewStudents && (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/${locale}/dashboard/courses/${course.id}/students`}
+                          className="flex items-center gap-2"
+                        >
+                          <Users className="h-4 w-4" />
+                          <span>{t("card.viewStudents")}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    {canCreateStudent && (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/${locale}/dashboard/students/new?courseId=${course.id}`}
+                          className="flex items-center gap-2"
+                        >
+                          <UserPlus className="h-4 w-4" />
+                          <span>{t("card.addStudent")}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    {canViewCodes && (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/${locale}/dashboard/courses/${course.id}/codes`}
+                          className="flex items-center gap-2"
+                        >
+                          <Barcode className="h-4 w-4" />
+                          <span>{t("card.viewActivationCodes")}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       onClick={() => onOpenExamStats?.(course)}
                       className="flex items-center gap-2 cursor-pointer"
@@ -428,13 +446,15 @@ export function CourseCard({
                       <BarChart3 className="h-4 w-4 text-primary" />
                       <span>{t("card.examStats")}</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onDeleteRequest?.(course)}
-                      className="flex items-center gap-2 text-destructive focus:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span>{t("card.delete")}</span>
-                    </DropdownMenuItem>
+                    {canDelete && (
+                      <DropdownMenuItem
+                        onClick={() => onDeleteRequest?.(course)}
+                        className="flex items-center gap-2 text-destructive focus:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        <span>{t("card.delete")}</span>
+                      </DropdownMenuItem>
+                    )}
                   </>
                 )}
               </DropdownMenuContent>

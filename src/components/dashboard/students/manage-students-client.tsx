@@ -1,5 +1,8 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import {
   ArrowUpDown,
   BookOpen,
@@ -133,7 +136,16 @@ export function ManageStudentsClient() {
     return matched ? matched.id : Number(selectedGrade) || undefined;
   }, [selectedGrade, optionsData, locale]);
 
-  const { data: studentsData, isLoading } = useStudentsList({
+  const { can } = usePermissions();
+  const canCreate = can(AUTHORITIES.student.create);
+  const canUpdate = can(AUTHORITIES.student.update);
+  const canDelete = can(AUTHORITIES.student.delete);
+  const canAdjustWallet = can(AUTHORITIES.finance.updateWallet);
+  const {
+    data: studentsData,
+    isLoading,
+    error,
+  } = useStudentsList({
     search: searchQuery || undefined,
     governorate_id: selectedState !== "all" ? selectedState : undefined,
     educational_stage_id: selectedStageId,
@@ -389,6 +401,8 @@ export function ManageStudentsClient() {
   const currentSortLabel =
     sortOptions.find((o) => o.value === sortBy)?.label || t("sort.dateNewest");
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="space-y-6">
       {/* Top Header */}
@@ -401,14 +415,16 @@ export function ManageStudentsClient() {
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <Button asChild size="default" className="gap-2 shadow-xs font-semibold">
-            <Link href={`/${locale}/dashboard/students/new`}>
-              <Plus className="h-4 w-4" />
-              <span>{t("addNewStudent")}</span>
-            </Link>
-          </Button>
-        </div>
+        {canCreate && (
+          <div className="flex items-center gap-3 shrink-0">
+            <Button asChild size="default" className="gap-2 shadow-xs font-semibold">
+              <Link href={`/${locale}/dashboard/students/new`}>
+                <Plus className="h-4 w-4" />
+                <span>{t("addNewStudent")}</span>
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Filters Bar */}
@@ -676,15 +692,17 @@ export function ManageStudentsClient() {
                             </DropdownMenuItem>
 
                             {/* 2. Edit */}
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/${locale}/dashboard/students/${student.id}/edit`}
-                                className="cursor-pointer gap-2"
-                              >
-                                <Edit2 className="size-4 text-muted-foreground" />
-                                <span>{t("actions.editStudent")}</span>
-                              </Link>
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/${locale}/dashboard/students/${student.id}/edit`}
+                                  className="cursor-pointer gap-2"
+                                >
+                                  <Edit2 className="size-4 text-muted-foreground" />
+                                  <span>{t("actions.editStudent")}</span>
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
 
                             {/* 3. View Report */}
                             <DropdownMenuItem
@@ -696,46 +714,52 @@ export function ManageStudentsClient() {
                             </DropdownMenuItem>
 
                             {/* 4. Change Balance */}
-                            <DropdownMenuItem
-                              onClick={() => setBalanceStudent(student)}
-                              className="cursor-pointer gap-2"
-                            >
-                              <Wallet className="size-4 text-emerald-600" />
-                              <span>{t("actions.changeBalance")}</span>
-                            </DropdownMenuItem>
+                            {canAdjustWallet && (
+                              <DropdownMenuItem
+                                onClick={() => setBalanceStudent(student)}
+                                className="cursor-pointer gap-2"
+                              >
+                                <Wallet className="size-4 text-emerald-600" />
+                                <span>{t("actions.changeBalance")}</span>
+                              </DropdownMenuItem>
+                            )}
 
-                            <DropdownMenuSeparator />
+                            {(canUpdate || canDelete) && <DropdownMenuSeparator />}
 
                             {/* 5. Suspend / Activate (Status) */}
-                            <DropdownMenuItem
-                              onClick={() => handleSuspendToggle(student)}
-                              className={`cursor-pointer gap-2 ${
-                                isSuspended
-                                  ? "text-emerald-600 focus:text-emerald-600"
-                                  : "text-amber-600 focus:text-amber-600"
-                              }`}
-                            >
-                              {isSuspended ? (
-                                <>
-                                  <UserCheck className="size-4" />
-                                  <span>{t("actions.activate")}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <UserX className="size-4" />
-                                  <span>{t("actions.suspend")}</span>
-                                </>
-                              )}
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <DropdownMenuItem
+                                onClick={() => handleSuspendToggle(student)}
+                                className={`cursor-pointer gap-2 ${
+                                  isSuspended
+                                    ? "text-emerald-600 focus:text-emerald-600"
+                                    : "text-amber-600 focus:text-amber-600"
+                                }`}
+                              >
+                                {isSuspended ? (
+                                  <>
+                                    <UserCheck className="size-4" />
+                                    <span>{t("actions.activate")}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserX className="size-4" />
+                                    <span>{t("actions.suspend")}</span>
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                            )}
 
                             {/* 6. Delete */}
-                            <DropdownMenuItem
-                              onClick={() => setDeletingStudent(student)}
-                              className="cursor-pointer gap-2 text-destructive focus:text-destructive"
-                            >
-                              <Trash2 className="size-4" />
-                              <span>{t("actions.deleteStudent")}</span>
-                            </DropdownMenuItem>
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={() => setDeletingStudent(student)}
+                                className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                              >
+                                <Trash2 className="size-4" />
+                                <span>{t("actions.deleteStudent")}</span>
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>

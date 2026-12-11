@@ -1,5 +1,8 @@
 "use client";
 
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { usePermissions } from "@/hooks/use-can";
+import { AUTHORITIES, isForbiddenError } from "@/lib/permissions";
 import {
   BarChart3,
   CircleAlert,
@@ -90,7 +93,11 @@ export function ManageExamsClient() {
   }, [searchQuery, activeTab, sortBy, currentPage, itemsPerPage]);
 
   // Live Query from backend
-  const { data: examsResponse, isLoading } = useProviderExams(queryFilters);
+  const { data: examsResponse, isLoading, error } = useProviderExams(queryFilters);
+  const { can } = usePermissions();
+  const canCreate = can(AUTHORITIES.exam.create);
+  const canUpdate = can(AUTHORITIES.exam.update);
+  const canDelete = can(AUTHORITIES.exam.delete);
 
   const deleteExamMutation = useDeleteExam();
   const [examToDelete, setExamToDelete] = React.useState<BackendExam | null>(null);
@@ -201,6 +208,8 @@ export function ManageExamsClient() {
     </tr>
   );
 
+  if (isForbiddenError(error)) return <PermissionDenied />;
+
   return (
     <div className="space-y-6">
       {/* ── Top Header ─────────────────────────────────────────────────────── */}
@@ -211,14 +220,16 @@ export function ManageExamsClient() {
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("manageSubtitle")}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
-            <Link href={`/${locale}/dashboard/exams/new`}>
-              <Plus className="h-4 w-4" />
-              <span>{t("addNewExam")}</span>
-            </Link>
-          </Button>
-        </div>
+        {canCreate && (
+          <div className="flex items-center gap-2">
+            <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
+              <Link href={`/${locale}/dashboard/exams/new`}>
+                <Plus className="h-4 w-4" />
+                <span>{t("addNewExam")}</span>
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* ── Filters Bar ────────────────────────────────────────────────────── */}
@@ -448,32 +459,40 @@ export function ManageExamsClient() {
                                     <span>{t("actions.viewComplaints")}</span>
                                   </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem
+                                {canCreate && (
+                                  <DropdownMenuItem
+                                    className="flex items-center gap-2 cursor-pointer"
+                                    onClick={() => setExamToRepublish(exam)}
+                                  >
+                                    <Copy className="h-4 w-4" />
+                                    <span>{t("actions.republish")}</span>
+                                  </DropdownMenuItem>
+                                )}
+                              </>
+                            )}
+                            {canUpdate && (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/${locale}/dashboard/exams/${exam.id}/edit`}
                                   className="flex items-center gap-2 cursor-pointer"
-                                  onClick={() => setExamToRepublish(exam)}
                                 >
-                                  <Copy className="h-4 w-4" />
-                                  <span>{t("actions.republish")}</span>
+                                  <Pencil className="h-4 w-4" />
+                                  <span>{t("actions.edit")}</span>
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
+                            {canDelete && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive flex items-center gap-2 cursor-pointer"
+                                  onClick={() => setExamToDelete(exam)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  <span>{t("actions.delete")}</span>
                                 </DropdownMenuItem>
                               </>
                             )}
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/${locale}/dashboard/exams/${exam.id}/edit`}
-                                className="flex items-center gap-2 cursor-pointer"
-                              >
-                                <Pencil className="h-4 w-4" />
-                                <span>{t("actions.edit")}</span>
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive flex items-center gap-2 cursor-pointer"
-                              onClick={() => setExamToDelete(exam)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              <span>{t("actions.delete")}</span>
-                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>

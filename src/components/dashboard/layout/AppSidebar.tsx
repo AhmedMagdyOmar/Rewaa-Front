@@ -19,6 +19,7 @@ import {
   useStudentProfile,
   useStudentLogout,
 } from "@/hooks/use-auth-queries";
+import { usePermissions } from "@/hooks/use-can";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { UserProfile } from "@/types/auth";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
@@ -38,7 +39,10 @@ export function AppSidebar({
   variant?: "admin" | "student";
 }) {
   const currentNavConfig = variant === "student" ? studentNavConfig : navConfig;
-  const navItems = currentNavConfig.sidebarNav;
+  const { canAny } = usePermissions();
+  const navItems = currentNavConfig.sidebarNav.filter(
+    (item) => !item.permissions || canAny(item.permissions),
+  );
   const primaryLink = currentNavConfig.primaryLink;
   const locale = useLocale();
   const side = sideProp ?? (locale === "ar" ? "right" : "left");

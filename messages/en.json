@@ -49,6 +49,10 @@
       "pip": "Picture in Picture",
       "enterFullscreen": "Enter Fullscreen",
       "exitFullscreen": "Exit Fullscreen"
+    },
+    "permissionDenied": {
+      "title": "You don't have permission to view this page",
+      "description": "Your account role doesn't include access to this content. Ask the account owner to update your permissions."
     }
   },
   "notFound": {

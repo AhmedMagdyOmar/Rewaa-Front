@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import { CourseFilters } from "./course-filters";
 import { CoursePagination } from "./course-pagination";
 import { DeleteCourseDialog } from "./delete-course-dialog";
@@ -15,6 +17,8 @@ export function ManageCoursesClient() {
   const filters = useCourseUrlFilters();
   const manage = useManageCourses({ filters, itemsPerPage: 9 });
   const [courseForExams, setCourseForExams] = React.useState<Course | null>(null);
+
+  if (isForbiddenError(manage.error)) return <PermissionDenied />;
 
   return (
     <div className="space-y-6">
