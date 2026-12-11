@@ -141,7 +141,7 @@ export function AssistantsSection() {
   ) => {
     const base = {
       full_name: data.name,
-      national_id: data.nationalId,
+      national_id: data.nationalId || undefined,
       email: data.email,
       phone: data.phone,
       permissions: permissionsToAuthorities(data.permissions),

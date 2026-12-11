@@ -19,6 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import { useFinanceSummary } from "@/hooks/use-billing";
 import { exportFinancialCsv, exportFinancialPdf, type SummaryMetrics } from "@/lib/export-finance";
 import type { FinancialMonthData, FinancialYearData } from "@/types/finance";
@@ -30,7 +32,13 @@ export function BillingSummaryClient() {
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
-  const { data: summaryData, isLoading, isFetching, refetch } = useFinanceSummary(selectedYear);
+  const {
+    data: summaryData,
+    isLoading,
+    isFetching,
+    refetch,
+    error: summaryError,
+  } = useFinanceSummary(selectedYear);
 
   const monthKeys = [
     "jan",
@@ -179,6 +187,8 @@ export function BillingSummaryClient() {
   const monthDelta = Number(summaryData?.periods?.this_month?.change_percentage ?? 0);
 
   const currencyLabel = locale === "ar" ? "ج" : "EGP";
+
+  if (isForbiddenError(summaryError)) return <PermissionDenied />;
 
   return (
     <div className="space-y-6 pb-12">

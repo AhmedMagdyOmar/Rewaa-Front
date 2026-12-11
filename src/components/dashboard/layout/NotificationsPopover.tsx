@@ -19,6 +19,7 @@ import type { NotificationsRole } from "@/lib/api/notifications-service";
 import { getNotificationHref } from "@/lib/notification-links";
 import { cn } from "@/lib/utils";
 import type { BackendNotification } from "@/types/api-contracts";
+import { isForbiddenError } from "@/lib/permissions";
 import { toPlainText } from "@/lib/rich-content";
 
 export function NotificationsPopover({ role = "provider" }: { role?: NotificationsRole }) {
@@ -30,7 +31,7 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
 
   const router = useRouter();
 
-  const { data: response, isLoading } = useNotifications(role);
+  const { data: response, isLoading, error } = useNotifications(role);
   const markReadMutation = useMarkNotificationReadMutation(role);
   const markAllReadMutation = useMarkAllNotificationsReadMutation(role);
   const deleteMutation = useDeleteNotificationMutation(role);
@@ -57,6 +58,9 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
 
   const getTitle = (n: BackendNotification) => n.title || t("title");
   const getMessage = (n: BackendNotification) => n.body || "";
+
+  // No permission to read notifications: hide the bell instead of showing a broken one.
+  if (isForbiddenError(error)) return null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

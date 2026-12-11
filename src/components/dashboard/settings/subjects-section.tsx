@@ -8,6 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import { useSubjectsList } from "@/hooks/use-settings";
 import { adaptBackendSubjectToSubjectItem } from "@/lib/adapters/settings-adapter";
 import type { SubjectItem } from "@/types/settings";
@@ -17,10 +19,12 @@ import { useTranslations } from "next-intl";
 export function SubjectsSection() {
   const t = useTranslations("settings.subjects");
 
-  const { data: backendSubjects, isLoading } = useSubjectsList();
+  const { data: backendSubjects, isLoading, error } = useSubjectsList();
   const subjects: SubjectItem[] = (backendSubjects || []).map((s) =>
     adaptBackendSubjectToSubjectItem(s),
   );
+
+  if (isForbiddenError(error)) return <PermissionDenied className="flex-1 p-8" />;
 
   return (
     <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5 flex-1">
