@@ -6,7 +6,7 @@ import { PRIVACY_POLICY_URL, TERMS_URL } from "@/lib/legal-links";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -147,6 +147,30 @@ export default function StudentRegisterPage() {
       }));
     }
   }, [optionsData?.countries, formData.country_id]);
+
+  // Pre-select Qalyubia once. Only runs after a country is chosen so the governorates list
+  // belongs to that country's query; the flag is set only when the default is applied.
+  const defaultGovernorateApplied = useRef(false);
+  useEffect(() => {
+    if (
+      defaultGovernorateApplied.current ||
+      !formData.country_id ||
+      formData.governorate_id ||
+      !optionsData?.governorates?.length
+    ) {
+      return;
+    }
+    const qalyubia = optionsData.governorates.find(
+      (g) =>
+        (g.name?.en || "").toLowerCase().includes("qalyub") ||
+        (g.name?.ar || "").includes("القليوبية"),
+    );
+    if (!qalyubia) return;
+    defaultGovernorateApplied.current = true;
+    setFormData((prev) =>
+      prev.governorate_id ? prev : { ...prev, governorate_id: String(qalyubia.id) },
+    );
+  }, [optionsData?.governorates, formData.country_id, formData.governorate_id]);
 
   const handleChange = (field: keyof FormState, value: string) => {
     setFormData((prev) => {
