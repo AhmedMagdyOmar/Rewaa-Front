@@ -155,7 +155,10 @@ export function StudentReportModal({
           ? `السلام عليكم ورحمة الله وبركاته،\nمرفق رابط تقرير الأداء الدراسي الشامل للطالب: *${fullName}*\nالعام الدراسي: ${currentYear}\nمتوسط التقييم: ${avgPoints}%\n\nيمكنكم الاطلاع على التقرير وتحميله عبر الرابط التالي:\n${reportUrl}`
           : `Hello,\nAttached is the comprehensive performance report link for student: *${fullName}*\nAcademic Year: ${currentYear}\nAverage Score: ${avgPoints}%\n\nYou can view and download the report via the following link:\n${reportUrl}`;
 
-      const waBaseUrl = getWhatsAppUrl(targetPhone);
+      const waBaseUrl = getWhatsAppUrl(
+        targetPhone,
+        student.parentPhoneNumber ? student.guardianPhoneCode : student.phoneCode,
+      );
       const separator = waBaseUrl.includes("?") ? "&" : "?";
       const fullWhatsAppUrl = `${waBaseUrl}${separator}text=${encodeURIComponent(message)}`;
 

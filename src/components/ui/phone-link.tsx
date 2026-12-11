@@ -2,25 +2,29 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Normalizes a phone number to standard international format (digits only, no '+' or spaces or dashes)
- * suitable for `https://wa.me/<number>`.
- * Handles Egyptian local numbers starting with 01 (e.g. 01012345678 -> 201012345678).
+ * Builds a `https://wa.me/<number>` link. The number is normalized to international
+ * format: country code (default 20 / Egypt) + national number without its leading 0,
+ * digits only. Numbers already written with "+" or "00" are treated as international.
  */
-export function getWhatsAppUrl(phone?: string | null): string {
+export function getWhatsAppUrl(phone?: string | null, phoneCode?: string | null): string {
   if (!phone) return "#";
-  // Strip non-digit characters except leading +
-  let cleaned = phone.replace(/[^\d+]/g, "");
+  const raw = phone.trim();
+  const code = (phoneCode || "").replace(/\D/g, "") || "20";
+  let digits = raw.replace(/\D/g, "");
+  if (!digits) return "#";
 
-  if (cleaned.startsWith("+")) {
-    cleaned = cleaned.slice(1);
-  } else if (cleaned.startsWith("00")) {
-    cleaned = cleaned.slice(2);
-  } else if (cleaned.startsWith("01") && cleaned.length === 11) {
-    // Egyptian local phone format (010, 011, 012, 015) -> prepend Egypt country code 20
-    cleaned = `20${cleaned.slice(1)}`;
+  if (raw.startsWith("+")) {
+    // already international
+  } else if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  } else if (digits.startsWith("0")) {
+    digits = `${code}${digits.replace(/^0+/, "")}`;
+  } else if (!(digits.startsWith(code) && digits.length >= code.length + 9)) {
+    // national number stored without leading 0 and without country code
+    digits = `${code}${digits}`;
   }
 
-  return `https://wa.me/${cleaned}`;
+  return `https://wa.me/${digits}`;
 }
 
 export function WhatsAppIcon({ className }: { className?: string }) {

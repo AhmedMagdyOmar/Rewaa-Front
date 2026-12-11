@@ -34,6 +34,10 @@ export function StudentManualPaymentForm({
 }: StudentManualPaymentFormProps) {
   const locale = useLocale();
   const t = useTranslations("studentOrders.manualPay");
+  const accountTypeLabel = (account: { type?: string; type_label?: string }) =>
+    account.type && t.has(`accountTypes.${account.type}` as Parameters<typeof t.has>[0])
+      ? t(`accountTypes.${account.type}` as Parameters<typeof t>[0])
+      : account.type_label || account.type || "";
 
   const remainingAmount = Number(order.remaining_amount ?? order.total_amount);
 
@@ -167,7 +171,7 @@ export function StudentManualPaymentForm({
                 <SelectContent>
                   {paymentAccounts.map((account) => {
                     const accName = resolveTranslation(account.account_name);
-                    const typeLabel = account.type_label || account.type;
+                    const typeLabel = accountTypeLabel(account);
                     return (
                       <SelectItem key={account.id} value={String(account.id)}>
                         {accName} ({typeLabel})
@@ -183,8 +187,8 @@ export function StudentManualPaymentForm({
               <div className="rounded-xl bg-muted/40 border border-border/60 p-4 space-y-3 text-sm">
                 <div className="font-semibold text-foreground flex items-center justify-between">
                   <span>{resolveTranslation(activeAccount.account_name)}</span>
-                  <span className="text-xs font-normal text-muted-foreground uppercase">
-                    {activeAccount.type_label || activeAccount.type}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {accountTypeLabel(activeAccount)}
                   </span>
                 </div>
 

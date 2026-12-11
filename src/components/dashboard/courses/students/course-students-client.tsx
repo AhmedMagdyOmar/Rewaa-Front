@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { PhoneLink, WhatsAppIcon } from "@/components/ui/phone-link";
+import { PhoneLink, WhatsAppIcon, getWhatsAppUrl } from "@/components/ui/phone-link";
 import {
   Select,
   SelectContent,
@@ -448,7 +448,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                           <div className="flex items-center gap-1.5 text-xs">
                             <PhoneLink phone={student.phoneNumber} />
                             <a
-                              href={`https://wa.me/${student.phoneNumber.replace(/[^0-9]/g, "")}`}
+                              href={getWhatsAppUrl(student.phoneNumber)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-emerald-600 hover:text-emerald-700"

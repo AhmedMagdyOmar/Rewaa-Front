@@ -499,7 +499,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
             {/* Send Message CTA (Links to WhatsApp) */}
             <Button asChild size="sm" variant="default" className="gap-2 font-semibold shadow-xs">
               <a
-                href={getWhatsAppUrl(student.phoneNumber)}
+                href={getWhatsAppUrl(student.phoneNumber, student.phoneCode)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
