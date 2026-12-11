@@ -48,7 +48,7 @@ export default async function StudentDashboardLayout({
   }
 
   if (!profileData) {
-    redirect(`/${locale}/auth/login`);
+    redirect(`/${locale}/auth/login?session_expired=1`);
   }
 
   if (profileData && !profileData.role) {

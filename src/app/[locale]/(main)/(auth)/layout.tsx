@@ -1,14 +1,12 @@
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AuthBanner } from "@/components/landing/auth/AuthBanner";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Home } from "lucide-react";
 import React from "react";
 
 /**
  * Layout component for the auth route group.
- * If user is already authenticated (has active session cookie), redirects to /[locale]/dashboard.
+ * Redirecting authenticated users away from auth pages is handled in src/proxy.ts.
  */
 export default async function AuthLayout({
   children,
@@ -20,13 +18,6 @@ export default async function AuthLayout({
   const { locale } = await params;
   const t = await getTranslations("nav.landing");
   const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || `/${locale}`;
-  const cookieStore = await cookies();
-  const cookieName = process.env.COOKIE_NAME || "rewaa_auth";
-  const authCookie = cookieStore.get(cookieName);
-
-  if (authCookie && authCookie.value) {
-    redirect(`/${locale}/dashboard`);
-  }
 
   return (
     <div className="relative min-h-screen lg:h-screen bg-[#2659aa] text-white overflow-hidden flex flex-col lg:flex-row">

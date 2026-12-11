@@ -47,7 +47,7 @@ export default async function DashboardLayout({
   }
 
   if (!profileData) {
-    redirect(`/${locale}/auth/login`);
+    redirect(`/${locale}/auth/login?session_expired=1`);
   }
 
   // Guard admin dashboard against student access
