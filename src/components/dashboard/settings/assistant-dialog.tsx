@@ -96,7 +96,12 @@ export function AssistantDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || nationalId.length !== 14 || selectedPermissions.length === 0) return;
+    if (
+      !name.trim() ||
+      (nationalId.length > 0 && nationalId.length !== 14) ||
+      selectedPermissions.length === 0
+    )
+      return;
     if (passwordMismatch) return;
 
     setSubmitting(true);
@@ -166,10 +171,8 @@ export function AssistantDialog({
             <Label htmlFor="assistant-national-id">{t("nationalIdLabel")}</Label>
             <Input
               id="assistant-national-id"
-              required
               maxLength={14}
-              minLength={14}
-              pattern="\d{14}"
+              pattern="(\d{14})?"
               dir="ltr"
               placeholder={t("nationalIdPlaceholder")}
               value={nationalId}
@@ -289,7 +292,7 @@ export function AssistantDialog({
                 submitting ||
                 !name.trim() ||
                 !email.trim() ||
-                nationalId.length !== 14 ||
+                (nationalId.length > 0 && nationalId.length !== 14) ||
                 selectedPermissions.length === 0 ||
                 passwordMismatch
               }

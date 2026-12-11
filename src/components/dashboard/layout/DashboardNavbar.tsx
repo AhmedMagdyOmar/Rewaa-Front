@@ -4,6 +4,8 @@ import { Logo } from "@/components/landing/layout/logo";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Separator } from "@/components/ui/separator";
 import { navConfig } from "@/config/nav-config";
+import { AUTHORITIES } from "@/lib/permissions";
+import { usePermissions } from "@/hooks/use-can";
 import {
   useProviderProfile,
   useProviderLogout,
@@ -24,6 +26,8 @@ import { ProfileDropdown } from "./ProfileDropdown";
 export interface NavLinkItem {
   label: string;
   href: string;
+  /** Visible when the user holds ANY of these authorities (same rule as the sidebar). */
+  permissions?: readonly string[];
 }
 
 interface DashboardNavbarProps {
@@ -35,11 +39,11 @@ interface DashboardNavbarProps {
 }
 
 const DEFAULT_LINKS: NavLinkItem[] = [
-  { label: "courses", href: "/dashboard/courses" },
-  { label: "lessons", href: "/dashboard/lessons" },
-  { label: "exams", href: "/dashboard/exams" },
-  { label: "questions", href: "/dashboard/questions" },
-  { label: "students", href: "/dashboard/students" },
+  { label: "courses", href: "/dashboard/courses", permissions: [AUTHORITIES.course.read] },
+  { label: "lessons", href: "/dashboard/lessons", permissions: [AUTHORITIES.course.read] },
+  { label: "exams", href: "/dashboard/exams", permissions: [AUTHORITIES.exam.read] },
+  { label: "questions", href: "/dashboard/questions", permissions: [AUTHORITIES.question.read] },
+  { label: "students", href: "/dashboard/students", permissions: [AUTHORITIES.student.read] },
 ];
 
 export function DashboardNavbar({
@@ -53,6 +57,8 @@ export function DashboardNavbar({
   const t = useTranslations("nav");
   const router = useRouter();
   const { toggleSidebar } = useSidebar();
+  const { canAny } = usePermissions();
+  const visibleLinks = links.filter((l) => !l.permissions || canAny(l.permissions));
 
   const isStudent = variant === "student";
 
@@ -147,9 +153,9 @@ export function DashboardNavbar({
           <Separator className="max-md:hidden h-8 my-auto" orientation="vertical" />
 
           {/* Navigation Links */}
-          {links && links.length > 0 && (
+          {visibleLinks.length > 0 && (
             <nav className="hidden md:flex items-center gap-1 md:gap-2 h-16">
-              {links.map((link) => {
+              {visibleLinks.map((link) => {
                 const isExternal =
                   (link as { isExternal?: boolean }).isExternal || link.href.startsWith("http");
                 const isActive = pathname === link.href;

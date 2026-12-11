@@ -10,10 +10,14 @@ import { SubjectsSection } from "@/components/dashboard/settings/subjects-sectio
 import { AnnouncementsSection } from "@/components/dashboard/settings/announcements-section";
 import { PlatformInfoTab } from "@/components/dashboard/settings/platform-info/platform-info-tab";
 import { useProviderRole } from "@/hooks/use-provider-role";
+import { useCan } from "@/hooks/use-can";
+import { AUTHORITIES } from "@/lib/permissions";
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
-  const { isAdmin } = useProviderRole();
+  const { isAdmin, isTeacher } = useProviderRole();
+  // Center instructors are also user_type "teacher" but lack provider_admins:read.
+  const canManageAssistants = useCan(AUTHORITIES.assistant.read);
 
   return (
     <div className="space-y-6">
@@ -51,8 +55,8 @@ export default function SettingsPage() {
             <SubjectsSection />
           </div>
 
-          {/* Assistants Section — admin only */}
-          {isAdmin && <AssistantsSection />}
+          {/* Assistants Section — center/group/teacher owners (not assistants) */}
+          {(isAdmin || isTeacher) && canManageAssistants && <AssistantsSection />}
         </TabsContent>
 
         {/* Tab 2: Platform Information */}

@@ -11,14 +11,18 @@ import {
 import { useStagesList } from "@/hooks/use-settings";
 import { adaptBackendStageToGradeItem } from "@/lib/adapters/settings-adapter";
 import type { GradeItem } from "@/types/settings";
+import { PermissionDenied } from "@/components/dashboard/common/permission-denied";
+import { isForbiddenError } from "@/lib/permissions";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export function GradesSection() {
   const t = useTranslations("settings.grades");
 
-  const { data: backendStages, isLoading } = useStagesList();
+  const { data: backendStages, isLoading, error } = useStagesList();
   const grades: GradeItem[] = (backendStages || []).map((s) => adaptBackendStageToGradeItem(s));
+
+  if (isForbiddenError(error)) return <PermissionDenied className="flex-1 p-8" />;
 
   return (
     <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5 flex-1">
