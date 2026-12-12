@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { GraduationCap } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +23,7 @@ interface TotalStudentsCardProps {
 }
 
 export function TotalStudentsCard({ students, isLoading = false }: TotalStudentsCardProps) {
+  const format = useFormatter();
   const t = useTranslations("dashboard");
 
   const total = students?.total ?? 0;
@@ -40,7 +41,7 @@ export function TotalStudentsCard({ students, isLoading = false }: TotalStudents
         }}
       />
       <div className="text-3xl lg:text-4xl font-bold tracking-tight text-foreground -mt-4">
-        {isLoading ? <Skeleton className="h-9 w-32" /> : total.toLocaleString()}
+        {isLoading ? <Skeleton className="h-9 w-32" /> : format.number(total)}
       </div>
 
       <Separator className="my-2" />
@@ -49,14 +50,14 @@ export function TotalStudentsCard({ students, isLoading = false }: TotalStudents
         <StatTile
           variant="compact"
           label={t("activeToday")}
-          value={isLoading ? <Skeleton className="h-6 w-16" /> : activeToday.toLocaleString()}
+          value={isLoading ? <Skeleton className="h-6 w-16" /> : format.number(activeToday)}
           valueClassName="text-emerald-600"
         />
 
         <StatTile
           variant="compact"
           label={t("newAccountsToday")}
-          value={isLoading ? <Skeleton className="h-6 w-16" /> : newToday.toLocaleString()}
+          value={isLoading ? <Skeleton className="h-6 w-16" /> : format.number(newToday)}
           valueClassName="text-primary"
         />
       </div>

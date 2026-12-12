@@ -61,7 +61,7 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar initialProfileData={initialProfileData} />
-      <div className="flex w-full flex-col flex-1">
+      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip">
         <DashboardNavbar initialProfileData={initialProfileData} />
         <main className="flex-1">
           <PageContainer>{children}</PageContainer>

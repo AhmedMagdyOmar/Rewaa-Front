@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, Video, HelpCircle, FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardCard } from "./dashboard-card";
@@ -38,6 +38,7 @@ export function EducationalContentCard({
   educationalContent,
   isLoading = false,
 }: EducationalContentCardProps) {
+  const format = useFormatter();
   const t = useTranslations("dashboard");
 
   const courses = educationalContent?.courses_count ?? educationalContent?.courses ?? 0;
@@ -65,7 +66,7 @@ export function EducationalContentCard({
   const items = [
     {
       label: t("coursesCount"),
-      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : courses.toLocaleString(),
+      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : format.number(courses),
       subtitle: isLoading ? (
         <Skeleton className="h-4 w-12 mx-auto mt-0.5" />
       ) : (
@@ -77,7 +78,7 @@ export function EducationalContentCard({
     },
     {
       label: t("lecturesCount"),
-      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : lectures.toLocaleString(),
+      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : format.number(lectures),
       subtitle: isLoading ? (
         <Skeleton className="h-4 w-12 mx-auto mt-0.5" />
       ) : (
@@ -89,7 +90,7 @@ export function EducationalContentCard({
     },
     {
       label: t("questionsCount"),
-      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : questions.toLocaleString(),
+      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : format.number(questions),
       subtitle: isLoading ? (
         <Skeleton className="h-4 w-12 mx-auto mt-0.5" />
       ) : (
@@ -101,7 +102,7 @@ export function EducationalContentCard({
     },
     {
       label: t("examsCount"),
-      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : exams.toLocaleString(),
+      value: isLoading ? <Skeleton className="h-7 w-12 mx-auto" /> : format.number(exams),
       subtitle: isLoading ? (
         <Skeleton className="h-4 w-12 mx-auto mt-0.5" />
       ) : (

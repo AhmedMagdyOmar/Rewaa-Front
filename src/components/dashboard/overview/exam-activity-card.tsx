@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { CheckCircle2, ArrowUpRight, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ interface ExamActivityCardProps {
 }
 
 export function ExamActivityCard({ examActivityToday, isLoading = false }: ExamActivityCardProps) {
+  const format = useFormatter();
   const locale = useLocale();
   const t = useTranslations("dashboard");
 
@@ -144,7 +145,7 @@ export function ExamActivityCard({ examActivityToday, isLoading = false }: ExamA
               <StatTile
                 variant="horizontal"
                 label={t("studentsExamsToday")}
-                value={studentsCount.toLocaleString()}
+                value={format.number(studentsCount)}
               />
 
               <StatTile
