@@ -36,6 +36,7 @@ import {
   FileCheck2,
   FileQuestion,
   Layers,
+  Lock,
   RotateCcw,
   Search,
   Timer,
@@ -662,26 +663,62 @@ export function StudentExamsClient() {
                     const stageStr = getLocalizedString(exam.educational_stage?.name);
                     const courseTitleStr = getLocalizedString(exam.course?.title);
                     const instructorName = exam.instructor?.full_name;
+                    const accessState = isGeneralScope ? "available" : exam.access?.state;
+                    const isLocked = accessState === "locked";
+                    const isNotEnrolled = accessState === "not_enrolled";
+                    const isMuted = isLocked || isNotEnrolled;
+                    const accessCourse = exam.access?.course ?? null;
+                    const courseId = exam.course?.id ?? accessCourse?.id;
+                    const sourceCourseTitle =
+                      courseTitleStr || getLocalizedString(accessCourse?.title);
+                    const playerHref = courseId
+                      ? exam.access?.lesson_id
+                        ? `/student-dashboard/courses/${courseId}?lesson=${exam.access.lesson_id}`
+                        : `/student-dashboard/courses/${courseId}`
+                      : null;
+                    const courseHref = courseId ? `/student-dashboard/courses/${courseId}` : null;
+                    const isLinkedExam = exam.scope === "lesson" || exam.scope === "section";
+                    const mutedCls = isMuted ? "opacity-70" : "";
+                    const lockReasonKey = exam.access?.lock_reason;
 
                     return (
                       <tr
                         key={exam.id}
-                        className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
+                        className={`border-b border-border/40 transition-colors ${
+                          isMuted ? "bg-muted/30" : "hover:bg-accent/40"
+                        } ${rowBg}`}
                       >
                         {/* Title & Teacher */}
-                        <td className="px-4 py-3.5 min-w-56 max-w-80">
+                        <td className={`px-4 py-3.5 min-w-56 max-w-80`}>
                           <div className="space-y-0.5">
-                            <p className="text-sm font-bold text-foreground hover:text-primary transition-colors leading-snug line-clamp-2">
+                            <p
+                              className={`text-sm font-bold text-foreground ${isMuted ? "" : "hover:text-primary"} transition-colors leading-snug line-clamp-2`}
+                            >
                               {titleStr}
                             </p>
                             {instructorName && (
                               <p className="text-xs text-muted-foreground">{instructorName}</p>
                             )}
+                            {isNotEnrolled && (
+                              <Badge variant="outline" className="mt-1 text-xs font-semibold">
+                                {t("table.actions.notEnrolled")}
+                              </Badge>
+                            )}
+                            {isLocked && (
+                              <p className="mt-1 flex items-start gap-1.5 text-xs font-semibold text-amber-700 whitespace-normal">
+                                <Lock className="size-3.5 shrink-0 mt-0.5" />
+                                <span>
+                                  {lockReasonKey
+                                    ? t(`table.actions.lockReason.${lockReasonKey}`)
+                                    : t("table.actions.locked")}
+                                </span>
+                              </p>
+                            )}
                           </div>
                         </td>
 
                         {/* Subject & Grade */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
                           <div className="flex flex-col">
                             <span className="text-xs font-semibold text-foreground">
                               {subjectStr || "-"}
@@ -692,14 +729,14 @@ export function StudentExamsClient() {
 
                         {/* Source Course (if course scope) */}
                         {!isGeneralScope && (
-                          <td className="px-4 py-3.5 min-w-44">
-                            {exam.scope === "course" && exam.course ? (
+                          <td className={`px-4 py-3.5 min-w-44 ${mutedCls}`}>
+                            {courseHref && (exam.scope === "course" || isLinkedExam) ? (
                               <Link
-                                href={`/student-dashboard/courses/${exam.course.id}`}
+                                href={courseHref}
                                 className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group"
                               >
                                 <BookOpen className="size-3.5 shrink-0" />
-                                <span className="truncate">{courseTitleStr || exam.course.id}</span>
+                                <span className="truncate">{sourceCourseTitle || courseId}</span>
                               </Link>
                             ) : (
                               <span className="text-xs text-muted-foreground">—</span>
@@ -708,14 +745,14 @@ export function StudentExamsClient() {
                         )}
 
                         {/* Category */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
                           <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/80">
                             {formatCategory(exam.classification, exam.classification_label)}
                           </span>
                         </td>
 
                         {/* Questions & Duration */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
                           <div className="flex flex-col gap-0.5 text-xs">
                             <span className="flex items-center gap-1.5 font-medium text-foreground">
                               <FileQuestion className="size-3.5 shrink-0 text-muted-foreground" />
@@ -729,7 +766,7 @@ export function StudentExamsClient() {
                         </td>
 
                         {/* Allowed Attempts */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
                           <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                             <RotateCcw className="size-3.5 text-muted-foreground shrink-0" />
                             <span>
@@ -739,7 +776,7 @@ export function StudentExamsClient() {
                         </td>
 
                         {/* Passing Grade */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-bold text-amber-600">
                               {t("table.passingPercent", { percent: exam.passing_percentage })}
@@ -749,23 +786,65 @@ export function StudentExamsClient() {
 
                         {/* Actions */}
                         <td className="px-4 py-3.5 text-end whitespace-nowrap">
-                          <Button
-                            asChild
-                            size="sm"
-                            className="rounded-lg text-xs font-bold gap-1.5 bg-primary hover:bg-primary/90 text-white shadow-xs"
-                          >
-                            <Link href={`/student-dashboard/exams/${exam.id}`}>
-                              <span>
-                                {exam.action === "resume"
-                                  ? tExams("actions.resume") || t("table.actions.takeExam")
-                                  : exam.action === "retry"
-                                    ? tExams("table.actions.retakeExam") ||
-                                      t("table.actions.takeExam")
-                                    : t("table.actions.takeExam")}
-                              </span>
-                              <ArrowRight className="size-3.5 rtl:rotate-180" />
-                            </Link>
-                          </Button>
+                          {isNotEnrolled ? (
+                            courseHref ? (
+                              <Button
+                                asChild
+                                size="sm"
+                                className="rounded-lg text-xs font-bold gap-1.5 shadow-xs"
+                              >
+                                <Link href={courseHref}>
+                                  <span>{t("table.actions.enrollInCourse")}</span>
+                                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                                </Link>
+                              </Button>
+                            ) : null
+                          ) : isLocked ? (
+                            <div className="flex flex-col items-end gap-1.5">
+                              <Button
+                                size="sm"
+                                disabled
+                                className="rounded-lg text-xs font-bold gap-1.5"
+                              >
+                                <Lock className="size-3.5" />
+                                <span>{t("table.actions.locked")}</span>
+                              </Button>
+                              {playerHref && (
+                                <Link
+                                  href={playerHref}
+                                  className="text-xs font-semibold text-primary hover:underline underline-offset-2"
+                                >
+                                  {t("table.actions.goToCourse")}
+                                </Link>
+                              )}
+                            </div>
+                          ) : (
+                            <Button
+                              asChild
+                              size="sm"
+                              className="rounded-lg text-xs font-bold gap-1.5 bg-primary hover:bg-primary/90 text-white shadow-xs"
+                            >
+                              <Link
+                                href={
+                                  isLinkedExam && playerHref
+                                    ? playerHref
+                                    : `/student-dashboard/exams/${exam.id}`
+                                }
+                              >
+                                <span>
+                                  {isLinkedExam && playerHref
+                                    ? t("table.actions.openLessonExam")
+                                    : exam.action === "resume"
+                                      ? tExams("actions.resume") || t("table.actions.takeExam")
+                                      : exam.action === "retry"
+                                        ? tExams("table.actions.retakeExam") ||
+                                          t("table.actions.takeExam")
+                                        : t("table.actions.takeExam")}
+                                </span>
+                                <ArrowRight className="size-3.5 rtl:rotate-180" />
+                              </Link>
+                            </Button>
+                          )}
                         </td>
                       </tr>
                     );
