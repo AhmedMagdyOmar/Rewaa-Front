@@ -1,7 +1,7 @@
 "use client";
 
 import { DollarSign, Users } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { StatTile } from "../overview/stat-tile";
 import { Course } from "@/types/course";
 
@@ -10,6 +10,7 @@ interface CourseMetricsProps {
 }
 
 export function CourseMetrics({ course }: CourseMetricsProps) {
+  const format = useFormatter();
   const t = useTranslations("courses");
 
   return (
@@ -21,7 +22,7 @@ export function CourseMetrics({ course }: CourseMetricsProps) {
       />
       <StatTile
         label={t("details.revenue")}
-        value={`${(course.numberOfParticipants * course.price).toLocaleString()} ${t("card.egp")}`}
+        value={`${format.number(course.numberOfParticipants * course.price)} ${t("card.egp")}`}
         icon={<DollarSign className="size-4 text-emerald-500" />}
       />
     </div>

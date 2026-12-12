@@ -1,3 +1,4 @@
+import { useFormatter } from "next-intl";
 import { FileSpreadsheet, Printer, Download, FileText, Loader2 } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard/overview/dashboard-card";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function BillingPivotTable({
   onExportCsv,
   isGeneratingPdf,
 }: BillingPivotTableProps) {
+  const format = useFormatter();
   return (
     <DashboardCard className="p-5 border-border/80 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b">
@@ -141,7 +143,7 @@ export function BillingPivotTable({
                             : "text-foreground"
                         }`}
                       >
-                        {val.toLocaleString()}
+                        {format.number(val)}
                       </td>
                     );
                   })}
@@ -164,7 +166,7 @@ export function BillingPivotTable({
                           : "bg-muted/30 text-foreground"
                       }`}
                     >
-                      {tot.toLocaleString()}
+                      {format.number(tot)}
                     </td>
                   );
                 })}

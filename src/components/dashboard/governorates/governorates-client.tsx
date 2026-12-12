@@ -14,7 +14,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import React, { useMemo, useState } from "react";
 
@@ -61,6 +61,7 @@ interface ProcessedGovernorate {
 }
 
 export function GovernoratesClient() {
+  const format = useFormatter();
   const locale = useLocale();
   const isAr = locale === "ar";
 
@@ -485,7 +486,7 @@ export function GovernoratesClient() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-black text-foreground">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.totalStudents.toLocaleString()}
+              {isLoading ? <Skeleton className="h-8 w-16" /> : format.number(stats.totalStudents)}
             </span>
             <span className="text-xs font-medium text-emerald-600 flex items-center gap-0.5">
               <TrendingUp className="size-3" />
@@ -506,7 +507,7 @@ export function GovernoratesClient() {
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-2xl font-black text-foreground">
-              {isLoading ? <Skeleton className="h-8 w-16" /> : stats.egyptStudents.toLocaleString()}
+              {isLoading ? <Skeleton className="h-8 w-16" /> : format.number(stats.egyptStudents)}
             </span>
             <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
               {stats.egyptPercentage}%
@@ -529,7 +530,7 @@ export function GovernoratesClient() {
               {isLoading ? (
                 <Skeleton className="h-8 w-16" />
               ) : (
-                stats.internationalStudents.toLocaleString()
+                format.number(stats.internationalStudents)
               )}
             </span>
             <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
@@ -553,7 +554,7 @@ export function GovernoratesClient() {
               {isLoading ? <Skeleton className="h-7 w-24" /> : stats.topGovernorateName}
             </span>
             <span className="text-xs font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full shrink-0">
-              {stats.topGovernorateCount.toLocaleString()}
+              {format.number(stats.topGovernorateCount)}
             </span>
           </div>
         </DashboardCard>
@@ -707,7 +708,7 @@ export function GovernoratesClient() {
 
                       {/* Students Count */}
                       <TableCell className="text-xs font-extrabold text-foreground">
-                        {gov.studentsCount.toLocaleString()}
+                        {format.number(gov.studentsCount)}
                       </TableCell>
 
                       {/* Share Percentage + Progress Bar */}
@@ -727,7 +728,7 @@ export function GovernoratesClient() {
                       <TableCell className="text-xs">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-semibold text-foreground">
-                            {gov.activeStudentsCount.toLocaleString()}
+                            {format.number(gov.activeStudentsCount)}
                           </span>
                           <span className="text-[10px] text-emerald-600 font-medium">
                             {t("table.activeRateBadge", { percentage: activePercent })}

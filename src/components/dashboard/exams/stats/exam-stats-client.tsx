@@ -19,7 +19,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
@@ -70,6 +70,7 @@ export type StudentResultSortOption =
   | "newest";
 
 export function ExamStatsClient({ examId }: ExamStatsClientProps) {
+  const format = useFormatter();
   const locale = useLocale();
   const isAr = locale === "ar";
 
@@ -356,7 +357,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-foreground">
-            {stats.totalStudents.toLocaleString()}
+            {format.number(stats.totalStudents)}
           </div>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
@@ -467,9 +468,14 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
           </div>
 
           {/* Recharts Horizontal Bar Chart */}
-          <div className="h-64 w-full pt-2" dir="ltr">
+          <div className="h-64 w-full min-w-0 pt-2" dir="ltr">
             {isMounted ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer
+                width="100%"
+                height="100%"
+                minWidth={0}
+                initialDimension={{ width: 480, height: 240 }}
+              >
                 <RechartsBarChart
                   data={stats.scoreDistribution}
                   layout="vertical"

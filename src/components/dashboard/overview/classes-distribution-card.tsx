@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Users } from "lucide-react";
 import { ProgressBar } from "@/components/ui/charts/progress-bar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +31,7 @@ export function ClassesDistributionCard({
   totalStudents = 0,
   isLoading = false,
 }: ClassesDistributionCardProps) {
+  const format = useFormatter();
   const locale = useLocale();
   const t = useTranslations("dashboard");
 
@@ -97,7 +98,7 @@ export function ClassesDistributionCard({
                   <div className="flex items-center justify-between text-xs font-medium">
                     <span className="text-foreground truncate max-w-36">{name}</span>
                     <span className="text-muted-foreground">
-                      {count.toLocaleString()} ({percentage}%)
+                      {format.number(count)} ({percentage}%)
                     </span>
                   </div>
                   <ProgressBar value={percentage} variant="default" showAnimation />
@@ -109,7 +110,7 @@ export function ClassesDistributionCard({
       </div>
 
       <div className="mt-6 pt-4 border-t text-xs text-muted-foreground text-center">
-        {t("totalStudents")}: {isLoading ? "..." : totalStudents.toLocaleString()}
+        {t("totalStudents")}: {isLoading ? "..." : format.number(totalStudents)}
       </div>
     </DashboardCard>
   );

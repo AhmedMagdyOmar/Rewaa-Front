@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ProgressBar } from "@/components/ui/charts/progress-bar";
 
 interface GovernorateCardProps {
@@ -17,6 +17,7 @@ export function GovernorateCard({
   count,
   isOthers = false,
 }: GovernorateCardProps) {
+  const format = useFormatter();
   const tNav = useTranslations("nav");
 
   return (
@@ -26,7 +27,7 @@ export function GovernorateCard({
           <span className="font-semibold text-foreground truncate">{displayName}</span>
           <span className="text-primary font-bold">{percentage}%</span>
         </div>
-        <div className="text-lg font-bold text-foreground">{count.toLocaleString()}</div>
+        <div className="text-lg font-bold text-foreground">{format.number(count)}</div>
         <p className="text-[11px] text-muted-foreground">{tNav("students")}</p>
       </div>
 

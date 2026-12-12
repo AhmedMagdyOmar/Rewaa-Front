@@ -1,3 +1,4 @@
+import { useFormatter } from "next-intl";
 import { DollarSign, TrendingUp, TrendingDown } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard/overview/dashboard-card";
 
@@ -16,6 +17,7 @@ export function BillingPeriodStatCard({
   vsLabel,
   currencyLabel,
 }: BillingPeriodStatProps) {
+  const format = useFormatter();
   const isPositive = delta >= 0;
 
   return (
@@ -28,7 +30,7 @@ export function BillingPeriodStatCard({
       </div>
       <div className="mt-3">
         <div className="text-2xl font-bold tracking-tight text-foreground">
-          {amount.toLocaleString()}{" "}
+          {format.number(amount)}{" "}
           <span className="text-xs font-normal text-muted-foreground">{currencyLabel}</span>
         </div>
         <div
@@ -70,6 +72,7 @@ export function BillingSummaryHighlights({
   averageLabel,
   averageSubLabel,
 }: SummaryHighlightsProps) {
+  const format = useFormatter();
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {/* Highest Month */}
@@ -83,7 +86,7 @@ export function BillingSummaryHighlights({
         <div className="mt-3">
           <div className="text-xl font-bold">{highestMonthName}</div>
           <div className="text-2xl font-extrabold mt-1 text-emerald-700">
-            {highestMonthTotal.toLocaleString()}{" "}
+            {format.number(highestMonthTotal)}{" "}
             <span className="text-xs font-normal">{currencyLabel}</span>
           </div>
         </div>
@@ -100,7 +103,7 @@ export function BillingSummaryHighlights({
         <div className="mt-3">
           <div className="text-xl font-bold">{lowestMonthName}</div>
           <div className="text-2xl font-extrabold mt-1 text-destructive">
-            {lowestMonthTotal.toLocaleString()}{" "}
+            {format.number(lowestMonthTotal)}{" "}
             <span className="text-xs font-normal">{currencyLabel}</span>
           </div>
         </div>
@@ -116,7 +119,7 @@ export function BillingSummaryHighlights({
         </div>
         <div className="mt-3">
           <div className="text-2xl font-bold text-foreground">
-            {Math.round(monthlyAverage).toLocaleString()}{" "}
+            {format.number(Math.round(monthlyAverage))}{" "}
             <span className="text-xs font-normal text-muted-foreground">{currencyLabel}</span>
           </div>
           <div className="text-xs text-muted-foreground mt-2">{averageSubLabel}</div>
