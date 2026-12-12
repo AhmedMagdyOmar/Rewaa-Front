@@ -3163,6 +3163,16 @@
         "statusPendingReview": "Pending Review",
         "actions": {
           "takeExam": "Take Exam",
+          "goToCourse": "Go to course",
+          "enrollInCourse": "Enroll in course",
+          "openLessonExam": "Open in course",
+          "locked": "Locked",
+          "notEnrolled": "Not enrolled",
+          "lockReason": {
+            "previous_exam_not_passed": "Locked: pass the previous lesson's exam first",
+            "lesson_not_completed": "Locked: finish the lesson first to unlock this exam",
+            "section_lessons_not_completed": "Locked: complete all lessons in this section first"
+          },
           "retakeExam": "Retake Exam",
           "viewResult": "View Results"
         }

@@ -1812,13 +1812,26 @@ export interface BackendStudentExamAdoptedResult {
   completed_at?: string | null;
 }
 
+export interface BackendStudentExamAccess {
+  state: "available" | "locked" | "not_enrolled";
+  lock_reason:
+    | "previous_exam_not_passed"
+    | "lesson_not_completed"
+    | "section_lessons_not_completed"
+    | null;
+  course: { id: number; slug: string | null; title: { ar: string; en: string } } | null;
+  lesson_id: number | null;
+  section_id: number | null;
+}
+
 export interface BackendStudentExam {
   id: number;
   title: Record<string, string>;
   description?: Record<string, string> | null;
-  scope: "course" | "general" | string;
+  scope: "course" | "section" | "lesson" | "general" | string;
   classification: string;
   classification_label?: string;
+  access?: BackendStudentExamAccess | null;
   educational_stage?: {
     id: number;
     name: Record<string, string>;

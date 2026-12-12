@@ -3164,6 +3164,16 @@
         "statusPendingReview": "قيد المراجعة",
         "actions": {
           "takeExam": "بدء الامتحان",
+          "goToCourse": "الذهاب إلى الدورة",
+          "enrollInCourse": "اشترك في الدورة",
+          "openLessonExam": "افتح في الدورة",
+          "locked": "مقفل",
+          "notEnrolled": "غير مشترك",
+          "lockReason": {
+            "previous_exam_not_passed": "مقفل: يجب اجتياز امتحان الدرس السابق أولاً",
+            "lesson_not_completed": "مقفل: أكمل مشاهدة الدرس أولاً لفتح الامتحان",
+            "section_lessons_not_completed": "مقفل: أكمل جميع دروس القسم أولاً"
+          },
           "retakeExam": "إعادة الامتحان",
           "viewResult": "عرض النتيجة"
         }

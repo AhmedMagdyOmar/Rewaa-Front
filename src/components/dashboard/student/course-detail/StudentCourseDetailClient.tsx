@@ -134,6 +134,17 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
     return backendContent.sections.flatMap((s) => s.lessons || []);
   }, [backendContent]);
 
+  // Deep link from the exams page: /courses/{id}?lesson={lessonId}
+  const deepLinkApplied = React.useRef(false);
+  React.useEffect(() => {
+    if (deepLinkApplied.current || !isCurrentlyActive || flatLessons.length === 0) return;
+    deepLinkApplied.current = true;
+    const raw = new URLSearchParams(window.location.search).get("lesson");
+    const id = raw ? Number(raw) : NaN;
+    const target = flatLessons.find((l) => l.id === id);
+    if (target && !target.is_locked) setSelectedLessonId(target.id);
+  }, [isCurrentlyActive, flatLessons]);
+
   const currentLessonIndex = flatLessons.findIndex((l) => l.id === selectedLessonId);
   const hasPreviousLesson = currentLessonIndex > 0;
   const hasNextLesson = currentLessonIndex !== -1 && currentLessonIndex < flatLessons.length - 1;
