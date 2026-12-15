@@ -16,6 +16,7 @@ import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { toast } from "sonner";
 import { useSaveExamAnswer } from "@/hooks/use-student-exams";
 import { getOptionLetter } from "@/lib/utils";
+import { isEmptyAnswer, toOptionIdArray } from "@/lib/question-types";
 import { getServerOffsetMs, setServerTimeFromHeader } from "@/lib/server-time";
 import type {
   BackendStudentAttemptQuestion,
@@ -23,6 +24,7 @@ import type {
 } from "@/types/api-contracts";
 import {
   AlertTriangle,
+  Check,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -76,7 +78,9 @@ export function StudentExamTakingView({
     const init: Record<number, unknown> = {};
     questions.forEach((q) => {
       if (q.submitted_answer !== undefined && q.submitted_answer !== null) {
-        init[q.id] = q.submitted_answer;
+        // multiple_choice answers are arrays of option ids; legacy attempts hold a single id.
+        init[q.id] =
+          q.type === "multiple_choice" ? toOptionIdArray(q.submitted_answer) : q.submitted_answer;
       }
     });
     return init;
@@ -126,7 +130,10 @@ export function StudentExamTakingView({
     (currentAnswers: Record<number, unknown>) => {
       return questions.map((q) => ({
         question_id: q.id,
-        answer: currentAnswers[q.id] !== undefined ? currentAnswers[q.id] : null,
+        answer:
+          currentAnswers[q.id] !== undefined && !isEmptyAnswer(currentAnswers[q.id])
+            ? currentAnswers[q.id]
+            : null,
       }));
     },
     [questions],
@@ -417,14 +424,23 @@ export function StudentExamTakingView({
   const isBusy = isSubmitting || isAutoRetrying;
   const isLowTime = secondsRemaining <= 120; // less than 2 minutes
   const answeredQuestionsCount = Object.keys(answers).filter(
-    (k) =>
-      answers[Number(k)] !== undefined && answers[Number(k)] !== null && answers[Number(k)] !== "",
+    (k) => !isEmptyAnswer(answers[Number(k)]),
   ).length;
   const unansweredCount = totalQuestionsCount - answeredQuestionsCount;
 
   if (!currentQ) return null;
 
   const currentAnswer = answers[currentQ.id];
+  const isMultiSelect = currentQ.type === "multiple_choice";
+  const selectedOptionIds = isMultiSelect ? toOptionIdArray(currentAnswer) : [];
+
+  const handleToggleOption = (optionId: number) => {
+    const next = selectedOptionIds.includes(optionId)
+      ? selectedOptionIds.filter((id) => id !== optionId)
+      : [...selectedOptionIds, optionId];
+    // Empty selection = unanswered (the server stores null).
+    handleSelectAnswer(next.length > 0 ? next : null);
+  };
   const isFlagged = flaggedIds.includes(currentQ.id);
   const examTitle = getLocalizedString(attempt.exam?.title);
   const questionBody = getLocalizedString(currentQ.body) || getLocalizedString(currentQ.title);
@@ -600,18 +616,21 @@ export function StudentExamTakingView({
             </div>
 
             {/* ── Option Selectors ─────────────────────────────────────────── */}
-            {/* 1. Choice options (single_choice and multiple_choice: both one option id, per backend grading) */}
+            {/* 1. Choice options (single_choice: radio, one id; multiple_choice: checkboxes, array of ids) */}
             {(currentQ.type === "single_choice" || currentQ.type === "multiple_choice") &&
               currentQ.options &&
               currentQ.options.length > 0 && (
                 <div className="space-y-3 pt-2">
                   <p className="text-xs font-semibold text-muted-foreground">
-                    {t("question.typeMcqPrompt")}
+                    {isMultiSelect
+                      ? t("question.typeMultiSelectPrompt")
+                      : t("question.typeMcqPrompt")}
                   </p>
                   <div className="grid grid-cols-1 gap-2.5">
                     {currentQ.options.map((opt, optIdx) => {
-                      const isSelected =
-                        currentAnswer === opt.id || Number(currentAnswer) === opt.id;
+                      const isSelected = isMultiSelect
+                        ? selectedOptionIds.includes(opt.id)
+                        : currentAnswer === opt.id || Number(currentAnswer) === opt.id;
                       const letter = getOptionLetter(optIdx, locale);
                       const optText = getLocalizedString(opt.text);
 
@@ -619,7 +638,11 @@ export function StudentExamTakingView({
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => handleSelectAnswer(opt.id)}
+                          role={isMultiSelect ? "checkbox" : "radio"}
+                          aria-checked={isSelected}
+                          onClick={() =>
+                            isMultiSelect ? handleToggleOption(opt.id) : handleSelectAnswer(opt.id)
+                          }
                           className={`w-full p-3.5 rounded-xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer ${
                             isSelected
                               ? "bg-primary/10 border-primary shadow-xs text-foreground font-bold ring-2 ring-primary/20"
@@ -641,13 +664,18 @@ export function StudentExamTakingView({
 
                           <div className="shrink-0">
                             <div
-                              className={`size-4 rounded-full border flex items-center justify-center transition-colors ${
+                              className={`size-4 ${isMultiSelect ? "rounded-[4px]" : "rounded-full"} border flex items-center justify-center transition-colors ${
                                 isSelected
                                   ? "border-primary bg-primary text-white"
                                   : "border-muted-foreground/30"
                               }`}
                             >
-                              {isSelected && <div className="size-1.5 rounded-full bg-white" />}
+                              {isSelected &&
+                                (isMultiSelect ? (
+                                  <Check className="size-3" strokeWidth={3} />
+                                ) : (
+                                  <div className="size-1.5 rounded-full bg-white" />
+                                ))}
                             </div>
                           </div>
                         </button>
@@ -777,8 +805,7 @@ export function StudentExamTakingView({
               {questions.map((q, idx) => {
                 const qId = q.id;
                 const isCurrent = idx === currentIndex;
-                const isAnswered =
-                  answers[qId] !== undefined && answers[qId] !== null && answers[qId] !== "";
+                const isAnswered = !isEmptyAnswer(answers[qId]);
                 const isFlaggedQ = flaggedIds.includes(qId);
 
                 let badgeStyle =

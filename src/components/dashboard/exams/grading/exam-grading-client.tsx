@@ -31,6 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGradeExamAttempt, useProviderExamAttempt } from "@/hooks/use-exams";
 import { getErrorMessage } from "@/lib/api-utils";
 import { getOptionLetter } from "@/lib/utils";
+import { toOptionIdArray } from "@/lib/question-types";
 import { BackendExamAttemptQuestion } from "@/types/api-contracts";
 import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 
@@ -603,7 +604,9 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                             const optText = isAr
                               ? opt.text.ar || opt.text.en
                               : opt.text.en || opt.text.ar;
-                            const isSelected = String(q.submitted_answer) === String(opt.id);
+                            const isSelected = toOptionIdArray(q.submitted_answer).includes(
+                              Number(opt.id),
+                            );
                             const isAnswerCorrect = opt.is_correct === true;
 
                             return (

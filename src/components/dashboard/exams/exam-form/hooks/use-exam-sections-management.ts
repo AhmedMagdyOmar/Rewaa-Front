@@ -233,7 +233,9 @@ export function useExamSectionsManagement({
       } else if (isChoiceType(savedQuestion.type) && savedQuestion.options) {
         payload.options = savedQuestion.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
-          is_correct: opt.id === savedQuestion.modelAnswer,
+          is_correct: (savedQuestion.correctOptionIds ?? [savedQuestion.modelAnswer]).includes(
+            opt.id,
+          ),
         }));
       }
 

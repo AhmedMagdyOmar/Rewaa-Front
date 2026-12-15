@@ -66,7 +66,7 @@ export function NewQuestionClient() {
       } else if (isChoiceType(newQuestion.type) && newQuestion.options) {
         payload.options = newQuestion.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
-          is_correct: opt.id === newQuestion.modelAnswer,
+          is_correct: (newQuestion.correctOptionIds ?? [newQuestion.modelAnswer]).includes(opt.id),
         }));
       }
 

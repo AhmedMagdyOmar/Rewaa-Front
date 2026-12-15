@@ -837,7 +837,8 @@ export interface BackendExamAttemptQuestion {
     text: Record<string, string>;
     is_correct: boolean | null;
   }>;
-  submitted_answer?: string | number | boolean | null;
+  /** multiple_choice: array of option ids (legacy scalar ids are normalised by the API); single_choice: option id */
+  submitted_answer?: string | number | boolean | number[] | null;
   is_correct?: boolean | null;
   awarded_score?: number | null;
   correct_answer?: boolean | null;
@@ -1923,6 +1924,7 @@ export interface BackendStudentAttemptQuestion {
   title: Record<string, string>;
   body: Record<string, string>;
   options: BackendStudentAttemptQuestionOption[];
+  /** multiple_choice: number[] of option ids; single_choice: option id; true_false: boolean; essay: string */
   submitted_answer?: unknown;
   is_answered: boolean;
   is_flagged: boolean;

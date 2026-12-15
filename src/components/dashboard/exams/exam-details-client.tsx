@@ -272,7 +272,9 @@ export function ExamDetailsClient({ examId }: ExamDetailsClientProps) {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                               {q.options.map((opt, optIdx) => {
                                 const letter = getOptionLetter(optIdx, locale);
-                                const isCorrect = opt.id === q.modelAnswer;
+                                const isCorrect = (q.correctOptionIds ?? [q.modelAnswer]).includes(
+                                  opt.id,
+                                );
                                 return (
                                   <div
                                     key={opt.id}
