@@ -2,7 +2,7 @@ import "@/app/globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import { QueryProvider } from "@/providers/query-provider";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
@@ -24,6 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: false, follow: false },
   };
 }
+
+// Brand primary (--primary in globals.css). viewportFit "cover" lets the app-style bottom nav
+// extend under the home indicator and pad with env(safe-area-inset-bottom).
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#007fff",
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

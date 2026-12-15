@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
+import { useHideMobileNav } from "@/lib/stores/mobile-nav-store";
 import { DashboardCard } from "../overview/dashboard-card";
 
 interface StudentExamTakingViewProps {
@@ -56,6 +57,8 @@ export function StudentExamTakingView({
 }: StudentExamTakingViewProps) {
   // Hide the floating support WhatsApp bubble while an attempt is in progress.
   useHideSupportWhatsApp();
+  // Live attempt: hide the student mobile bottom nav so it never covers the answer controls.
+  useHideMobileNav();
   const locale = useLocale();
   const isAr = locale === "ar";
 

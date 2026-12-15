@@ -247,3 +247,21 @@
 [data-sonner-toast]:hover::after {
   animation-play-state: paused;
 }
+
+/*
+ * Student mobile bottom nav height. 0px by default; the student dashboard sets
+ * data-student-mobile-nav on <html> while the bar is visible (phones only). Other floating UI
+ * (e.g. the WhatsApp button) can offset itself with
+ * calc(1rem + var(--mobile-bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px)).
+ */
+:root {
+  --mobile-bottom-nav-height: 0px;
+}
+html[data-student-mobile-nav] {
+  --mobile-bottom-nav-height: 4.5rem;
+}
+@media (min-width: 768px) {
+  html[data-student-mobile-nav] {
+    --mobile-bottom-nav-height: 0px;
+  }
+}

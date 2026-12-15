@@ -213,12 +213,12 @@ export function DashboardNavbar({
             </div>
           )}
 
-          {/* Mobile Hamburger Menu (opens sidebar) */}
+          {/* Mobile Hamburger Menu (opens sidebar). Hidden for students: phones use the bottom nav. */}
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleSidebar}
-            className="md:hidden hover:bg-muted text-foreground"
+            className={cn("md:hidden hover:bg-muted text-foreground", isStudent && "hidden")}
             aria-label="Toggle Sidebar"
           >
             <Menu className="size-5" />

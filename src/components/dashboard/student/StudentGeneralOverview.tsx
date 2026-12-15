@@ -1,12 +1,13 @@
 "use client";
 
-import { DashboardCard } from "@/components/dashboard/overview/dashboard-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyCourses } from "@/hooks/use-my-courses";
 import { useStudentExams, useStudentGeneralExams } from "@/hooks/use-student-exams";
 import { useStudentWebsiteWallet } from "@/hooks/use-student-wallet";
-import { BookOpen, FileCheck2, HelpCircle, TrendingUp, Wallet } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { BookOpen, FileCheck2, TrendingUp, Wallet } from "lucide-react";
 import Link from "next/link";
+import type * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 interface StudentGeneralOverviewProps {
@@ -117,152 +118,164 @@ export function StudentGeneralOverview({
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {/* 5 Stats Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Card 1: General Performance / المستوى العام */}
-        <DashboardCard className="p-5 flex flex-col justify-between gap-3 bg-card hover:border-amber-500/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("generalPerformance")}
-            </span>
-            <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-              <TrendingUp className="size-4.5" />
-            </div>
-          </div>
-          <div className="space-y-0.5">
-            {isLoadingExams ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl sm:text-3xl font-black text-foreground">
-                  {performancePercentage}%
-                </span>
-              </div>
-            )}
-          </div>
-        </DashboardCard>
-
-        {/* Card 2: Number of Courses Enrolled In */}
-        <DashboardCard className="p-5 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("coursesEnrolled")}
-            </span>
-            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <BookOpen className="size-4.5" />
-            </div>
-          </div>
-          <div className="space-y-0.5">
-            {isLoadingCourses ? (
-              <Skeleton className="h-8 w-12" />
-            ) : (
-              <span className="text-2xl sm:text-3xl font-black text-foreground">
-                {displayedCoursesCount}
-              </span>
-            )}
-          </div>
-        </DashboardCard>
-
-        {/* Card 3: Wallet Balance */}
-        <Link href="/student-dashboard/wallet" className="block">
-          <DashboardCard className="p-5 h-full flex flex-col justify-between gap-3 bg-linear-to-br from-emerald-500/10 via-card to-card border-emerald-500/20 hover:border-emerald-500/50 hover:shadow-md transition-all cursor-pointer">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t("walletBalance")}
-              </span>
-              <div className="size-9 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0">
-                <Wallet className="size-4.5" />
-              </div>
-            </div>
-            <div className="space-y-0.5">
-              {isLoadingWallet ? (
-                <Skeleton className="h-8 w-24" />
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {/* General level: blue gradient card with the answered-questions breakdown */}
+        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary via-primary to-primary-variant p-5 text-white shadow-lg shadow-primary/25 sm:p-6">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-16 -end-12 size-48 rounded-full bg-white/10 blur-sm"
+          />
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-white/85">{t("generalPerformance")}</p>
+              {isLoadingExams ? (
+                <Skeleton className="h-14 w-28 bg-white/20" />
               ) : (
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl sm:text-3xl font-black text-foreground">
-                    {displayedWalletBalance.toLocaleString("en-US")}
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-600">{currency}</span>
-                </div>
+                <p className="text-5xl font-black leading-tight tracking-tight sm:text-6xl">
+                  {performancePercentage}%
+                </p>
               )}
             </div>
-          </DashboardCard>
-        </Link>
-
-        {/* Card 4: Number of Exams Solved */}
-        <DashboardCard className="p-5 flex flex-col justify-between gap-3 bg-card hover:border-purple-500/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">{t("examsSolved")}</span>
-            <div className="size-9 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
-              <FileCheck2 className="size-4.5" />
+            <div
+              aria-hidden
+              className="flex size-20 shrink-0 items-center justify-center rounded-full border-[6px] border-white/20 bg-white/5 sm:size-24"
+            >
+              <TrendingUp className="size-8 text-white sm:size-9" />
             </div>
           </div>
-          <div className="space-y-0.5">
-            {isLoadingExams ? (
-              <Skeleton className="h-8 w-12" />
-            ) : (
-              <span className="text-2xl sm:text-3xl font-black text-foreground">
-                {displayedExamsSolved}
+
+          {/* Counters */}
+          <div className="relative mt-5 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-white/10 py-3 rtl:divide-x-reverse">
+            <div className="flex flex-col items-center gap-1 px-2">
+              <span className="text-2xl font-bold leading-none">
+                {isLoadingExams ? "–" : totalQuestions.toLocaleString("en-US")}
               </span>
-            )}
-          </div>
-        </DashboardCard>
-
-        {/* Card 5: Number of Questions Solved (Correct & Wrong Breakdown) */}
-        <DashboardCard className="p-5 flex flex-col justify-between gap-3 bg-card sm:col-span-2 lg:col-span-1 hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("questionsSolved")}
-            </span>
-            <div className="size-9 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
-              <HelpCircle className="size-4.5" />
+              <span className="text-xs text-white/75">{t("questionsAnswered")}</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 border-s border-white/15 px-2">
+              <span className="flex items-center gap-1.5 text-2xl font-bold leading-none">
+                {isLoadingExams ? "–" : displayedCorrect.toLocaleString("en-US")}
+                <span className="size-2 rounded-full bg-emerald-400" />
+              </span>
+              <span className="text-xs text-white/75">{t("correctAnswers")}</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 border-s border-white/15 px-2">
+              <span className="flex items-center gap-1.5 text-2xl font-bold leading-none">
+                {isLoadingExams ? "–" : displayedWrong.toLocaleString("en-US")}
+                <span className="size-2 rounded-full bg-rose-400" />
+              </span>
+              <span className="text-xs text-white/75">{t("wrongAnswers")}</span>
             </div>
           </div>
 
-          <div className="space-y-2">
-            {isLoadingExams ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl sm:text-3xl font-black text-foreground">
-                    {totalQuestions.toLocaleString("en-US")}
-                  </span>
-                  <span className="text-xs font-mono text-muted-foreground">{correctPct}%</span>
-                </div>
+          {/* Answered-questions progress bar (correct / wrong) */}
+          {!isLoadingExams && (
+            <div className="relative mt-4 space-y-1.5">
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full bg-emerald-400 transition-all duration-500"
+                  style={{ width: `${correctPct}%` }}
+                />
+                <div
+                  className="h-full bg-rose-400 transition-all duration-500"
+                  style={{ width: `${wrongPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-medium text-white/80">
+                <span>
+                  {correctPct}% {t("correctAnswers")}
+                </span>
+                <span>
+                  {wrongPct}% {t("wrongAnswers")}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
 
-                {/* Dual Segment Progress Bar */}
-                <div className="h-2.5 w-full rounded-full bg-rose-500/20 overflow-hidden flex">
-                  <div
-                    className="h-full bg-emerald-500 transition-all duration-500"
-                    style={{ width: `${correctPct}%` }}
-                  />
-                  <div
-                    className="h-full bg-rose-500 transition-all duration-500"
-                    style={{ width: `${wrongPct}%` }}
-                  />
-                </div>
-
-                {/* Breakdown labels */}
-                <div className="flex items-center justify-between text-[11px] pt-0.5 font-medium">
-                  <span className="flex items-center gap-1 text-emerald-600">
-                    <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
-                    <span>
-                      {displayedCorrect} {t("correctAnswers")}
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-1 text-rose-600">
-                    <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
-                    <span>
-                      {displayedWrong} {t("wrongAnswers")}
-                    </span>
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        </DashboardCard>
+        {/* Compact tiles */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-1">
+          <StatTile
+            label={t("coursesEnrolled")}
+            icon={<BookOpen className="size-5" />}
+            chipClass="bg-primary/10 text-primary"
+            loading={isLoadingCourses}
+            value={displayedCoursesCount.toLocaleString("en-US")}
+          />
+          <StatTile
+            label={t("examsSolved")}
+            icon={<FileCheck2 className="size-5" />}
+            chipClass="bg-purple-500/10 text-purple-600"
+            loading={isLoadingExams}
+            value={displayedExamsSolved.toLocaleString("en-US")}
+          />
+          <StatTile
+            href="/student-dashboard/wallet"
+            label={t("walletBalance")}
+            icon={<Wallet className="size-5" />}
+            chipClass="bg-emerald-500/15 text-emerald-600"
+            tileClass="border-emerald-500/20 bg-linear-to-br from-emerald-500/10 via-card to-card"
+            loading={isLoadingWallet}
+            value={displayedWalletBalance.toLocaleString("en-US")}
+            unit={currency}
+          />
+        </div>
       </div>
     </section>
+  );
+}
+
+interface StatTileProps {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  chipClass: string;
+  loading: boolean;
+  unit?: string;
+  href?: string;
+  tileClass?: string;
+}
+
+function StatTile({
+  label,
+  value,
+  icon,
+  chipClass,
+  loading,
+  unit,
+  href,
+  tileClass,
+}: StatTileProps) {
+  const cls = cn(
+    "flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-sm transition-colors sm:p-4 lg:flex-row lg:items-center lg:gap-4",
+    href && "hover:border-emerald-500/50",
+    tileClass,
+  );
+  const body = (
+    <>
+      <div
+        className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", chipClass)}
+      >
+        {icon}
+      </div>
+      <div className="min-w-0 space-y-0.5 lg:flex-1">
+        {loading ? (
+          <Skeleton className="h-7 w-12" />
+        ) : (
+          <p className="flex items-baseline gap-1 text-2xl font-black leading-tight text-foreground">
+            {unit && <span className="text-[11px] font-semibold text-emerald-600">{unit}</span>}
+            {value}
+          </p>
+        )}
+        <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{label}</p>
+      </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
