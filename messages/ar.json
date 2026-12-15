@@ -2954,7 +2954,8 @@
       "correctAnswers": "صحيحة",
       "wrongAnswers": "خاطئة",
       "currency": "ج",
-      "grades": "درجة"
+      "grades": "درجة",
+      "questionsAnswered": "الأسئلة المجابة"
     },
     "announcement": {
       "badge": "آخر الأخبار والإعلانات",
@@ -3857,5 +3858,21 @@
       "viewOrdersPrefix": "يمكنك أيضاً الاطلاع على سجل طلباتك من",
       "viewOrdersLink": "طلباتي"
     }
+  },
+  "mobileNav": {
+    "label": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "courses": "دوراتي",
+    "explore": "استكشف",
+    "exams": "الامتحانات",
+    "more": "المزيد",
+    "defaultName": "طالبنا العزيز",
+    "student": "طالب",
+    "studentWithPhone": "طالب · {phone}",
+    "viewProfile": "عرض الملف الشخصي",
+    "pages": "الصفحات",
+    "activateCode": "تفعيل كود",
+    "account": "الحساب",
+    "language": "اللغة"
   }
 }

@@ -2953,7 +2953,8 @@
       "correctAnswers": "Correct",
       "wrongAnswers": "Wrong",
       "currency": "EGP",
-      "grades": "Marks"
+      "grades": "Marks",
+      "questionsAnswered": "Questions Answered"
     },
     "announcement": {
       "badge": "Latest Announcement",
@@ -3856,5 +3857,21 @@
       "viewOrdersPrefix": "You can also check your order history in",
       "viewOrdersLink": "My Orders"
     }
+  },
+  "mobileNav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "courses": "My Courses",
+    "explore": "Explore",
+    "exams": "Exams",
+    "more": "More",
+    "defaultName": "Student",
+    "student": "Student",
+    "studentWithPhone": "Student · {phone}",
+    "viewProfile": "View profile",
+    "pages": "Pages",
+    "activateCode": "Activate Code",
+    "account": "Account",
+    "language": "Language"
   }
 }

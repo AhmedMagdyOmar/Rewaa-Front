@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
+import { StudentMobileNav } from "@/components/dashboard/layout/StudentMobileNav";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
 import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInput";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -83,11 +84,13 @@ export default async function StudentDashboardLayout({
           centerContent={<CourseSearchInput />}
           variant="student"
         />
-        <main className="flex-1">
+        {/* On phones leave room for the fixed bottom tab bar (var is 0px on md+ / when hidden). */}
+        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))]">
           <PageContainer>{children}</PageContainer>
         </main>
       </div>
       <SupportWhatsAppButton name={supportName} phone={supportPhone} />
+      <StudentMobileNav />
     </SidebarProvider>
   );
 }
