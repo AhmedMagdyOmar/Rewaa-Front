@@ -81,6 +81,11 @@
     "confirmPasswordRequired": "Confirm Password is required",
     "passwordsDoNotMatch": "Passwords do not match"
   },
+  "supportWhatsApp": {
+    "label": "Chat with support on WhatsApp",
+    "messageUser": "Hi, I'm {name} – {phone}, I need help.",
+    "messageGeneric": "Hi, I need help with the Rewaa platform."
+  },
   "auth": {
     "roles": {
       "assistant": "Assistant",

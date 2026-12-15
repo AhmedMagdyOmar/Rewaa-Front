@@ -14,7 +14,7 @@ import {
 import { getWhatsAppUrl } from "@/components/ui/phone-link";
 import { AUTHORITIES } from "@/lib/permissions";
 
-export const SUPPORT_WHATSAPP_PHONE = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "+201009876543";
+export const SUPPORT_WHATSAPP_PHONE = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "+201029094109";
 export const SUPPORT_WHATSAPP_URL = getWhatsAppUrl(SUPPORT_WHATSAPP_PHONE);
 
 export interface NavItem {
