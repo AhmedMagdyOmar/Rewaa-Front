@@ -116,6 +116,11 @@ export function mapBackendQuestionToFrontend(bq: BackendQuestion, locale: string
       : "";
   }
 
+  const correctOptionIds =
+    bq.type === "multiple_choice" || bq.type === "single_choice"
+      ? (bq.options ?? []).filter((o) => o.is_correct).map((o) => String(o.id))
+      : undefined;
+
   const options: MCQOption[] | undefined = bq.options?.map((opt) => ({
     id: String(opt.id),
     text: isEn ? opt.text.en || opt.text.ar : opt.text.ar || opt.text.en || "",
@@ -139,6 +144,7 @@ export function mapBackendQuestionToFrontend(bq: BackendQuestion, locale: string
     questionName,
     questionContent,
     modelAnswer,
+    correctOptionIds,
     type: frontendType,
     options,
     grade: Number(bq.score) || 1,

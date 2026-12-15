@@ -26,6 +26,8 @@ export interface Question {
   questionName: string; // short label / title
   questionContent: string; // full markdown body
   modelAnswer: string;
+  /** Ids of every correct option (choice types). "mcq" may have several, "single" exactly one. */
+  correctOptionIds?: string[];
   type: QuestionType;
   options?: MCQOption[]; // only for choice types ("single" | "mcq")
   grade: number; // points awarded

@@ -9,13 +9,16 @@ import type { MCQOption } from "@/types/exam";
 
 interface QuestionMcqOptionsListProps {
   options: MCQOption[];
-  modelAnswer: string;
-  onModelAnswerChange: (optId: string) => void;
+  correctIds: string[];
+  /** true for "mcq" (several correct options, checkbox style); false for "single" (radio style) */
+  multiple: boolean;
+  onToggleCorrect: (optId: string) => void;
   onAddOption: () => void;
   onUpdateOption: (id: string, text: string) => void;
   onDeleteOption: (id: string) => void;
   labels: {
     mcqChoicesLabel: string;
+    mcqMultiChoicesLabel: string;
     addChoice: string;
     markAsCorrect: string;
     choicePlaceholder: string;
@@ -27,8 +30,9 @@ interface McqOptionRowProps {
   idx: number;
   locale: string;
   isCorrect: boolean;
+  multiple: boolean;
   canDelete: boolean;
-  onModelAnswerChange: (id: string) => void;
+  onToggleCorrect: (id: string) => void;
   onUpdateOption: (id: string, text: string) => void;
   onDeleteOption: (id: string) => void;
   labels: {
@@ -42,8 +46,9 @@ const McqOptionRow = React.memo(function McqOptionRow({
   idx,
   locale,
   isCorrect,
+  multiple,
   canDelete,
-  onModelAnswerChange,
+  onToggleCorrect,
   onUpdateOption,
   onDeleteOption,
   labels,
@@ -54,7 +59,9 @@ const McqOptionRow = React.memo(function McqOptionRow({
     <div className="flex items-center gap-2">
       <button
         type="button"
-        onClick={() => onModelAnswerChange(opt.id)}
+        onClick={() => onToggleCorrect(opt.id)}
+        role={multiple ? "checkbox" : "radio"}
+        aria-checked={isCorrect}
         className={cn(
           "size-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors cursor-pointer",
           isCorrect
@@ -93,8 +100,9 @@ const McqOptionRow = React.memo(function McqOptionRow({
 
 export const QuestionMcqOptionsList = React.memo(function QuestionMcqOptionsList({
   options,
-  modelAnswer,
-  onModelAnswerChange,
+  correctIds,
+  multiple,
+  onToggleCorrect,
   onAddOption,
   onUpdateOption,
   onDeleteOption,
@@ -105,7 +113,9 @@ export const QuestionMcqOptionsList = React.memo(function QuestionMcqOptionsList
   return (
     <div className="space-y-3 pt-2">
       <div className="flex items-center justify-between">
-        <Label className="font-semibold text-xs text-foreground">{labels.mcqChoicesLabel}</Label>
+        <Label className="font-semibold text-xs text-foreground">
+          {multiple ? labels.mcqMultiChoicesLabel : labels.mcqChoicesLabel}
+        </Label>
         <Button
           type="button"
           variant="outline"
@@ -125,9 +135,10 @@ export const QuestionMcqOptionsList = React.memo(function QuestionMcqOptionsList
             opt={opt}
             idx={idx}
             locale={locale}
-            isCorrect={modelAnswer === opt.id}
+            isCorrect={correctIds.includes(opt.id)}
+            multiple={multiple}
             canDelete={options.length > 2}
-            onModelAnswerChange={onModelAnswerChange}
+            onToggleCorrect={onToggleCorrect}
             onUpdateOption={onUpdateOption}
             onDeleteOption={onDeleteOption}
             labels={labels}

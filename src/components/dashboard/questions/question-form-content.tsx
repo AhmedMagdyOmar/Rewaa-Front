@@ -241,6 +241,7 @@ export function QuestionFormContent({
   const mcqLabels = React.useMemo(
     () => ({
       mcqChoicesLabel: t("mcqChoicesLabel"),
+      mcqMultiChoicesLabel: t("mcqMultiChoicesLabel"),
       addChoice: t("addChoice"),
       markAsCorrect: t("markAsCorrect"),
       choicePlaceholder: t("choicePlaceholder"),
@@ -250,6 +251,13 @@ export function QuestionFormContent({
 
   // Requirements & Answers
   const [modelAnswer, setModelAnswer] = React.useState(initialQuestion?.modelAnswer || "");
+  // Correct option ids for choice types ("mcq" may hold several, "single" exactly one)
+  const [correctIds, setCorrectIds] = React.useState<string[]>(
+    initialQuestion?.correctOptionIds ??
+      (initialQuestion?.modelAnswer && isChoiceType(initialQuestion.type)
+        ? [initialQuestion.modelAnswer]
+        : []),
+  );
   const [options, setOptions] = React.useState<MCQOption[]>(
     initialQuestion?.options || [
       { id: "opt-1", text: "" },
@@ -273,6 +281,12 @@ export function QuestionFormContent({
       setHasAnswerExplanation(initialQuestion.hasAnswerExplanation);
       setAnswerExplanation(initialQuestion.answerExplanation || "");
       setModelAnswer(initialQuestion.modelAnswer || "");
+      setCorrectIds(
+        initialQuestion.correctOptionIds ??
+          (initialQuestion.modelAnswer && isChoiceType(initialQuestion.type)
+            ? [initialQuestion.modelAnswer]
+            : []),
+      );
       setOptions(
         initialQuestion.options || [
           { id: "opt-1", text: "" },
@@ -298,12 +312,14 @@ export function QuestionFormContent({
       return prev.filter((o) => o.id !== id);
     });
     setModelAnswer((prev) => (prev === id ? "" : prev));
+    setCorrectIds((prev) => prev.filter((c) => c !== id));
   }, []);
 
   const resetFormForNext = () => {
     setQuestionName("");
     setQuestionContent("");
     setModelAnswer("");
+    setCorrectIds([]);
     setHasAnswerExplanation(false);
     setAnswerExplanation("");
     setOptions([
@@ -317,6 +333,12 @@ export function QuestionFormContent({
     (Boolean(selectedStageId) &&
       Boolean(selectedSubjId) &&
       (optionsData?.requires_instructor_selection === false || Boolean(selectedInstId)));
+
+  // Only existing options count; "single" keeps at most one (e.g. after switching from "mcq").
+  const effectiveCorrectIds = React.useMemo(() => {
+    const valid = correctIds.filter((id) => options.some((o) => o.id === id));
+    return type === "mcq" ? valid : valid.slice(0, 1);
+  }, [correctIds, options, type]);
 
   const validateForm = (): boolean => {
     if (!questionName.trim()) {
@@ -338,7 +360,7 @@ export function QuestionFormContent({
         toast.error(t("errors.mcqOptionEmpty"));
         return false;
       }
-      if (!modelAnswer || !options.some((opt) => opt.id === modelAnswer)) {
+      if (effectiveCorrectIds.length === 0) {
         toast.error(t("errors.mcqCorrectAnswerRequired"));
         return false;
       }
@@ -350,6 +372,16 @@ export function QuestionFormContent({
     }
 
     return true;
+  };
+
+  const handleToggleCorrect = (optId: string) => {
+    if (type === "mcq") {
+      setCorrectIds((prev) =>
+        prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId],
+      );
+    } else {
+      setCorrectIds([optId]);
+    }
   };
 
   const handleSaveInternal = async (keepOpen: boolean = false) => {
@@ -366,7 +398,8 @@ export function QuestionFormContent({
       required: true,
       hasAnswerExplanation,
       answerExplanation: hasAnswerExplanation ? answerExplanation : undefined,
-      modelAnswer,
+      modelAnswer: isChoiceType(type) ? (effectiveCorrectIds[0] ?? "") : modelAnswer,
+      correctOptionIds: isChoiceType(type) ? effectiveCorrectIds : undefined,
       options: isChoiceType(type) ? options : undefined,
     };
 
@@ -707,8 +740,9 @@ export function QuestionFormContent({
         {isChoiceType(type) && (
           <QuestionMcqOptionsList
             options={options}
-            modelAnswer={modelAnswer}
-            onModelAnswerChange={setModelAnswer}
+            correctIds={effectiveCorrectIds}
+            multiple={type === "mcq"}
+            onToggleCorrect={handleToggleCorrect}
             onAddOption={handleAddOption}
             onUpdateOption={handleUpdateOption}
             onDeleteOption={handleDeleteOption}

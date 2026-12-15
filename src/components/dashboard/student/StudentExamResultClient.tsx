@@ -2,6 +2,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { toOptionIdArray } from "@/lib/question-types";
 import { getOptionLetter } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -1078,8 +1079,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                             {q.options.map((opt, optIdx) => {
                               const letter = getOptionLetter(optIdx, locale);
                               const optText = getLocalizedString(opt.text);
-                              const isStudentSelection =
-                                Number(q.submitted_answer) === Number(opt.id);
+                              const isStudentSelection = toOptionIdArray(
+                                q.submitted_answer,
+                              ).includes(Number(opt.id));
                               const isCorrectOpt = opt.is_correct === true;
 
                               let optionStyle = "bg-muted/30 border-border/50 text-foreground/80";

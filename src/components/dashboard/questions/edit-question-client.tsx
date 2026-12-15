@@ -63,6 +63,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
         : question.type === "true_false"
           ? String(question.correct_answer ?? true)
           : (question.options?.find((o) => o.is_correct)?.id?.toString() ?? "opt-1"),
+    correctOptionIds: question.options?.filter((o) => o.is_correct).map((o) => String(o.id)),
     type: fromBackendQuestionType(question.type),
     options: question.options?.map((o, idx) => ({
       id: o.id ? String(o.id) : `opt-${idx + 1}`,
@@ -122,7 +123,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
       } else if (isChoiceType(updated.type) && updated.options) {
         payload.options = updated.options.map((opt) => ({
           text: { ar: opt.text, en: opt.text },
-          is_correct: opt.id === updated.modelAnswer,
+          is_correct: (updated.correctOptionIds ?? [updated.modelAnswer]).includes(opt.id),
         }));
       }
 
