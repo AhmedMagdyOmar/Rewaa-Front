@@ -24,14 +24,14 @@ export function InstallAppTile({ className }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "flex flex-col items-center gap-2 rounded-2xl p-3 text-center outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+          "flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
           className,
         )}
       >
         <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Download className="size-6" />
         </span>
-        <span className="text-xs font-medium leading-tight">{t("tile")}</span>
+        <span className="leading-tight">{t("tile")}</span>
       </button>
       <InstallAppDialog open={open} onOpenChange={setOpen} />
     </>
