@@ -2,6 +2,7 @@ import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
 import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInput";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { studentNavConfig, studentNavbarLinks } from "@/config/nav-config";
 import { UserProfile } from "@/types/auth";
@@ -62,6 +63,14 @@ export default async function StudentDashboardLayout({
   }
 
   const initialProfileData = profileData;
+  const supportName =
+    (locale === "ar"
+      ? [initialProfileData.firstNameAr, initialProfileData.lastNameAr].filter(Boolean).join(" ")
+      : "") ||
+    initialProfileData.full_name ||
+    [initialProfileData.firstName, initialProfileData.lastName].filter(Boolean).join(" ") ||
+    undefined;
+  const supportPhone = initialProfileData.phone || undefined;
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
@@ -78,6 +87,7 @@ export default async function StudentDashboardLayout({
           <PageContainer>{children}</PageContainer>
         </main>
       </div>
+      <SupportWhatsAppButton name={supportName} phone={supportPhone} />
     </SidebarProvider>
   );
 }

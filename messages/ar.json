@@ -81,6 +81,11 @@
     "confirmPasswordRequired": "تأكيد كلمة المرور مطلوب",
     "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين"
   },
+  "supportWhatsApp": {
+    "label": "تواصل مع الدعم عبر واتساب",
+    "messageUser": "مرحباً، أنا {name} – {phone}، أحتاج مساعدة.",
+    "messageGeneric": "مرحباً، أحتاج مساعدة بخصوص منصة رواء."
+  },
   "auth": {
     "roles": {
       "assistant": "مساعد",

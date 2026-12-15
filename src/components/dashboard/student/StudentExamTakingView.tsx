@@ -1,5 +1,7 @@
 "use client";
 
+import { useHideSupportWhatsApp } from "@/lib/support-whatsapp-visibility";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +54,8 @@ export function StudentExamTakingView({
   onSubmitExam,
   isSubmitting = false,
 }: StudentExamTakingViewProps) {
+  // Hide the floating support WhatsApp bubble while an attempt is in progress.
+  useHideSupportWhatsApp();
   const locale = useLocale();
   const isAr = locale === "ar";
 

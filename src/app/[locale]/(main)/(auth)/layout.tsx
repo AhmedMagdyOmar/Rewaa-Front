@@ -1,4 +1,5 @@
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton";
 import { AuthBanner } from "@/components/landing/auth/AuthBanner";
 import { getTranslations } from "next-intl/server";
 import { Home } from "lucide-react";
@@ -50,6 +51,7 @@ export default async function AuthLayout({
         {children}
       </div>
       <AuthBanner />
+      <SupportWhatsAppButton />
     </div>
   );
 }
