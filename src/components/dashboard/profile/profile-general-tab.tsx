@@ -110,9 +110,9 @@ export function ProfileGeneralTab({ profile }: ProfileGeneralTabProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <FormSectionCard title={t("title")} description={t("subtitle")} icon={UserIcon}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div className="grid grid-cols-1 max-md:grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] max-md:gap-x-3 max-md:gap-y-5 md:grid-cols-2 gap-6 pt-2">
           {/* Avatar / Organization Logo */}
-          <div className="md:col-span-2">
+          <div className="md:col-span-2 max-md:col-span-2">
             <ImageUploadField
               label={t("fields.avatarLabel")}
               hint={isProviderOwner ? t("fields.avatarHint") : t("fields.avatarDisabledHint")}
@@ -127,7 +127,7 @@ export function ProfileGeneralTab({ profile }: ProfileGeneralTabProps) {
           </div>
 
           {/* Full Name */}
-          <div className="space-y-2">
+          <div className="space-y-2 max-md:col-span-2">
             <Label htmlFor="full_name" className="text-sm font-medium">
               {t("fields.nameLabel")} <span className="text-destructive">*</span>
             </Label>
@@ -146,7 +146,7 @@ export function ProfileGeneralTab({ profile }: ProfileGeneralTabProps) {
           </div>
 
           {/* Email Address */}
-          <div className="space-y-2">
+          <div className="space-y-2 max-md:col-span-2">
             <Label htmlFor="email" className="text-sm font-medium">
               {t("fields.emailLabel")} <span className="text-destructive">*</span>
             </Label>
@@ -201,11 +201,11 @@ export function ProfileGeneralTab({ profile }: ProfileGeneralTabProps) {
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t">
+        <div className="flex items-center justify-end gap-3 pt-6 mt-6 max-sm:pt-4 max-sm:mt-5 border-t">
           <Button
             type="submit"
             disabled={updateProfileMutation.isPending}
-            className="gap-2 min-w-[140px]"
+            className="gap-2 min-w-[140px] max-sm:h-11 max-sm:w-full"
           >
             {updateProfileMutation.isPending ? (
               <Loader2 className="size-4 animate-spin" />

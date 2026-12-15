@@ -57,10 +57,11 @@ export function StudentCourseMainView({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-6">
+      {/* Phones/tablets: header → cover → meta → content list (sidebar) → description. */}
+      <div className="lg:space-y-6 max-lg:contents">
         {/* Header Navigation Bar */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
+          <div className="flex items-center gap-3 min-w-0 max-sm:flex-1">
             <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
               <Link href="/student-dashboard/courses">
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -69,7 +70,7 @@ export function StudentCourseMainView({
             <div className="min-w-0">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground line-clamp-1 cursor-default">
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground line-clamp-1 max-sm:line-clamp-2 cursor-default">
                     {title}
                   </h1>
                 </TooltipTrigger>
@@ -85,15 +86,15 @@ export function StudentCourseMainView({
             <Button
               type="button"
               onClick={() => onSelectLesson(firstLessonId)}
-              className="gap-2 font-semibold shadow-xs shrink-0"
+              className="gap-2 font-semibold shadow-xs shrink-0 max-sm:h-11 max-sm:w-full"
             >
               <Play className="size-3.5 fill-current rtl:rotate-180" />
-              <span className="hidden sm:inline">
+              <span>
                 {content?.progress?.completed_lessons && content.progress.completed_lessons > 0
                   ? t("overview.continueLearning")
                   : t("overview.startFirstLesson")}
               </span>
-              <span className="sm:hidden">{t("overview.startFirstLesson").split(" ")[0]}</span>
+              <span className="hidden">{t("overview.startFirstLesson").split(" ")[0]}</span>
             </Button>
           )}
         </div>
@@ -176,7 +177,7 @@ export function StudentCourseMainView({
 
         {/* Markdown Course Description Overview */}
         {description && (
-          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs">
+          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs max-sm:p-5 max-lg:order-3">
             <div className="flex items-center gap-2 border-b border-border/60 pb-3">
               <BookOpen className="size-5 text-primary" />
               <h3 className="text-base sm:text-lg font-bold text-foreground">

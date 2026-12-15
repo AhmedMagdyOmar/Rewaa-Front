@@ -34,7 +34,7 @@ export function CurriculumView({
   const curriculum = useCurriculumManagement({ courseId, locale });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Action buttons at top */}
       <CurriculumActionsBar
         activeDialog={curriculum.activeDialog}
@@ -127,11 +127,11 @@ export function CurriculumView({
       </FormSectionCard>
 
       {/* Step 2 Bottom Actions */}
-      <div className="flex items-center justify-between pt-2">
-        <Button variant="outline" type="button" onClick={onBackToStep1}>
+      <div className="flex items-center justify-between pt-2 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2.5">
+        <Button variant="outline" type="button" onClick={onBackToStep1} className="max-sm:h-11">
           {t("actions.backToMainInfo")}
         </Button>
-        <Button type="button" onClick={onFinish} className="gap-2">
+        <Button type="button" onClick={onFinish} className="gap-2 max-sm:h-11">
           <CheckCircle2 className="size-4" />
           {isEditing ? t("actions.saveAndPublish") : t("actions.finishAndPublish")}
         </Button>

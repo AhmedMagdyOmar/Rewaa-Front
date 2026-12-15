@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
+import { MobileBottomNav } from "@/components/dashboard/layout/MobileBottomNav";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { UserProfile } from "@/types/auth";
 import { cookies } from "next/headers";
@@ -66,6 +67,7 @@ export default async function DashboardLayout({
         <main className="flex-1">
           <PageContainer>{children}</PageContainer>
         </main>
+        <MobileBottomNav initialProfileData={initialProfileData} />
       </div>
     </SidebarProvider>
   );

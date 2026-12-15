@@ -415,19 +415,19 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   );
 
   return (
-    <div className="space-y-6 pb-12 w-full">
+    <div className="space-y-6 pb-12 w-full max-sm:space-y-5">
       {/* ── 1. Top Header Row with Back Button & Actions ─────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 max-sm:items-start">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
             <Link href="/student-dashboard/exams?tab=completed">
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </Button>
 
-          <div className="space-y-1">
+          <div className="space-y-1 max-sm:min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug">
                 {getLocalizedString(exam.title)}
               </h1>
               <Badge
@@ -478,7 +478,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
 
         {/* Action Buttons: Course Link, Retake & Complaint */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap max-sm:w-full max-sm:[&>*]:h-10 max-sm:[&>*]:flex-1">
           {/* Complaint Dialog */}
           <Dialog open={complaintOpen} onOpenChange={setComplaintOpen}>
             <DialogTrigger asChild>
@@ -524,7 +524,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                     </span>
                   </div>
                 )}
-                <DialogFooter className="gap-2 sm:gap-0">
+                <DialogFooter className="gap-2 sm:gap-0 max-sm:[&>button]:h-11">
                   <Button
                     type="button"
                     variant="outline"
@@ -581,7 +581,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               onClick={handleRetakeExam}
               disabled={startAttemptMutation.isPending}
               size="sm"
-              className="rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs"
+              className="rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs max-sm:basis-full max-sm:text-sm"
             >
               {startAttemptMutation.isPending ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -592,7 +592,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             </Button>
           ) : (
             !isPendingReview && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-muted/60 text-muted-foreground border border-border/60">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-muted/60 text-muted-foreground border border-border/60 max-sm:basis-full max-sm:justify-center">
                 <AlertCircle className="size-3.5 text-muted-foreground" />
                 <span>{t("sidebar.retakeUnavailable")}</span>
               </div>
@@ -603,7 +603,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
       {/* ── 2. Hero Results Banner Card ──────────────────────────────────── */}
       <div
-        className={`relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs ${
+        className={`relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs max-sm:p-5 ${
           isUnderReview
             ? "bg-linear-to-br from-amber-500/10 via-card to-background border-amber-500/30"
             : isPassed
@@ -611,7 +611,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               : "bg-linear-to-br from-rose-500/10 via-card to-background border-rose-500/30"
         }`}
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10 max-sm:gap-5">
           {/* Left Hero Title & Description */}
           <div className="space-y-2 text-center md:text-start max-w-xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-background/80 backdrop-blur-xs border shadow-2xs">
@@ -646,7 +646,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               <div className="pt-2">
                 <Button
                   asChild
-                  className="rounded-xl text-xs sm:text-sm font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                  className="rounded-xl text-xs sm:text-sm font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs max-sm:h-11 max-sm:w-full"
                 >
                   <Link
                     href={`/student-dashboard/courses/${exam.course.id}`}
@@ -672,7 +672,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           </div>
 
           {/* Right Hero Score Badge */}
-          <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-card border border-border/80 shadow-xs min-w-56 text-center">
+          <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-card border border-border/80 shadow-xs min-w-56 text-center max-sm:w-full max-sm:p-5">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
               {t("kpi.totalScore")}
             </span>
@@ -694,7 +694,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               )}
             </div>
 
-            <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-bold bg-muted text-foreground">
+            <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-bold bg-muted text-foreground max-lg:whitespace-nowrap">
               {isUnderReview ? (
                 <span>
                   {t("kpi.passingGrade")}: {passingPercentage}%
@@ -715,7 +715,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       </div>
 
       {/* ── 3. KPI Statistics Grid (4 Cards) ─────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-3">
         {/* Metric 1: Passing Grade */}
         <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
           <div className="flex items-center justify-between">
@@ -894,9 +894,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       </div>
 
       {/* ── 4. Main 2-Column Grid (8 Cols Questions / 4 Cols Sidebar) ─────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-5">
         {/* ── Left Column: Questions Review & Answers Comparison (8 Cols) ─ */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 space-y-6 max-sm:space-y-4">
           {/* Questions Header & Filter Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
             <div>
@@ -909,7 +909,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
             {/* Filter Toggle Buttons: All / Correct / Incorrect */}
             {!isPendingReview && showCorrectAnswers && (
-              <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0">
+              <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0 max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:px-1.5 max-sm:[&>button]:py-2 max-sm:[&>button]:leading-tight">
                 <button
                   type="button"
                   onClick={() => setFilterType("all")}
@@ -982,7 +982,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                 return (
                   <DashboardCard
                     key={q.id}
-                    className={`p-5 space-y-4 border transition-all ${
+                    className={`p-5 space-y-4 border transition-all max-sm:p-4 ${
                       !showCorrectAnswers
                         ? "border-border/60 bg-card hover:border-primary/40"
                         : isCorrect
@@ -1123,13 +1123,15 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                     ) : (
                                       <span className="size-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
                                     )}
-                                    <span className="truncate">{optText}</span>
+                                    <span className="truncate max-lg:whitespace-normal max-lg:leading-relaxed">
+                                      {optText}
+                                    </span>
                                   </div>
 
                                   <div className="flex items-center gap-1 shrink-0">
                                     {isStudentSelection && (
                                       <span
-                                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold max-lg:whitespace-nowrap ${
                                           isCorrect
                                             ? "bg-emerald-600 text-white"
                                             : isIncorrect
@@ -1141,7 +1143,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                       </span>
                                     )}
                                     {hasRevealedAnswers && isCorrectOpt && !isStudentSelection && (
-                                      <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white">
+                                      <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white max-lg:whitespace-nowrap">
                                         {t("questions.correctChoice")}
                                       </span>
                                     )}
@@ -1155,7 +1157,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
                     {/* Case 2: True / False Question */}
                     {q.type === "true_false" && (
-                      <div className="grid grid-cols-2 gap-3 pt-2">
+                      <div className="grid grid-cols-2 gap-3 pt-2 max-sm:grid-cols-1 max-sm:gap-2">
                         {[true, false].map((val) => {
                           const isCorrectVal =
                             q.correct_answer !== null && q.correct_answer !== undefined
@@ -1213,7 +1215,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                               <div>
                                 {isStudentSelection && (
                                   <span
-                                    className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                    className={`text-[10px] px-2 py-0.5 rounded-md font-bold max-lg:whitespace-nowrap ${
                                       isCorrect
                                         ? "bg-emerald-600 text-white"
                                         : isIncorrect
@@ -1225,7 +1227,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                   </span>
                                 )}
                                 {hasRevealedAnswers && isCorrectVal && !isStudentSelection && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white">
+                                  <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-600 text-white max-lg:whitespace-nowrap">
                                     {t("questions.correctChoice")}
                                   </span>
                                 )}
@@ -1316,9 +1318,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
 
         {/* ── Right Column: Exam Information & Metadata Sidebar (4 Cols) ─── */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-4 space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2">
           {/* Metadata Card */}
-          <DashboardCard className="p-6 space-y-4">
+          <DashboardCard className="p-6 space-y-4 max-sm:p-4">
             <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
               <FileCheck2 className="size-4 text-primary" />
               <span>{t("sidebar.metadataTitle")}</span>
@@ -1326,13 +1328,13 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
             <div className="space-y-3 text-xs">
               {exam.instructor?.full_name && (
-                <div className="flex justify-between items-center py-1 border-b border-border/40">
+                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                   <span className="text-muted-foreground">{t("sidebar.teacher")}</span>
                   <span className="font-semibold text-foreground">{exam.instructor.full_name}</span>
                 </div>
               )}
 
-              <div className="flex justify-between items-center py-1 border-b border-border/40">
+              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                 <span className="text-muted-foreground">{t("sidebar.subjectAndGrade")}</span>
                 <span className="font-semibold text-foreground">
                   {[
@@ -1345,7 +1347,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               </div>
 
               {exam.classification && (
-                <div className="flex justify-between items-center py-1 border-b border-border/40">
+                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                   <span className="text-muted-foreground">{t("sidebar.category")}</span>
                   <span className="font-semibold text-foreground">
                     {formatCategory(exam.classification, exam.classification_label)}
@@ -1354,31 +1356,33 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               )}
 
               {exam.course ? (
-                <div className="flex justify-between items-center py-1 border-b border-border/40">
+                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                   <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
                   <Link
                     href={`/student-dashboard/courses/${exam.course.id}`}
-                    className="font-semibold text-primary hover:underline flex items-center gap-1 line-clamp-1"
+                    className="font-semibold text-primary hover:underline flex items-center gap-1 line-clamp-1 max-lg:min-w-0 max-lg:text-end"
                   >
-                    <ExternalLink className="size-3" />
-                    <span>{getLocalizedString(exam.course.title)}</span>
+                    <ExternalLink className="size-3 max-lg:shrink-0" />
+                    <span className="max-lg:line-clamp-2">
+                      {getLocalizedString(exam.course.title)}
+                    </span>
                   </Link>
                 </div>
               ) : (
-                <div className="flex justify-between items-center py-1 border-b border-border/40">
+                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                   <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
                   <span className="font-semibold text-foreground">{t("sidebar.independent")}</span>
                 </div>
               )}
 
-              <div className="flex justify-between items-center py-1 border-b border-border/40">
+              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                 <span className="text-muted-foreground">{t("sidebar.duration")}</span>
                 <span className="font-semibold text-foreground">
                   {t("kpi.durationSuffix", { count: exam.duration_minutes })}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-border/40">
+              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
                 <span className="text-muted-foreground">{t("sidebar.passingPercentage")}</span>
                 <span className="font-bold text-amber-600">{passingPercentage}%</span>
               </div>
@@ -1392,7 +1396,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
           {/* Performance by Section Card */}
           {displayAttempt?.section_performance && displayAttempt.section_performance.length > 0 && (
-            <DashboardCard className="p-6 space-y-4">
+            <DashboardCard className="p-6 space-y-4 max-sm:p-4">
               <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
                 <ListFilter className="size-4 text-primary" />
                 <span>{t("sidebar.sectionsBreakdownTitle")}</span>

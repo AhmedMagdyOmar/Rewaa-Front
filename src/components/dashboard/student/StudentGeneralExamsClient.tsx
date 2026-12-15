@@ -241,11 +241,11 @@ export function StudentGeneralExamsClient() {
           </div>
 
           {/* Tab Selector: Available vs Completed */}
-          <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0">
+          <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start max-sm:self-stretch sm:self-auto shrink-0">
             <button
               type="button"
               onClick={() => handleTabChange("required")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
                 isRequiredTab
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -258,7 +258,7 @@ export function StudentGeneralExamsClient() {
             <button
               type="button"
               onClick={() => handleTabChange("completed")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
                 !isRequiredTab
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"

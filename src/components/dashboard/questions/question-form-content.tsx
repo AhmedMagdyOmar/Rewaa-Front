@@ -393,10 +393,10 @@ export function QuestionFormContent({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* 1. Question Type Selection */}
       <FormSectionCard title={t("questionTypeSelector")} icon={ListOrdered}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-sm:gap-2">
           <button
             type="button"
             disabled={isEditing}
@@ -406,7 +406,7 @@ export function QuestionFormContent({
               setModelAnswer("");
             }}
             className={cn(
-              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5",
+              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5 max-sm:p-3",
               isEditing ? "cursor-not-allowed opacity-60" : "cursor-pointer",
               type === "single"
                 ? "border-primary bg-primary/10 ring-2 ring-primary/20 font-bold"
@@ -428,7 +428,7 @@ export function QuestionFormContent({
               setModelAnswer("");
             }}
             className={cn(
-              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5",
+              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5 max-sm:p-3",
               isEditing ? "cursor-not-allowed opacity-60" : "cursor-pointer",
               type === "mcq"
                 ? "border-primary bg-primary/10 ring-2 ring-primary/20 font-bold"
@@ -450,7 +450,7 @@ export function QuestionFormContent({
               setModelAnswer("true");
             }}
             className={cn(
-              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5",
+              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5 max-sm:p-3",
               isEditing ? "cursor-not-allowed opacity-60" : "cursor-pointer",
               type === "true/false"
                 ? "border-primary bg-primary/10 ring-2 ring-primary/20 font-bold"
@@ -472,7 +472,7 @@ export function QuestionFormContent({
               setModelAnswer("");
             }}
             className={cn(
-              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5",
+              "p-4 rounded-xl border text-start transition-all flex flex-col gap-1.5 max-sm:p-3",
               isEditing ? "cursor-not-allowed opacity-60" : "cursor-pointer",
               type === "text"
                 ? "border-primary bg-primary/10 ring-2 ring-primary/20 font-bold"
@@ -730,9 +730,15 @@ export function QuestionFormContent({
       </FormSectionCard>
 
       {/* Action Buttons Bar */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60 max-sm:flex-wrap max-sm:gap-2.5">
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            className="max-sm:h-11 max-sm:flex-1"
+          >
             {cancelLabel || t("actions.cancel")}
           </Button>
         )}
@@ -743,6 +749,7 @@ export function QuestionFormContent({
             variant="outline"
             onClick={() => handleSaveInternal(true)}
             disabled={isSubmitting}
+            className="max-sm:h-11 max-sm:flex-1"
           >
             {t("actions.saveAndAddAnother")}
           </Button>
@@ -752,7 +759,7 @@ export function QuestionFormContent({
           type="button"
           onClick={() => handleSaveInternal(false)}
           disabled={isSubmitting}
-          className="font-semibold min-w-32"
+          className="font-semibold min-w-32 max-sm:order-last max-sm:h-11 max-sm:basis-full"
         >
           {submitLabel || (initialQuestion ? t("actions.saveChanges") : t("actions.saveQuestion"))}
         </Button>

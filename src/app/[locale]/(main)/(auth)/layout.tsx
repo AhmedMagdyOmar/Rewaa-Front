@@ -1,5 +1,6 @@
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AuthBanner } from "@/components/landing/auth/AuthBanner";
+import { LogoIcon } from "@/components/landing/layout/logo";
 import { getTranslations } from "next-intl/server";
 import { Home } from "lucide-react";
 import React from "react";
@@ -17,10 +18,11 @@ export default async function AuthLayout({
 }>) {
   const { locale } = await params;
   const t = await getTranslations("nav.landing");
+  const tBanner = await getTranslations("auth.banner");
   const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || `/${locale}`;
 
   return (
-    <div className="relative min-h-screen lg:h-screen bg-[#2659aa] text-white overflow-hidden flex flex-col lg:flex-row">
+    <div className="relative min-h-dvh lg:min-h-screen lg:h-screen bg-[#2659aa] text-white overflow-hidden flex flex-col lg:flex-row">
       {/* Background Decorative Mesh & Ambient Lighting (matching landing footer) */}
       <div
         className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -35,7 +37,7 @@ export default async function AuthLayout({
         aria-hidden="true"
       />
 
-      <div className="absolute top-4 end-4 z-50 flex items-center gap-2">
+      <div className="auth-top-controls absolute top-4 end-4 z-50 flex items-center gap-2">
         <a
           href={landingUrl}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors backdrop-blur-sm"
@@ -46,7 +48,19 @@ export default async function AuthLayout({
         <LanguageSwitcher variant="dark" />
       </div>
 
-      <div className="flex-1 relative z-10 flex flex-col justify-start lg:justify-center items-center p-4 sm:p-6 lg:p-8 pt-16 sm:pt-20 lg:pt-8 min-h-screen lg:min-h-full lg:h-full lg:overflow-y-auto lg:w-1/2 overscroll-contain">
+      {/* Phones / portrait tablets: app-style brand header above the form panel */}
+      <div className="auth-mobile-hero relative z-10 flex flex-col items-center px-6 pb-6 text-center lg:hidden">
+        <span className="mb-3 flex size-20 items-center justify-center rounded-3xl bg-white/12 shadow-lg shadow-black/10 ring-1 ring-white/25 backdrop-blur-sm">
+          <LogoIcon width={56} height={56} variant="white" />
+          <span className="sr-only">{tBanner("title")}</span>
+        </span>
+        <p className="text-sm font-medium text-white/90">{tBanner("subtitle")}</p>
+      </div>
+
+      <div
+        data-auth-content=""
+        className="flex-1 relative z-10 flex flex-col justify-start lg:justify-center items-stretch lg:items-center lg:p-8 lg:min-h-full lg:h-full lg:overflow-y-auto lg:w-1/2 overscroll-contain"
+      >
         {children}
       </div>
       <AuthBanner />

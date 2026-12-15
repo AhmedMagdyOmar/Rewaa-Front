@@ -59,7 +59,7 @@ export function StudentWalletTransactionsTable({
       return (
         <Badge
           variant="outline"
-          className="text-[11px] gap-1.5 py-1 px-2.5 bg-blue-500/10 text-blue-700 border-blue-200"
+          className="text-[11px] gap-1.5 py-1 px-2.5 max-lg:h-auto max-lg:max-w-full max-lg:rounded-lg max-lg:whitespace-normal max-lg:text-start bg-blue-500/10 text-blue-700 border-blue-200"
         >
           <ShoppingBag className="size-3" />
           <span>{label}</span>
@@ -71,7 +71,7 @@ export function StudentWalletTransactionsTable({
       return (
         <Badge
           variant="outline"
-          className="text-[11px] gap-1.5 py-1 px-2.5 bg-emerald-500/10 text-emerald-700 border-emerald-200"
+          className="text-[11px] gap-1.5 py-1 px-2.5 max-lg:h-auto max-lg:max-w-full max-lg:rounded-lg max-lg:whitespace-normal max-lg:text-start bg-emerald-500/10 text-emerald-700 border-emerald-200"
         >
           <ArrowDownRight className="size-3" />
           <span>{label}</span>
@@ -83,7 +83,7 @@ export function StudentWalletTransactionsTable({
       return (
         <Badge
           variant="outline"
-          className="text-[11px] gap-1.5 py-1 px-2.5 bg-teal-500/10 text-teal-700 border-teal-200"
+          className="text-[11px] gap-1.5 py-1 px-2.5 max-lg:h-auto max-lg:max-w-full max-lg:rounded-lg max-lg:whitespace-normal max-lg:text-start bg-teal-500/10 text-teal-700 border-teal-200"
         >
           <RotateCcw className="size-3" />
           <span>{label}</span>
@@ -95,7 +95,7 @@ export function StudentWalletTransactionsTable({
       return (
         <Badge
           variant="outline"
-          className="text-[11px] gap-1.5 py-1 px-2.5 bg-purple-500/10 text-purple-700 border-purple-200"
+          className="text-[11px] gap-1.5 py-1 px-2.5 max-lg:h-auto max-lg:max-w-full max-lg:rounded-lg max-lg:whitespace-normal max-lg:text-start bg-purple-500/10 text-purple-700 border-purple-200"
         >
           <Gift className="size-3" />
           <span>{label}</span>
@@ -106,7 +106,7 @@ export function StudentWalletTransactionsTable({
     return (
       <Badge
         variant="outline"
-        className="text-[11px] gap-1.5 py-1 px-2.5 bg-muted text-foreground border-border"
+        className="text-[11px] gap-1.5 py-1 px-2.5 max-lg:h-auto max-lg:max-w-full max-lg:rounded-lg max-lg:whitespace-normal max-lg:text-start bg-muted text-foreground border-border"
       >
         <SlidersHorizontal className="size-3" />
         <span>{label}</span>

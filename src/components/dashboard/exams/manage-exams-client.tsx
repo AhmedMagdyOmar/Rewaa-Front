@@ -211,18 +211,22 @@ export function ManageExamsClient() {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       {/* ── Top Header ─────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
             {t("manageTitle")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("manageSubtitle")}</p>
         </div>
         {canCreate && (
           <div className="flex items-center gap-2">
-            <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
+            <Button
+              asChild
+              size="default"
+              className="gap-2 shadow-xs font-semibold shrink-0 max-sm:h-11 max-sm:flex-1 max-sm:rounded-xl"
+            >
               <Link href={`/${locale}/dashboard/exams/new`}>
                 <Plus className="h-4 w-4" />
                 <span>{t("addNewExam")}</span>
@@ -356,13 +360,13 @@ export function ManageExamsClient() {
 
                       {/* 4. Course / Lesson (Only in Course Exams / Templates Tab) */}
                       {activeTab === "templates" && (
-                        <td className="px-4 py-3 min-w-44">
+                        <td className="px-4 py-3 min-w-44 max-lg:col-span-full">
                           {exam.course && exam.lesson ? (
                             <div className="flex flex-col gap-1">
                               <div className="flex items-center gap-1.5 text-xs font-medium text-foreground/90 flex-wrap">
                                 <Link
                                   href={`/${locale}/dashboard/courses/${exam.course_id}/edit`}
-                                  className="font-semibold text-primary hover:underline underline-offset-2 flex items-center gap-1 shrink-0"
+                                  className="font-semibold text-primary hover:underline underline-offset-2 flex items-center gap-1 shrink-0 max-lg:min-w-0 max-lg:shrink"
                                 >
                                   <ExternalLink className="h-3 w-3 shrink-0" />
                                   <span>{exam.course.title[locale] || exam.course.title.ar}</span>

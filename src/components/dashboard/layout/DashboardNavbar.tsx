@@ -17,9 +17,7 @@ import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { UserProfile } from "@/types/auth";
 import { useTranslations } from "next-intl";
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useSidebar } from "@/components/ui/sidebar";
+import { useEffect, useState } from "react";
 import { NotificationsPopover } from "./NotificationsPopover";
 import { ProfileDropdown } from "./ProfileDropdown";
 
@@ -56,9 +54,17 @@ export function DashboardNavbar({
   const pathname = usePathname();
   const t = useTranslations("nav");
   const router = useRouter();
-  const { toggleSidebar } = useSidebar();
   const { canAny } = usePermissions();
   const visibleLinks = links.filter((l) => !l.permissions || canAny(l.permissions));
+
+  // Phones/tablets: the header blends into the page and only lifts once content scrolls under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isStudent = variant === "student";
 
@@ -140,21 +146,24 @@ export function DashboardNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/80">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
+    <header
+      data-scrolled={scrolled ? "true" : undefined}
+      className="app-header sticky top-0 z-50 w-full border-b bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-white/80"
+    >
+      <div className="container mx-auto flex h-14 items-center justify-between px-4 md:px-8 lg:h-16">
         {/* Brand Logo & Main Nav Links */}
-        <div className="flex items-center gap-4 md:gap-8">
+        <div className="flex min-w-0 items-center gap-4 md:gap-8">
           <Link
             href={primaryHref}
             className="flex items-center text-primary hover:text-primary/90 transition-colors"
           >
             <Logo />
           </Link>
-          <Separator className="max-md:hidden h-8 my-auto" orientation="vertical" />
+          <Separator className="max-lg:hidden h-8 my-auto" orientation="vertical" />
 
-          {/* Navigation Links */}
+          {/* Navigation Links (desktop only — phones/tablets use the bottom tab bar) */}
           {visibleLinks.length > 0 && (
-            <nav className="hidden md:flex items-center gap-1 md:gap-2 h-16">
+            <nav className="hidden lg:flex items-center gap-1 md:gap-2 h-16">
               {visibleLinks.map((link) => {
                 const isExternal =
                   (link as { isExternal?: boolean }).isExternal || link.href.startsWith("http");
@@ -191,17 +200,22 @@ export function DashboardNavbar({
         </div>
 
         {/* Center Content (e.g., Search Bar) */}
-        {centerContent && <div className="flex items-center mx-2">{centerContent}</div>}
+        {/* On phones it stretches to fill the space between the logo and the icons. */}
+        {centerContent && (
+          <div className="app-header-actions flex items-center mx-2 max-sm:mx-2.5 max-sm:min-w-0 max-sm:flex-1">
+            {centerContent}
+          </div>
+        )}
 
         {/* User Actions & Controls */}
-        <div className="flex items-center gap-2 md:gap-4">
+        <div className="app-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2 md:gap-4">
           <NotificationsPopover role={isStudent ? "student" : "provider"} />
           <LanguageSwitcher variant={variant === "student" ? "light" : variant} />
-          <Separator className="max-md:hidden h-8 my-auto" orientation="vertical" />
+          <Separator className="max-lg:hidden h-8 my-auto" orientation="vertical" />
 
-          {/* Profile Dropdown (Desktop) */}
+          {/* Profile Dropdown (Desktop — on phones/tablets it lives in the "More" sheet) */}
           {user && (
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <ProfileDropdown
                 user={user}
                 handleLogout={handleLogout}
@@ -212,17 +226,6 @@ export function DashboardNavbar({
               />
             </div>
           )}
-
-          {/* Mobile Hamburger Menu (opens sidebar) */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className="md:hidden hover:bg-muted text-foreground"
-            aria-label="Toggle Sidebar"
-          >
-            <Menu className="size-5" />
-          </Button>
         </div>
       </div>
     </header>

@@ -268,17 +268,19 @@ export function BillingRequestsClient() {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* SECTION 1: PAGE HEADER & TITLE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("title")}</h1>
+          <h1 className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground">
+            {t("title")}
+          </h1>
           <p className="text-sm text-muted-foreground">{t("description")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2">
           <Button
             variant="outline"
-            className="font-semibold"
+            className="font-semibold max-sm:h-10"
             disabled={isFetching}
             onClick={async () => {
               await refetch();
@@ -292,13 +294,16 @@ export function BillingRequestsClient() {
             <RefreshCw className={`size-3.5 me-1.5 ${isFetching ? "animate-spin" : ""}`} />
             {locale === "ar" ? "تحديث" : "Refresh"}
           </Button>
-          <Button asChild variant="outline" className="font-semibold">
+          <Button asChild variant="outline" className="font-semibold max-sm:h-10">
             <Link href={`/${locale}/dashboard/courses/codes`}>
               <Barcode className="size-3.5 me-1.5" />
               {t("actions.codeGroups")}
             </Link>
           </Button>
-          <Button asChild className="font-semibold">
+          <Button
+            asChild
+            className="font-semibold max-sm:order-first max-sm:col-span-2 max-sm:h-10"
+          >
             <Link href="/dashboard/billing/report">
               <BarChart3 className="size-3.5 me-1.5" />
               {t("actions.viewFinancialReport")}
@@ -308,8 +313,8 @@ export function BillingRequestsClient() {
       </div>
 
       {/* SECTION 2: 4 STAT CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-sm:gap-3">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalPayments")}
@@ -319,7 +324,7 @@ export function BillingRequestsClient() {
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-foreground">
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
               {stats.totalPayments}{" "}
               <span className="text-xs font-normal text-muted-foreground">
                 {locale === "ar" ? "ج" : "EGP"}
@@ -328,7 +333,7 @@ export function BillingRequestsClient() {
           </div>
         </DashboardCard>
 
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.pendingRequests")}
@@ -338,11 +343,13 @@ export function BillingRequestsClient() {
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-foreground">{stats.pendingCount}</span>
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
+              {stats.pendingCount}
+            </span>
           </div>
         </DashboardCard>
 
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.acceptedRequests")}
@@ -352,11 +359,13 @@ export function BillingRequestsClient() {
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-foreground">{stats.acceptedCount}</span>
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
+              {stats.acceptedCount}
+            </span>
           </div>
         </DashboardCard>
 
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.rejectedRequests")}
@@ -366,22 +375,24 @@ export function BillingRequestsClient() {
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-foreground">{stats.rejectedCount}</span>
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
+              {stats.rejectedCount}
+            </span>
           </div>
         </DashboardCard>
       </div>
 
       {/* SECTION 3: FILTER & SEARCH BAR */}
-      <DashboardCard className="p-4 border-border/80 shadow-xs">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="relative flex-1">
+      <DashboardCard className="p-4 max-sm:p-3 border-border/80 shadow-xs">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 max-sm:gap-3">
+          <div className="relative flex-1 max-md:w-full">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
               placeholder={t("filters.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => updateUrlParams({ search: e.target.value })}
-              className="ps-9 pe-8 h-9 text-xs"
+              className="ps-9 pe-8 h-9 max-sm:h-10 text-xs"
             />
             {searchQuery && (
               <button
@@ -411,7 +422,7 @@ export function BillingRequestsClient() {
               onValueChange={(val) => updateUrlParams({ status: val })}
               className="w-full sm:w-auto"
             >
-              <TabsList className="h-9 bg-muted/60">
+              <TabsList className="h-9 bg-muted/60 max-sm:grid max-sm:w-full max-sm:grid-cols-4">
                 <TabsTrigger value="pending" className="text-xs font-medium h-9">
                   {t("filters.tabs.pending")}
                 </TabsTrigger>
@@ -428,7 +439,7 @@ export function BillingRequestsClient() {
             </Tabs>
 
             <Select value={sortBy} onValueChange={(v) => updateUrlParams({ sort: v })}>
-              <SelectTrigger className="h-9 text-xs w-full sm:w-44 shrink-0">
+              <SelectTrigger className="h-9 max-sm:h-10 text-xs w-full sm:w-44 shrink-0">
                 <div className="flex items-center gap-2">
                   <ArrowUpDown className="size-3.5 text-muted-foreground" />
                   <SelectValue placeholder={t("filters.sort.label")} />
@@ -454,7 +465,7 @@ export function BillingRequestsClient() {
       </DashboardCard>
 
       {/* SECTION 4: BILLING REQUESTS TABLE */}
-      <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs">
+      <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -542,7 +553,10 @@ export function BillingRequestsClient() {
                   const displayStatus = payment.status === "approved" ? "accepted" : payment.status;
 
                   return (
-                    <TableRow key={payment.id} className="hover:bg-muted/30 transition-colors">
+                    <TableRow
+                      key={payment.id}
+                      className="hover:bg-muted/30 transition-colors max-lg:grid-flow-row-dense"
+                    >
                       <TableCell className="text-xs font-bold text-foreground">
                         {studentName}
                       </TableCell>
@@ -565,7 +579,9 @@ export function BillingRequestsClient() {
                         )}
                       </TableCell>
 
-                      <TableCell className="text-xs text-muted-foreground">{stageName}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-lg:col-span-2">
+                        {stageName}
+                      </TableCell>
 
                       <TableCell className="text-xs font-extrabold text-primary">
                         {payment.amount} {payment.currency_code || (locale === "ar" ? "ج" : "EGP")}
@@ -578,7 +594,7 @@ export function BillingRequestsClient() {
                       </TableCell>
 
                       <TableCell
-                        className="text-xs font-medium text-foreground max-w-50 truncate"
+                        className="text-xs font-medium text-foreground max-w-50 truncate max-lg:col-span-full"
                         title={courseTitle}
                       >
                         {courseTitle}

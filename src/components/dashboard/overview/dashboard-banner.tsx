@@ -30,7 +30,7 @@ export function DashboardBanner() {
     "Admin";
 
   return (
-    <div className="relative h-64 w-full rounded-2xl border bg-card p-6 md:p-8 flex flex-col justify-center overflow-hidden shadow-sm">
+    <div className="relative h-64 max-sm:h-auto max-sm:min-h-48 w-full rounded-2xl border bg-card p-6 max-sm:p-5 md:p-8 flex flex-col justify-center overflow-hidden shadow-sm">
       {/* Background Image on the end side with smooth gradient overlay */}
       <div className="absolute inset-y-0 right-0 left-auto rtl:left-0 rtl:right-auto w-full md:w-1/2 pointer-events-none overflow-hidden">
         <Image
@@ -43,20 +43,25 @@ export function DashboardBanner() {
       </div>
 
       <div className="relative z-10 flex flex-col gap-2 max-w-2xl">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl max-sm:text-xl max-sm:leading-snug md:text-3xl font-bold tracking-tight text-foreground">
           {t("welcomeTitle", { userName: resolvedFullName })}
         </h1>
         <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
           {t("welcomeSubtitle")}
         </p>
-        <div className="relative z-10 flex flex-wrap items-center gap-3">
-          <Button asChild size="default" className="font-bold gap-2">
+        <div className="relative z-10 flex flex-wrap items-center gap-3 max-sm:mt-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
+          <Button asChild size="default" className="font-bold gap-2 max-sm:h-10 max-sm:px-2">
             <Link href="/dashboard/courses/new">
               <Plus className="h-4 w-4" />
               <span>{t("addNewCourse")}</span>
             </Link>
           </Button>
-          <Button asChild variant="outline" size="default" className="font-bold">
+          <Button
+            asChild
+            variant="outline"
+            size="default"
+            className="font-bold max-sm:h-10 max-sm:px-2 max-sm:bg-background/80"
+          >
             <Link href="/dashboard/settings">
               <span>{t("manageSettings")}</span>
             </Link>

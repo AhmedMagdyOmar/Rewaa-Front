@@ -411,11 +411,11 @@ export function ManageStudentsClient() {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Users className="h-6 w-6 text-primary" />
             {t("title")}
           </h1>
@@ -423,8 +423,12 @@ export function ManageStudentsClient() {
         </div>
 
         {canCreate && (
-          <div className="flex items-center gap-3 shrink-0">
-            <Button asChild size="default" className="gap-2 shadow-xs font-semibold">
+          <div className="flex items-center gap-3 shrink-0 max-sm:w-full">
+            <Button
+              asChild
+              size="default"
+              className="gap-2 shadow-xs font-semibold max-sm:h-10 max-sm:w-full"
+            >
               <Link href={`/${locale}/dashboard/students/new`}>
                 <Plus className="h-4 w-4" />
                 <span>{t("addNewStudent")}</span>
@@ -435,7 +439,7 @@ export function ManageStudentsClient() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-card p-4 rounded-xl border border-border/60 shadow-xs space-y-3">
+      <div className="bg-card p-4 max-sm:p-3 rounded-xl border border-border/60 shadow-xs space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <DebouncedSearchInput
@@ -481,7 +485,7 @@ export function ManageStudentsClient() {
         </div>
 
         {/* Filter Dropdowns Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/40">
+        <div className="grid grid-cols-2 gap-3 max-sm:gap-2.5 pt-2 border-t border-border/40">
           {/* Grade Filter */}
           <GradeSelect
             value={selectedGrade}
@@ -515,9 +519,9 @@ export function ManageStudentsClient() {
       </div>
 
       {/* Data Table Container */}
-      <div className="bg-card rounded-xl border border-border/60 shadow-xs overflow-hidden">
+      <div className="bg-card rounded-xl border border-border/60 shadow-xs overflow-hidden max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         {isLoading ? (
-          <div className="p-6 space-y-4">
+          <div className="p-6 max-lg:p-0 space-y-4">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-14 w-full rounded-lg" />
             ))}
@@ -596,7 +600,7 @@ export function ManageStudentsClient() {
                       </td>
 
                       {/* Phone Number */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-3.5 max-lg:col-span-2">
                         <TooltipProvider delayDuration={150}>
                           <div className="flex flex-col gap-1">
                             <Tooltip>
@@ -780,7 +784,7 @@ export function ManageStudentsClient() {
 
         {/* Footer Pagination */}
         {totalItems > 0 && (
-          <div className="p-4 border-t border-border/60">
+          <div className="p-4 border-t border-border/60 max-lg:mt-1 max-lg:border-t-0 max-lg:px-0">
             <ContentPagination
               currentPage={currentPage}
               totalPages={totalPages}

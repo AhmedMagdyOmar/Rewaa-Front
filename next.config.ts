@@ -72,6 +72,18 @@ const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  async headers() {
+    return [
+      {
+        // PWA service worker: always revalidate so updates reach installed apps immediately.
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/:locale(ar|en)?/privacy", destination: PRIVACY_POLICY_URL, permanent: false },

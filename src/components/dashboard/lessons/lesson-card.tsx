@@ -135,7 +135,7 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
       </div>
 
       {/* 2. CARD BODY (Title First) */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-4 max-sm:space-y-3">
         <div>
           {/* Lesson Title Row with Category Icon (start) */}
           <div className="flex items-start justify-between gap-2 mb-2.5 group-hover:text-primary transition-colors">
@@ -292,7 +292,7 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
         </div>
 
         {/* 4. FOOTER ACTIONS */}
-        <div className="flex items-center gap-2 mt-4 pt-1">
+        <div className="flex items-center gap-2 mt-4 pt-1 max-sm:mt-0">
           {canUpdate && (
             <Button
               asChild

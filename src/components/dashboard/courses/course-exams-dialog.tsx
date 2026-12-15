@@ -100,13 +100,13 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="p-6 pb-4 border-b border-border/60">
+        <DialogHeader className="p-6 pb-4 border-b border-border/60 max-sm:p-4 max-sm:pe-12">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <BarChart3 className="size-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <DialogTitle className="text-xl font-bold flex items-center gap-2 max-sm:text-lg max-sm:leading-snug">
                 <span>{isAr ? "إحصائيات امتحانات الدورة" : "Course Exam Statistics"}</span>
                 {exams && (
                   <Badge variant="secondary" className="font-semibold text-xs">
@@ -114,7 +114,7 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
                   </Badge>
                 )}
               </DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground mt-0.5">
+              <DialogDescription className="text-sm text-muted-foreground mt-0.5 max-sm:line-clamp-2">
                 {course?.title}
               </DialogDescription>
             </div>
@@ -122,7 +122,7 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
         </DialogHeader>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-6 space-y-4 max-sm:p-4">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -186,7 +186,7 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
                     {/* Left: Info & Bound Target */}
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex items-start gap-2">
-                        <h4 className="font-bold text-foreground text-base leading-snug truncate">
+                        <h4 className="font-bold text-foreground text-base leading-snug truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                           {title}
                         </h4>
                         {exam.duration_minutes > 0 && (
@@ -249,7 +249,7 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
                     </div>
 
                     {/* Right: Actions */}
-                    <div className="flex items-center gap-2 shrink-0 self-end lg:self-center">
+                    <div className="flex items-center gap-2 shrink-0 self-end lg:self-center max-sm:self-stretch max-sm:*:flex-1">
                       <Button asChild size="sm" className="font-medium text-xs gap-1.5 shadow-xs">
                         <Link href={`/${locale}/dashboard/exams/${exam.id}`}>
                           <BarChart3 className="size-3.5" />

@@ -17,16 +17,18 @@ import { cn } from "@/lib/utils";
 import { useMyCourses } from "@/hooks/use-my-courses";
 import { useExploreCourses } from "@/hooks/use-explore-courses";
 
+const subscribeNoop = () => () => {};
+const getModifierKey = () => (/Mac|iPhone|iPod|iPad/i.test(navigator.userAgent) ? "⌘" : "Ctrl");
+
 export function CourseSearchInput({ className }: { className?: string }) {
   const [open, setOpen] = React.useState(false);
   const locale = useLocale() as "ar" | "en";
   const router = useRouter();
   const tCommon = useTranslations("common");
 
-  let modifier = "Ctrl";
-  if (typeof navigator !== "undefined") {
-    modifier = /Mac|iPhone|iPod|iPad/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
-  }
+  // Server + hydration pass render "Ctrl"; the real value is applied right after
+  // hydration, so Apple devices no longer hit a hydration mismatch.
+  const modifier = React.useSyncExternalStore(subscribeNoop, getModifierKey, () => "Ctrl");
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -64,9 +66,12 @@ export function CourseSearchInput({ className }: { className?: string }) {
       <Button
         variant="outline"
         className={cn(
-          "relative h-9 w-44 md:w-60 lg:w-72 justify-start rounded-full bg-muted/50 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground px-3",
+          // Phones/tablets: a white search pill (on phones it fills the header next to the logo);
+          // desktop keeps the original search field.
+          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-white max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72",
           className,
         )}
+        aria-label={tCommon("search")}
         onClick={() => setOpen(true)}
       >
         <Search className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" />

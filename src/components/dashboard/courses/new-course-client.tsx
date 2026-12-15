@@ -43,7 +43,7 @@ export function NewCourseClient({ initialCourseId }: NewCourseClientProps = {}) 
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto animate-in fade-in duration-500">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto animate-in fade-in duration-500">
       {/* Header section */}
       <CourseFormHeader
         currentStep={form.currentStep}
@@ -62,8 +62,8 @@ export function NewCourseClient({ initialCourseId }: NewCourseClientProps = {}) 
       )}
 
       {/* Main layout: Sidebar (3 cols) + Content (9 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-3 order-2 lg:order-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <div className="lg:col-span-3 lg:order-1">
           <FormTimelineSidebar
             timelineTitle={t("timelineTitle")}
             steps={steps}

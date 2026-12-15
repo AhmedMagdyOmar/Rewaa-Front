@@ -46,15 +46,16 @@ export function ArrangeSectionsDialog({
             sections.map((sec, idx) => (
               <div
                 key={sec.id}
-                className="flex items-center justify-between p-3 rounded-lg border bg-muted/40"
+                className="flex items-center justify-between p-3 rounded-lg border bg-muted/40 max-sm:gap-2"
               >
-                <span className="text-sm font-medium text-foreground">
+                <span className="text-sm font-medium text-foreground max-sm:min-w-0 max-sm:leading-snug">
                   {idx + 1}. {sec.title}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 max-sm:shrink-0">
                   <Button
                     variant="ghost"
                     size="icon-xs"
+                    className="max-sm:size-8"
                     disabled={idx === 0}
                     onClick={() => onMoveSection(idx, "up")}
                   >
@@ -63,6 +64,7 @@ export function ArrangeSectionsDialog({
                   <Button
                     variant="ghost"
                     size="icon-xs"
+                    className="max-sm:size-8"
                     disabled={idx === sections.length - 1}
                     onClick={() => onMoveSection(idx, "down")}
                   >

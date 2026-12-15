@@ -186,11 +186,11 @@ export function ManageQuestionsClient() {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 max-sm:space-y-5 max-sm:pb-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
             {t("manageTitle")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("manageSubtitle")}</p>
@@ -198,7 +198,11 @@ export function ManageQuestionsClient() {
 
         {canCreate && (
           <div className="flex items-center gap-2">
-            <Button asChild size="default" className="gap-2 shadow-xs font-semibold shrink-0">
+            <Button
+              asChild
+              size="default"
+              className="gap-2 shadow-xs font-semibold shrink-0 max-sm:h-11 max-sm:flex-1 max-sm:rounded-xl"
+            >
               <Link href={`/${locale}/dashboard/questions/new`}>
                 <Plus className="h-4 w-4" />
                 <span>{t("addNewQuestion")}</span>
@@ -210,9 +214,10 @@ export function ManageQuestionsClient() {
 
       {/* Filters Bar: Search Box, Grade Select, Subject Select, Type Select, Exam Select, Sort Dropdown & Reset button */}
       <div className="flex flex-col xl:flex-row items-stretch xl:items-start justify-between gap-4 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 flex-wrap">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5">
           {/* Search Box */}
           <DebouncedSearchInput
+            containerClassName="max-sm:col-span-2 max-sm:min-w-0"
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onValueChange={(val) => updateUrlParams({ search: val, page: 1 })}
@@ -221,7 +226,7 @@ export function ManageQuestionsClient() {
           {/* Educational Stage Select */}
           <div className="w-full sm:w-44">
             <Select value={selectedGrade} onValueChange={handleGradeChange}>
-              <SelectTrigger className="h-8 text-xs bg-background">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
                 <SelectValue placeholder={t("allGrades")} />
               </SelectTrigger>
               <SelectContent>
@@ -238,7 +243,7 @@ export function ManageQuestionsClient() {
           {/* Subject Select */}
           <div className="w-full sm:w-44">
             <Select value={selectedSubject} onValueChange={handleSubjectChange}>
-              <SelectTrigger className="h-8 text-xs bg-background">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
                 <SelectValue placeholder={t("allSubjects")} />
               </SelectTrigger>
               <SelectContent>
@@ -255,7 +260,7 @@ export function ManageQuestionsClient() {
           {/* Question Type Select */}
           <div className="w-full sm:w-44">
             <Select value={selectedType} onValueChange={handleTypeChange}>
-              <SelectTrigger className="h-8 text-xs bg-background">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
                 <SelectValue placeholder={t("allTypes")} />
               </SelectTrigger>
               <SelectContent>
@@ -287,7 +292,7 @@ export function ManageQuestionsClient() {
           {/* Exam Select */}
           <div className="w-full sm:w-44">
             <Select value={selectedExam} onValueChange={handleExamChange}>
-              <SelectTrigger className="h-8 text-xs bg-background">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
                 <SelectValue placeholder={t("allExams")} />
               </SelectTrigger>
               <SelectContent className="max-h-72">
@@ -395,10 +400,12 @@ export function ManageQuestionsClient() {
                     >
                       {/* Question Name & Content preview */}
                       <td className="px-4 py-3 max-w-xs">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="font-semibold text-foreground truncate">{qTitle}</span>
+                        <div className="flex flex-col gap-0.5 max-lg:w-full max-lg:min-w-0">
+                          <span className="font-semibold text-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2">
+                            {qTitle}
+                          </span>
                           {qBody && (
-                            <span className="text-xs text-muted-foreground truncate">
+                            <span className="text-xs text-muted-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2 max-lg:font-normal">
                               {toPlainText(qBody)}
                             </span>
                           )}

@@ -22,7 +22,7 @@ export function PaymentSuccessClient() {
   const orderId = searchParams.get("order_id");
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12 max-sm:px-0 max-sm:py-8">
       <div className="w-full max-w-md text-center space-y-8">
         {/* Animated icon */}
         <div className="relative flex items-center justify-center">
@@ -89,7 +89,10 @@ export function PaymentSuccessClient() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
           {isPending ? (
-            <Button asChild className="flex-1 h-12 text-base font-semibold gap-2 shadow-md">
+            <Button
+              asChild
+              className="flex-1 h-12 text-base font-semibold gap-2 shadow-md max-sm:flex-none"
+            >
               <Link
                 href={
                   orderId ? `/student-dashboard/orders/${orderId}` : "/student-dashboard/orders"
@@ -101,7 +104,10 @@ export function PaymentSuccessClient() {
               </Link>
             </Button>
           ) : (
-            <Button asChild className="flex-1 h-12 text-base font-semibold gap-2 shadow-md">
+            <Button
+              asChild
+              className="flex-1 h-12 text-base font-semibold gap-2 shadow-md max-sm:flex-none"
+            >
               <Link href="/student-dashboard/courses" id="go-to-courses-btn">
                 <BookOpen className="size-5" />
                 {t("goToCourses")}
@@ -109,7 +115,11 @@ export function PaymentSuccessClient() {
             </Button>
           )}
 
-          <Button asChild variant="outline" className="flex-1 h-12 text-base font-medium gap-2">
+          <Button
+            asChild
+            variant="outline"
+            className="flex-1 h-12 text-base font-medium gap-2 max-sm:flex-none"
+          >
             <Link href="/" id="go-to-home-btn">
               <Home className="size-5" />
               {t("goToHome")}

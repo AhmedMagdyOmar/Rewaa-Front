@@ -191,7 +191,7 @@ export function BillingSummaryClient() {
   if (isForbiddenError(summaryError)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 max-sm:space-y-4 pb-12">
       {/* SECTION 1: PAGE HEADER & SELECT YEAR & ACTIONS */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -201,18 +201,20 @@ export function BillingSummaryClient() {
             </Link>
           </Button>
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("title")}</h1>
+            <h1 className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground">
+              {t("title")}
+            </h1>
             <p className="text-sm text-muted-foreground">{t("description")}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2">
           {/* Select Year */}
           <Select
             value={String(selectedYear)}
             onValueChange={(val) => setSelectedYear(Number(val))}
           >
-            <SelectTrigger className="w-35 h-9 text-xs font-medium">
+            <SelectTrigger className="w-35 h-9 max-sm:h-10 max-sm:w-full text-xs font-medium">
               <Calendar className="size-3.5 me-1 text-muted-foreground" />
               <SelectValue placeholder={t("selectYear")} />
             </SelectTrigger>
@@ -227,7 +229,7 @@ export function BillingSummaryClient() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 text-xs font-medium"
+            className="h-9 max-sm:h-10 text-xs font-medium"
             disabled={isFetching}
             onClick={async () => {
               await refetch();
@@ -243,7 +245,11 @@ export function BillingSummaryClient() {
           </Button>
 
           {/* Link to /dashboard/billing */}
-          <Button asChild size="sm" className="h-9 text-xs font-semibold">
+          <Button
+            asChild
+            size="sm"
+            className="h-9 max-sm:col-span-2 max-sm:h-10 text-xs font-semibold"
+          >
             <Link href="/dashboard/billing">
               <Receipt className="size-3.5 me-1.5" />
               {t("viewRequests")}
@@ -253,7 +259,7 @@ export function BillingSummaryClient() {
       </div>
 
       {/* SECTION 2: 3 STAT CARDS (Today, This Week, This Month) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-sm:gap-3">
         <BillingPeriodStatCard
           title={t("stats.todayPayments")}
           amount={todayAmount}

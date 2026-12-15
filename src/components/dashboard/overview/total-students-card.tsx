@@ -31,7 +31,7 @@ export function TotalStudentsCard({ students, isLoading = false }: TotalStudents
   const newToday = students?.new_today ?? students?.newToday ?? 0;
 
   return (
-    <DashboardCard className="lg:col-span-5 h-64">
+    <DashboardCard className="lg:col-span-5 h-64 max-sm:h-auto max-sm:gap-3 max-sm:p-4">
       <DashboardCardHeader
         icon={<GraduationCap className="size-5 text-primary" />}
         title={t("totalStudents")}

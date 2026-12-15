@@ -82,14 +82,14 @@ export function EditCodeDialog({ open, onOpenChange, codeItem, onSubmit }: EditC
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-120">
+      <DialogContent className="sm:max-w-120 max-sm:max-h-[90dvh] max-sm:grid-cols-1 max-sm:overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader className="gap-1">
             <DialogTitle className="text-xl font-bold">{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 py-4 max-sm:grid-cols-1">
             {/* Code Value */}
             <div className="grid gap-2">
               <Label htmlFor="codeVal" className="font-semibold">

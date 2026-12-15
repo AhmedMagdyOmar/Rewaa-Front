@@ -236,7 +236,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 max-sm:space-y-5 max-sm:pb-4">
       {/* ── 1. HEADER ROW with Standard Back Button & Quick Actions ────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Standard Round Back button + Title & Status */}
@@ -247,9 +247,9 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
             </Link>
           </Button>
 
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
                 {tComplaints("title")}
               </h1>
               <Badge
@@ -267,13 +267,13 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
         </div>
 
         {/* Right: Refresh Button & Quick Action Links */}
-        <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
+        <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:self-stretch">
           <Button
             variant="outline"
             size="sm"
             onClick={handleRefresh}
             disabled={isComplaintsFetching}
-            className="gap-1.5 font-semibold text-foreground/80 hover:text-primary shadow-2xs cursor-pointer"
+            className="gap-1.5 font-semibold text-foreground/80 hover:text-primary shadow-2xs cursor-pointer max-sm:h-10"
           >
             <RefreshCw
               className={`size-3.5 ${isComplaintsFetching ? "animate-spin text-primary" : ""}`}
@@ -281,14 +281,24 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
             <span>{tComplaints("refresh") || t("stats.refresh")}</span>
           </Button>
 
-          <Button asChild size="sm" variant="outline" className="gap-1.5 font-semibold shadow-2xs">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="gap-1.5 font-semibold shadow-2xs max-sm:h-10"
+          >
             <Link href={`/${locale}/dashboard/exams/${exam.id}`}>
               <BarChart3 className="h-3.5 w-3.5" />
               <span>{t("actions.viewStats")}</span>
             </Link>
           </Button>
 
-          <Button asChild size="sm" variant="outline" className="gap-1.5 font-semibold shadow-2xs">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="gap-1.5 font-semibold shadow-2xs max-sm:col-span-2 max-sm:h-10"
+          >
             <Link href={`/${locale}/dashboard/exams/${exam.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
               <span>{tDetails("editExam")}</span>
@@ -298,7 +308,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
       </div>
 
       {/* ── 2. FILTERS & SEARCH TOOLBAR ─────────────────────────────────────── */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border/60 shadow-xs max-sm:gap-3 max-sm:p-3">
         {/* Search Input */}
         <DebouncedSearchInput
           value={searchQuery}
@@ -459,11 +469,11 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
                       </td>
 
                       {/* 3. Phone Number */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-lg:font-sans">
                         {complaint.phoneNumber ? (
                           <PhoneLink
                             phone={complaint.phoneNumber}
-                            className="flex items-center gap-1.5 text-muted-foreground hover:text-emerald-600"
+                            className="flex items-center gap-1.5 text-muted-foreground hover:text-emerald-600 max-lg:font-mono max-lg:whitespace-nowrap"
                           >
                             <Phone className="size-3 text-muted-foreground/70 shrink-0" />
                             <span dir="ltr">{complaint.phoneNumber}</span>
@@ -551,7 +561,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
 
       {/* ── 4. VIEW COMPLAINT DETAILS DIALOG ────────────────────────────────── */}
       <Dialog open={!!viewComplaint} onOpenChange={(open) => !open && setViewComplaint(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-sm:max-h-[90dvh] max-sm:max-w-[calc(100%-2rem)] max-sm:overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
               <CircleAlert className="size-5 text-primary shrink-0" />
@@ -636,7 +646,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
         open={!!complaintToDelete}
         onOpenChange={(open) => !open && setComplaintToDelete(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-sm:max-w-[calc(100%-2rem)]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <Trash2 className="size-5 shrink-0" />

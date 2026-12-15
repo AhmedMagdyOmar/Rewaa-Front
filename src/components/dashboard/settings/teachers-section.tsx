@@ -129,9 +129,9 @@ export function TeachersSection() {
   };
 
   return (
-    <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5">
+    <div className="bg-card border rounded-xl p-5 max-sm:p-4 md:p-6 shadow-xs space-y-5 max-sm:space-y-4">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-sm:gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <UserCheck className="size-5" />
@@ -141,8 +141,8 @@ export function TeachersSection() {
             <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <Button onClick={handleOpenAdd} className="gap-1.5">
+        <div className="flex items-center gap-2 shrink-0 max-sm:w-full">
+          <Button onClick={handleOpenAdd} className="gap-1.5 max-sm:h-10 max-sm:w-full">
             <Plus className="size-4" />
             <span>{t("addTeacher")}</span>
           </Button>
@@ -150,7 +150,7 @@ export function TeachersSection() {
       </div>
 
       {/* Teachers Table */}
-      <div className="rounded-lg border overflow-hidden">
+      <div className="rounded-lg border overflow-hidden max-lg:-mx-3 max-lg:-my-3">
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow className="*:text-start">
@@ -182,23 +182,30 @@ export function TeachersSection() {
                 <TableRow key={teacher.id} className="hover:bg-muted/30">
                   {/* Image Column */}
                   <TableCell>
-                    <div className="relative size-9 rounded-full overflow-hidden border bg-muted flex items-center justify-center shrink-0">
-                      {teacher.image ? (
-                        <Image
-                          src={teacher.image}
-                          alt={teacher.name}
-                          fill
-                          className="object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <User className="size-5 text-muted-foreground/70" />
-                      )}
+                    <div className="flex items-center gap-3">
+                      <div className="relative size-9 rounded-full overflow-hidden border bg-muted flex items-center justify-center shrink-0">
+                        {teacher.image ? (
+                          <Image
+                            src={teacher.image}
+                            alt={teacher.name}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                        ) : (
+                          <User className="size-5 text-muted-foreground/70" />
+                        )}
+                      </div>
+                      <span className="min-w-0 text-sm font-semibold lg:hidden">
+                        {teacher.name}
+                      </span>
                     </div>
                   </TableCell>
 
                   {/* Teacher Name */}
-                  <TableCell className="font-medium text-sm">{teacher.name}</TableCell>
+                  <TableCell className="font-medium text-sm max-lg:hidden!">
+                    {teacher.name}
+                  </TableCell>
 
                   {/* Phone Number */}
                   <TableCell className="">

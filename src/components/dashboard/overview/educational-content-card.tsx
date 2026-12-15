@@ -115,7 +115,7 @@ export function EducationalContentCard({
   ];
 
   return (
-    <DashboardCard className="lg:col-span-7 min-h-64">
+    <DashboardCard className="lg:col-span-7 min-h-64 max-sm:min-h-0 max-sm:p-4">
       <DashboardCardHeader
         icon={<BookOpen className="size-5 text-primary" />}
         title={t("totalEducationalContent")}
@@ -125,7 +125,7 @@ export function EducationalContentCard({
         }}
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 h-full">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-sm:gap-2.5 mt-4 max-sm:mt-0 h-full">
         {items.map((item, idx) => (
           <StatTile
             key={idx}

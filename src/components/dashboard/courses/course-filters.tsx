@@ -106,10 +106,10 @@ export function CourseFilters({
       clearFiltersLabel={t("clearFilters")}
       isFilterActiveCustom={hasExtraFilters}
       extraFilters={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2">
           {/* Category / Classification filter */}
           {categories.length > 0 && onCategoryChange && (
-            <div className="w-36 sm:w-40">
+            <div className="w-36 sm:w-40 max-sm:w-full max-sm:min-w-0">
               <Select value={categoryFilter} onValueChange={onCategoryChange}>
                 <SelectTrigger className="h-9 text-xs bg-background">
                   <SelectValue
@@ -132,7 +132,7 @@ export function CourseFilters({
 
           {/* Stage filter */}
           {stages.length > 0 && onStageChange && (
-            <div className="w-36">
+            <div className="w-36 max-sm:w-full max-sm:min-w-0">
               <Select value={stageFilter} onValueChange={onStageChange}>
                 <SelectTrigger className="h-9 text-xs bg-background">
                   <SelectValue

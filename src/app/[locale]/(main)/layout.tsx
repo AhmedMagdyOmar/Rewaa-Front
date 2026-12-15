@@ -2,12 +2,15 @@ import "@/app/globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import { QueryProvider } from "@/providers/query-provider";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Toaster } from "sonner";
+import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-plex-sans-arabic",
@@ -22,8 +25,18 @@ export async function generateMetadata(): Promise<Metadata> {
     description: "Rewaa Educational Platform",
     // The dashboard is behind login; public pages live on rewaaedu.com.
     robots: { index: false, follow: false },
+    // Installable "Add to Home Screen" app on iOS (Android/desktop use app/manifest.json).
+    appleWebApp: { capable: true, statusBarStyle: "default" },
   };
 }
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Edge-to-edge on notched phones; safe-area insets are handled in CSS.
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -63,6 +76,9 @@ export default async function MainLayout({
           <QueryProvider>
             <TooltipProvider>
               {children}
+              <ServiceWorkerRegister />
+              <ResponsiveTables />
+              <InstallAppPrompt />
               <Toaster
                 position="top-right"
                 duration={4000}

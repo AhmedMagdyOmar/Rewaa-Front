@@ -60,7 +60,7 @@ export function CurriculumActionsBar({
             type="button"
             onClick={btn.action}
             className={cn(
-              "py-3.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2.5 border shadow-2xs group cursor-pointer text-center",
+              "py-3.5 px-4 max-sm:px-3 max-sm:gap-2 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2.5 border shadow-2xs group cursor-pointer text-center",
               isActive
                 ? "bg-primary text-white border-primary shadow-xs"
                 : "bg-card text-primary border-input hover:bg-primary hover:text-white hover:border-primary",

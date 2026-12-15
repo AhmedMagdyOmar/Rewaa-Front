@@ -27,7 +27,7 @@ export function SubjectsSection() {
   if (isForbiddenError(error)) return <PermissionDenied className="flex-1 p-8" />;
 
   return (
-    <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5 flex-1">
+    <div className="bg-card border rounded-xl p-5 max-sm:p-4 md:p-6 shadow-xs space-y-5 max-sm:space-y-4 flex-1">
       {/* Section Header */}
       <div className="flex items-center justify-between gap-4 border-b pb-4">
         <div className="flex items-center gap-3">
@@ -42,7 +42,7 @@ export function SubjectsSection() {
       </div>
 
       {/* Subjects Table */}
-      <div className="rounded-lg border overflow-y-auto max-h-48">
+      <div className="rounded-lg border overflow-y-auto max-h-48 max-lg:max-h-none max-lg:-mx-3 max-lg:-my-3">
         <Table>
           <TableHeader className="bg-muted/50 sticky top-0 z-10">
             <TableRow className="*:text-start">

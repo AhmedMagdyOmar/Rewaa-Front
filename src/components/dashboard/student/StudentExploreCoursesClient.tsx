@@ -181,11 +181,11 @@ export function StudentExploreCoursesClient() {
   const [redeemDialogOpen, setRedeemDialogOpen] = React.useState(false);
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6 w-full max-sm:space-y-5">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-sm:gap-3">
         <div>
           <div className="flex items-center gap-3">
             <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
@@ -193,7 +193,7 @@ export function StudentExploreCoursesClient() {
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               </Link>
             </Button>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
               {t("title")}
             </h1>
             {!isLoading && (
@@ -205,12 +205,12 @@ export function StudentExploreCoursesClient() {
           <p className="text-sm text-muted-foreground mt-1 ps-12">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 flex-wrap">
+        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
           <Button
             variant="outline"
             size="default"
             onClick={() => setRedeemDialogOpen(true)}
-            className="gap-2 border-border/80 font-semibold"
+            className="gap-2 border-border/80 font-semibold max-sm:h-10 max-sm:w-full"
           >
             <KeyRound className="size-4 text-primary" />
             <span>{tRedeem("button")}</span>
@@ -220,7 +220,7 @@ export function StudentExploreCoursesClient() {
             asChild
             variant="outline"
             size="default"
-            className="gap-2 shadow-xs font-semibold"
+            className="gap-2 shadow-xs font-semibold max-sm:h-10 max-sm:w-full"
           >
             <Link href="/student-dashboard/courses">
               <BookOpen className="size-4" />
@@ -258,7 +258,7 @@ export function StudentExploreCoursesClient() {
           3. COURSES GRID / SKELETON / EMPTY STATE
       ────────────────────────────────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div
               key={index}
@@ -287,13 +287,13 @@ export function StudentExploreCoursesClient() {
           ))}
         </div>
       ) : isInitialEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
           <h3 className="text-lg font-bold text-foreground">{t("empty.title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{t("empty.description")}</p>
         </div>
       ) : isSearchEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
           <h3 className="text-lg font-bold text-foreground">{t("empty.title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{t("empty.description")}</p>
@@ -307,7 +307,7 @@ export function StudentExploreCoursesClient() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
           {courses.map((course) => (
             <StudentAvailableCourseCard key={course.id} course={course} />
           ))}

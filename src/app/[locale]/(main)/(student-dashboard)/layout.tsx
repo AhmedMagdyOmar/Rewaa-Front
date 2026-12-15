@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
+import { MobileBottomNav } from "@/components/dashboard/layout/MobileBottomNav";
 import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInput";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -77,6 +78,7 @@ export default async function StudentDashboardLayout({
         <main className="flex-1">
           <PageContainer>{children}</PageContainer>
         </main>
+        <MobileBottomNav variant="student" initialProfileData={initialProfileData} />
       </div>
     </SidebarProvider>
   );

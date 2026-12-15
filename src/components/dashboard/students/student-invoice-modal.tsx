@@ -109,9 +109,9 @@ export function StudentInvoiceModal({
         <DialogTitle className="sr-only">
           {tDetails("invoice.title")} #{transaction.id}
         </DialogTitle>
-        <div className="p-6 space-y-6 print:p-8 overflow-y-auto flex-1">
+        <div className="p-6 max-sm:p-4 max-sm:pt-12 space-y-6 max-sm:space-y-4 print:p-8 overflow-y-auto flex-1">
           {/* Printable Header with Logo & App Name */}
-          <div className="flex items-center justify-between pb-6 border-b border-border">
+          <div className="flex items-center justify-between max-sm:gap-3 pb-6 max-sm:pb-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
                 <LogoIcon width={36} height={36} />
@@ -182,7 +182,10 @@ export function StudentInvoiceModal({
                 <p className="text-xs text-muted-foreground italic mt-0.5">{transaction.notes}</p>
               )}
             </div>
-            <div className="text-2xl font-black text-primary" dir="ltr">
+            <div
+              className="text-2xl max-sm:text-xl font-black text-primary max-sm:shrink-0 max-sm:whitespace-nowrap"
+              dir="ltr"
+            >
               {isDeposit ? "+" : "-"}
               {transaction.amount} {tDetails("currency")}
             </div>
@@ -195,7 +198,7 @@ export function StudentInvoiceModal({
           </div>
         </div>
 
-        <DialogFooter className="px-8 pb-8 bg-muted/30 border-t border-border gap-2">
+        <DialogFooter className="px-8 pb-8 bg-muted/30 border-t border-border gap-2 max-sm:m-0 max-sm:p-4">
           <Button variant="outline" onClick={onClose} disabled={isGeneratingPdf}>
             {tDetails("invoice.close")}
           </Button>

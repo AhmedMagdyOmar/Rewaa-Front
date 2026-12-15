@@ -165,7 +165,7 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
 
   return (
     <>
-      <DashboardCard className="lg:col-span-6 overflow-hidden">
+      <DashboardCard className="md:col-span-2 lg:col-span-6 overflow-hidden max-sm:p-4">
         <div className="w-full flex flex-col h-full justify-between">
           <div>
             <DashboardCardHeader
@@ -186,7 +186,7 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
             />
 
             {/* Table */}
-            <div className="border rounded-xl overflow-hidden">
+            <div className="border rounded-xl overflow-hidden max-lg:-mx-3 max-lg:-my-3">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/40 *:rtl:text-start">
@@ -246,7 +246,7 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
                       return (
                         <TableRow key={payment.id} className="hover:bg-muted/30">
                           <TableCell className="text-xs font-medium">
-                            <div className="font-bold text-foreground truncate max-w-36">
+                            <div className="font-bold text-foreground truncate max-w-36 max-lg:max-w-none max-lg:whitespace-normal max-lg:line-clamp-2">
                               {studentName}
                             </div>
                           </TableCell>

@@ -208,7 +208,7 @@ export function AnnouncementsSection() {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5">
+    <div className="bg-card border rounded-xl p-5 max-sm:p-4 md:p-6 shadow-xs space-y-5 max-sm:space-y-4">
       {/* Toast Notice Banner for Auto-Deactivation */}
       {deactivationToastNotice && (
         <div className="bg-amber-500/15 border border-amber-500/30 text-amber-900 px-4 py-3 rounded-lg text-sm flex items-center justify-between animate-in fade-in">
@@ -225,7 +225,7 @@ export function AnnouncementsSection() {
       )}
 
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-sm:gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <Megaphone className="size-5" />
@@ -242,9 +242,9 @@ export function AnnouncementsSection() {
         </div>
 
         {/* Action Header Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 max-sm:w-full">
           {canCreate && (
-            <Button onClick={handleOpenAdd} className="gap-1.5">
+            <Button onClick={handleOpenAdd} className="gap-1.5 max-sm:h-10 max-sm:w-full">
               <Plus className="size-4" />
               <span>{t("addAnnouncement")}</span>
             </Button>
@@ -253,7 +253,7 @@ export function AnnouncementsSection() {
       </div>
 
       {/* Announcements Table */}
-      <div className="rounded-lg border overflow-hidden">
+      <div className="rounded-lg border overflow-hidden max-lg:-mx-3 max-lg:-my-3">
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow className="*:text-start">
@@ -285,23 +285,28 @@ export function AnnouncementsSection() {
                 <TableRow key={item.id} className="hover:bg-muted/30">
                   {/* Cover Image Thumbnail */}
                   <TableCell>
-                    <div className="relative size-10 rounded-md overflow-hidden border bg-muted flex items-center justify-center shrink-0">
-                      {item.coverImage ? (
-                        <Image
-                          src={item.coverImage}
-                          alt={item.title}
-                          fill
-                          className="object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <ImageIcon className="size-4 text-muted-foreground/60" />
-                      )}
+                    <div className="flex items-center gap-3">
+                      <div className="relative size-10 rounded-md overflow-hidden border bg-muted flex items-center justify-center shrink-0">
+                        {item.coverImage ? (
+                          <Image
+                            src={item.coverImage}
+                            alt={item.title}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                        ) : (
+                          <ImageIcon className="size-4 text-muted-foreground/60" />
+                        )}
+                      </div>
+                      <p className="min-w-0 line-clamp-2 text-sm font-semibold text-foreground lg:hidden">
+                        {item.title}
+                      </p>
                     </div>
                   </TableCell>
 
                   {/* Title & Preview */}
-                  <TableCell className="font-medium text-sm max-w-xs">
+                  <TableCell className="font-medium text-sm max-w-xs max-lg:hidden!">
                     <div className="space-y-0.5">
                       <p className="line-clamp-1 font-semibold text-foreground">{item.title}</p>
                     </div>
@@ -314,7 +319,7 @@ export function AnnouncementsSection() {
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-mono max-w-45 truncate"
+                        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-mono max-w-45 truncate max-lg:max-w-full max-lg:min-w-0"
                         dir="ltr"
                       >
                         <span className="truncate">{item.url}</span>

@@ -149,16 +149,16 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
   };
 
   return (
-    <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+    <div className="space-y-6 pb-12 max-w-4xl mx-auto max-sm:space-y-4 max-sm:pb-4">
       {/* Header Row with Standard Round Back Button */}
       <div className="flex items-center gap-3">
         <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
-          <Link href={`/${locale}/dashboard/questions/${questionId}`}>
+          <Link href={`/${locale}/dashboard/questions`}>
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">{t("subtitle")}</p>
@@ -166,7 +166,7 @@ export function EditQuestionClient({ questionId }: EditQuestionClientProps) {
       </div>
 
       {/* Main Question Form Card Container */}
-      <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-xs space-y-6">
+      <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-xs space-y-6 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none">
         <QuestionFormContent
           key={question.id}
           initialQuestion={mappedInitialQuestion}

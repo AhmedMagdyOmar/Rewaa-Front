@@ -276,7 +276,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION (WITH STANDARD ROUND BACK BUTTON)
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -289,7 +289,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
           </Button>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-foreground max-sm:leading-snug sm:text-3xl">
               {currentGroup ? currentGroup.courseTitle : t("title")}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -298,11 +298,11 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 max-sm:gap-2.5">
           <Button
             variant="outline"
             onClick={() => setIsBatchDialogOpen(true)}
-            className="gap-2 shadow-2xs font-semibold"
+            className="gap-2 shadow-2xs font-semibold max-sm:h-10 max-sm:flex-1"
           >
             <Layers className="size-4" />
             <span>{t("createBatch")}</span>
@@ -310,7 +310,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
 
           <Button
             onClick={() => setIsCreateDialogOpen(true)}
-            className="gap-2 shadow-sm font-semibold"
+            className="gap-2 shadow-sm font-semibold max-sm:h-10 max-sm:flex-1"
           >
             <Plus className="size-4" />
             <span>{t("createCode")}</span>
@@ -321,9 +321,9 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STAT CARDS (4 CARDS FOR THIS CODE GROUP)
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalCodes")}
@@ -339,7 +339,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Sold Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.soldCodes")}
@@ -355,7 +355,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Used Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.usedCodes")}
@@ -371,7 +371,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Available Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.availableCodes")}
@@ -482,7 +482,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
                     </TableCell>
 
                     {/* Code Value with Copy button */}
-                    <TableCell>
+                    <TableCell className="max-sm:col-span-full">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold text-foreground text-sm tracking-wide bg-muted/60 px-2 py-1 rounded">
                           {item.code}
@@ -504,15 +504,17 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
                     </TableCell>
 
                     {/* Course Name */}
-                    <TableCell className="font-semibold text-foreground max-w-xs truncate">
+                    <TableCell className="font-semibold text-foreground max-w-xs truncate max-sm:col-span-full sm:max-lg:col-span-2">
                       {item.courseTitle}
                     </TableCell>
 
                     {/* Cost */}
                     <TableCell className="font-bold text-primary">
-                      {item.cost}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {t("editDialog.currency")}
+                      <span>
+                        {item.cost}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {t("editDialog.currency")}
+                        </span>
                       </span>
                     </TableCell>
 

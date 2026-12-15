@@ -83,7 +83,7 @@ const McqOptionRow = React.memo(function McqOptionRow({
         size="icon-xs"
         disabled={!canDelete}
         onClick={() => onDeleteOption(opt.id)}
-        className="text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
+        className="text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0 max-sm:size-9"
       >
         <Trash2 className="size-3.5" />
       </Button>
