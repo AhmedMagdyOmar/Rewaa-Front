@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.rewaaedu.app",
+    "sha256_cert_fingerprints": ["CE:6A:0E:19:9D:BE:3A:39:37:60:2C:B3:D4:D4:E3:6C:AF:E9:67:7C:44:D7:91:1F:03:9E:B4:26:4D:B1:0A:64"]
+  }
+}]
