@@ -3875,5 +3875,26 @@
     "activateCode": "Activate Code",
     "account": "Account",
     "language": "Language"
+  },
+  "pwa": {
+    "tile": "Install app",
+    "dialogTitle": "Install the Rewaa app",
+    "dialogDescription": "Open Rewaa straight from your home screen like any other app.",
+    "installButton": "Install now",
+    "apkLink": "Download APK",
+    "apkHint": "Android phones only.",
+    "androidTitle": "Android",
+    "iphoneTitle": "iPhone (Safari)",
+    "iosStep1": "Tap the Share button",
+    "iosStep2": "Choose \"Add to Home Screen\"",
+    "iosStep3": "Tap \"Add\" at the top of the screen",
+    "iosOpenInSafari": "Open this page in Safari to add the app to your home screen.",
+    "androidManual": "From the browser menu (⋮) choose \"Install app\" or \"Add to Home screen\", or download the APK.",
+    "desktopHint": "Open this page on your phone to install the app.",
+    "installed": "The app is already installed on your device.",
+    "pageTitle": "Get the Rewaa app",
+    "pageDescription": "Install Rewaa on your phone for quick access to your courses and exams.",
+    "close": "Close",
+    "share": "Share button"
   }
 }

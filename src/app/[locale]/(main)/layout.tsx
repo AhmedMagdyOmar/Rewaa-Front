@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import { QueryProvider } from "@/providers/query-provider";
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: "Rewaa Educational Platform",
     // The dashboard is behind login; public pages live on rewaaedu.com.
     robots: { index: false, follow: false },
+    appleWebApp: { capable: true, title: "رواء", statusBarStyle: "default" },
   };
 }
 
@@ -62,10 +64,8 @@ export default async function MainLayout({
       className={`${ibmPlexArabic.variable} ${ibmPlexArabic.className} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <meta name="apple-mobile-web-app-title" content="Rewaa" />
-      </head>
       <body className="min-h-full flex flex-col">
+        <ServiceWorkerRegister />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <QueryProvider>
             <TooltipProvider>

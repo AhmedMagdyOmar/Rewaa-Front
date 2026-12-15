@@ -38,6 +38,7 @@ export function proxy(request: NextRequest) {
     "/student-report",
     "/privacy",
     "/terms",
+    "/install",
   ];
   const isPublicPage =
     publicPaths.includes(pathnameWithoutLocale) ||

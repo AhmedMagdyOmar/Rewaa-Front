@@ -20,7 +20,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
-import { InstallAppTile } from "./InstallAppTile";
+import { InstallAppTile } from "@/components/pwa/InstallAppTile";
 
 interface StudentMoreSheetProps {
   open: boolean;
@@ -140,12 +140,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
               </span>
               {tNav("orders")}
             </Link>
-            <a
-              href={supportHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={tileClass}
-            >
+            <a href={supportHref} target="_blank" rel="noopener noreferrer" className={tileClass}>
               <span className={chipClass}>
                 <MessageCircle className="size-5.5" />
               </span>
@@ -157,7 +152,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
               </span>
               {t("activateCode")}
             </button>
-            <InstallAppTile />
+            <InstallAppTile className={tileClass} />
           </div>
 
           {/* Account */}

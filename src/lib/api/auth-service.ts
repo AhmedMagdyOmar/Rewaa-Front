@@ -1,6 +1,6 @@
 import { api } from "@/lib/apiClient";
 import { authTokens } from "@/lib/auth-token";
-import { getDeviceId } from "@/lib/device";
+import { getDeviceContext, getDeviceId } from "@/lib/device";
 import { useAuthStore } from "@/lib/stores/auth-store";
 
 export interface ProviderLoginCredentials {
@@ -184,6 +184,7 @@ export const authService = {
       data: {
         ...credentials,
         device_id: deviceId,
+        ...(getDeviceContext() ? { device_context: getDeviceContext() } : {}),
       },
     });
 
@@ -241,6 +242,7 @@ export const authService = {
       data: {
         ...payload,
         device_id: deviceId,
+        ...(getDeviceContext() ? { device_context: getDeviceContext() } : {}),
       },
     });
 
