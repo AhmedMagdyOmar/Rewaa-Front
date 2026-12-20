@@ -42,7 +42,7 @@ export function StudentLockedSectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6 rounded-2xl sm:rounded-3xl gap-5">
+      <DialogContent className="max-w-md p-6 rounded-2xl sm:rounded-3xl gap-5 max-sm:gap-4 max-sm:p-5">
         <DialogHeader className="flex flex-col items-center text-center gap-3 pt-2">
           <div className="size-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 shadow-xs">
             <Lock className="size-7" />
@@ -90,7 +90,7 @@ export function StudentLockedSectionDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="flex-1 rounded-xl text-xs sm:text-sm font-semibold"
+            className="flex-1 rounded-xl text-xs sm:text-sm font-semibold max-sm:h-10 max-sm:flex-none"
           >
             {t("close")}
           </Button>
@@ -98,7 +98,7 @@ export function StudentLockedSectionDialog({
           {requiredExam && (
             <Button
               asChild
-              className="flex-1 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1.5 shadow-xs"
+              className="flex-1 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white gap-1.5 shadow-xs max-sm:h-10 max-sm:flex-none"
             >
               <Link
                 href={`/student-dashboard/exams/${requiredExam.id}`}

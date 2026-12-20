@@ -183,7 +183,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION (WITH STANDARD ROUND BACK BUTTON)
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -196,7 +196,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </Button>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-foreground max-sm:leading-snug sm:text-3xl">
               {courseTitle ? `${courseTitle} - ${t("title")}` : t("title")}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
@@ -204,9 +204,9 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 self-end sm:self-auto">
+        <div className="flex items-center gap-3 self-end sm:self-auto max-sm:self-stretch">
           {canCreate && (
-            <Button asChild size="sm" className="flex items-center gap-2">
+            <Button asChild size="sm" className="flex items-center gap-2 max-sm:h-10 max-sm:flex-1">
               <Link href={`/${locale}/dashboard/students/new?courseId=${courseId}`}>
                 <Plus className="size-4" />
                 <span>{t("addStudent")}</span>
@@ -219,9 +219,9 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STATS OVERVIEW CARDS
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4">
-          <div className="size-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
+          <div className="size-12 max-sm:size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -230,8 +230,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4">
-          <div className="size-12 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
+          <div className="size-12 max-sm:size-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 shrink-0">
             <GraduationCap className="size-6" />
           </div>
           <div>
@@ -242,8 +242,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4">
-          <div className="size-12 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
+          <div className="size-12 max-sm:size-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -254,8 +254,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4">
-          <div className="size-12 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
+          <div className="size-12 max-sm:size-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -271,9 +271,9 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           3. FILTERS AND CONTROLS
       ────────────────────────────────────────────────────────────────────────────── */}
       <div className="bg-card border rounded-xl p-4 flex flex-col gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 max-sm:gap-2.5">
           {/* Search Input */}
-          <div className="relative lg:col-span-2">
+          <div className="relative max-sm:col-span-2 lg:col-span-2">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               value={searchQuery}
@@ -309,14 +309,14 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
 
         {/* Second row: Location filter + Sorting + Reset */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2.5">
             {/* Location Select */}
             {availableLocations.length > 0 && (
               <Select
                 value={selectedLocation}
                 onValueChange={(val) => updateUrlParams({ location: val, page: 1 })}
               >
-                <SelectTrigger className="w-44">
+                <SelectTrigger className="w-44 max-sm:w-full max-sm:min-w-0">
                   <SelectValue placeholder={t("filters.allLocations")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -332,7 +332,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
 
             {/* Sort Select */}
             <Select value={sortBy} onValueChange={(val) => updateUrlParams({ sort: val, page: 1 })}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-48 max-sm:w-full max-sm:min-w-0">
                 <SelectValue placeholder={t("filters.sortBy")} />
               </SelectTrigger>
               <SelectContent>
@@ -348,7 +348,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground max-sm:col-span-2"
               >
                 <RotateCcw className="size-3.5 me-1.5" />
                 {t("resetFilters")}
@@ -415,7 +415,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                   <th className="py-3.5 px-4 text-start">{t("columns.fullName")}</th>
                   <th className="py-3.5 px-4 text-start">{t("columns.phoneNumbers")}</th>
                   <th className="py-3.5 px-4 text-start">{t("columns.grade")}</th>
-                  <th className="py-3.5 px-4 text-start">{t("columns.gender")}</th>
+                  <th className="py-3.5 px-4 text-start">{t("columns.status")}</th>
                   <th className="py-3.5 px-4 text-end">{t("columns.actions")}</th>
                 </tr>
               </thead>
@@ -475,7 +475,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                             </a>
                           </div>
                           {student.email && (
-                            <p className="text-xs text-muted-foreground truncate max-w-[180px]">
+                            <p className="text-xs text-muted-foreground truncate max-w-[180px] max-lg:max-w-full">
                               {student.email}
                             </p>
                           )}
@@ -492,7 +492,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                           {(student.state || student.country) && (
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                               <MapPin className="size-3 text-muted-foreground shrink-0" />
-                              <span className="truncate max-w-[140px]">
+                              <span className="truncate max-w-[140px] max-lg:max-w-full">
                                 {[student.state, student.country].filter(Boolean).join(", ")}
                               </span>
                             </div>

@@ -57,11 +57,11 @@ export function StudentWalletClient() {
   const endItem = Math.min(page * perPage, totalItems);
 
   return (
-    <div className="space-y-8 w-full max-w-7xl mx-auto">
+    <div className="space-y-8 w-full max-w-7xl mx-auto max-sm:space-y-5">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground max-sm:text-xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
@@ -77,8 +77,8 @@ export function StudentWalletClient() {
       />
 
       {/* Transaction Ledger Card */}
-      <DashboardCard className="p-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/60">
+      <DashboardCard className="p-6 space-y-6 max-sm:space-y-4 max-sm:p-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60">
           <div>
             <h3 className="text-lg font-bold text-foreground">{t("transactionsTitle")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{t("transactionsSubtitle")}</p>
@@ -109,15 +109,15 @@ export function StudentWalletClient() {
               })}
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-sm:w-full">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1 || isLoadingTransactions}
-                className="text-xs font-semibold gap-1"
+                className="text-xs font-semibold gap-1 max-sm:h-9 max-sm:flex-1"
               >
-                <ChevronLeft className="size-3.5" />
+                <ChevronLeft className="size-3.5 rtl:rotate-180" />
                 <span>{t("pagination.previous")}</span>
               </Button>
 
@@ -130,10 +130,10 @@ export function StudentWalletClient() {
                 size="sm"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages || isLoadingTransactions}
-                className="text-xs font-semibold gap-1"
+                className="text-xs font-semibold gap-1 max-sm:h-9 max-sm:flex-1"
               >
                 <span>{t("pagination.next")}</span>
-                <ChevronRight className="size-3.5" />
+                <ChevronRight className="size-3.5 rtl:rotate-180" />
               </Button>
             </div>
           </div>

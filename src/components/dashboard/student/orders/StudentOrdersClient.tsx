@@ -109,12 +109,12 @@ export function StudentOrdersClient() {
   };
 
   return (
-    <div className="space-y-6 w-full max-w-6xl mx-auto py-4">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-6xl mx-auto max-sm:pt-0 py-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <ShoppingBag className="size-7 text-primary" />
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+            <ShoppingBag className="size-6 sm:size-7 text-primary" />
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
@@ -122,8 +122,8 @@ export function StudentOrdersClient() {
       </div>
 
       {/* Filter / Search Bar */}
-      <Card className="border-border/60 shadow-xs">
-        <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-3">
+      <Card className="border-border/60 shadow-xs max-sm:py-0">
+        <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
           <div className="relative flex-1 w-full">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
@@ -215,16 +215,16 @@ export function StudentOrdersClient() {
             return (
               <Card
                 key={order.id}
-                className="border-border/60 hover:border-border transition-all duration-200 shadow-2xs hover:shadow-xs"
+                className="border-border/60 hover:border-border transition-all duration-200 shadow-2xs hover:shadow-xs max-md:py-0 max-md:rounded-2xl"
               >
-                <CardContent className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+                  <div className="space-y-1.5 flex-1 min-w-0 max-md:w-full max-md:space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                       <span className="font-bold text-foreground text-base">
                         {order.order_number || `#${order.id}`}
                       </span>
                       {getStatusBadge(order.status)}
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground max-md:ms-auto">
                         {new Date(order.created_at).toLocaleDateString(
                           locale === "ar" ? "ar-EG" : "en-US",
                           {
@@ -237,13 +237,13 @@ export function StudentOrdersClient() {
                     </div>
 
                     <p
-                      className="text-sm font-medium text-foreground/90 truncate"
+                      className="text-sm font-medium text-foreground/90 truncate max-md:line-clamp-2 max-md:whitespace-normal max-md:leading-relaxed"
                       title={courseTitles}
                     >
                       {courseTitles}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground max-md:justify-between max-md:gap-2 max-md:rounded-xl max-md:bg-muted/50 max-md:px-3 max-md:py-2.5">
                       <span>
                         {t("itemsCount")} <strong className="text-foreground">{itemCount}</strong>
                       </span>
@@ -261,15 +261,24 @@ export function StudentOrdersClient() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-border/40">
+                  <div className="flex items-center gap-2 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-border/40 max-md:border-t-0 max-md:pt-0">
                     {isAwaitingPayment ? (
-                      <Button asChild size="sm" className="gap-1.5 font-semibold">
+                      <Button
+                        asChild
+                        size="sm"
+                        className="gap-1.5 font-semibold max-md:h-10 max-md:flex-1 max-md:rounded-xl"
+                      >
                         <Link href={`/student-dashboard/orders/${order.id}`}>
                           {t("completePayment")}
                         </Link>
                       </Button>
                     ) : (
-                      <Button asChild variant="outline" size="sm" className="gap-1.5">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 max-md:h-10 max-md:flex-1 max-md:rounded-xl"
+                      >
                         <Link href={`/student-dashboard/orders/${order.id}`}>
                           <Eye className="size-4" />
                           {t("viewDetails")}

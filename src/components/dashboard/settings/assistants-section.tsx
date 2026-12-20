@@ -167,9 +167,9 @@ export function AssistantsSection() {
   };
 
   return (
-    <div className="bg-card border rounded-xl p-5 md:p-6 shadow-xs space-y-5">
+    <div className="bg-card border rounded-xl p-5 max-sm:p-4 md:p-6 shadow-xs space-y-5 max-sm:space-y-4">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-sm:gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <UserLock className="size-5" />
@@ -179,8 +179,8 @@ export function AssistantsSection() {
             <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <Button onClick={handleOpenAdd} className="gap-1.5">
+        <div className="flex items-center gap-2 shrink-0 max-sm:w-full">
+          <Button onClick={handleOpenAdd} className="gap-1.5 max-sm:h-10 max-sm:w-full">
             <Plus className="size-4" />
             <span>{t("addAssistant")}</span>
           </Button>
@@ -188,7 +188,7 @@ export function AssistantsSection() {
       </div>
 
       {/* Assistants Table */}
-      <div className="rounded-lg border overflow-hidden">
+      <div className="rounded-lg border overflow-hidden max-lg:-mx-3 max-lg:-my-3">
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow className="*:text-start">

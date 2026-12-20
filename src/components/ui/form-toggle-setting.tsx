@@ -41,8 +41,8 @@ export function FormToggleSetting({
         className,
       )}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between max-lg:gap-3">
+        <div className="flex items-center gap-3 max-lg:min-w-0">
           {Icon && (
             <div className="p-2 rounded-md bg-background border shadow-2xs text-muted-foreground">
               {renderIcon()}
@@ -53,7 +53,10 @@ export function FormToggleSetting({
             {subtitle && <span className="text-xs text-muted-foreground block">{subtitle}</span>}
           </div>
         </div>
-        <label className="relative inline-flex items-center cursor-pointer" htmlFor={id}>
+        <label
+          className="relative inline-flex items-center cursor-pointer max-lg:shrink-0"
+          htmlFor={id}
+        >
           <input
             id={id}
             type="checkbox"

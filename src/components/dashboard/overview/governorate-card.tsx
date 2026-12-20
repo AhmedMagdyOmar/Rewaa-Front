@@ -21,10 +21,10 @@ export function GovernorateCard({
   const tNav = useTranslations("nav");
 
   return (
-    <div className="rounded-2xl border bg-card p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-shadow">
+    <div className="rounded-2xl border bg-card p-4 max-sm:p-3.5 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-shadow min-w-0">
       <div>
         <div className="flex items-center justify-between text-xs text-muted-foreground font-medium mb-1">
-          <span className="font-semibold text-foreground truncate">{displayName}</span>
+          <span className="font-semibold text-foreground truncate min-w-0">{displayName}</span>
           <span className="text-primary font-bold">{percentage}%</span>
         </div>
         <div className="text-lg font-bold text-foreground">{format.number(count)}</div>

@@ -925,6 +925,7 @@
         "fullName": "Full Name",
         "phoneNumbers": "Student / Parent Phone",
         "gender": "Gender",
+        "status": "Status",
         "location": "Governorate / Country",
         "grade": "Grade",
         "actions": "Actions"

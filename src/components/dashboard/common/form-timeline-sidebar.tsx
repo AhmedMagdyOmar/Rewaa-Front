@@ -31,8 +31,84 @@ export function FormTimelineSidebar({
 }: FormTimelineSidebarProps) {
   return (
     <aside className="flex flex-col gap-6 order-2 lg:order-1">
+      {/* 0. Compact horizontal stepper (phones & tablets only) */}
+      <div className="lg:hidden rounded-xl border bg-card p-3 shadow-xs">
+        <ol className="flex items-center gap-2">
+          {steps.map((step, index) => {
+            const isActive = currentStep === step.id;
+            const isDone = Boolean(step.complete) || step.id < currentStep;
+            const isLast = index === steps.length - 1;
+
+            const content = (
+              <>
+                <span
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                    isDone
+                      ? "bg-emerald-500 text-white"
+                      : isActive
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {isDone ? <CheckCircle2 className="size-4" /> : step.id}
+                </span>
+                <span
+                  className={`min-w-0 text-xs leading-tight line-clamp-2 ${
+                    isActive
+                      ? "font-bold text-foreground"
+                      : isDone
+                        ? "font-medium text-foreground"
+                        : "font-medium text-muted-foreground"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </>
+            );
+
+            return (
+              <li key={step.id} className="flex min-w-0 flex-1 items-center gap-2">
+                {onStepClick ? (
+                  <button
+                    type="button"
+                    onClick={() => onStepClick(step.id)}
+                    aria-current={isActive ? "step" : undefined}
+                    className="flex min-w-0 items-center gap-2 rounded-md text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div
+                    aria-current={isActive ? "step" : undefined}
+                    className="flex min-w-0 items-center gap-2"
+                  >
+                    {content}
+                  </div>
+                )}
+                {!isLast && (
+                  <span
+                    aria-hidden
+                    className={`h-0.5 min-w-4 flex-1 rounded-full ${isDone ? "bg-emerald-500" : "bg-border"}`}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        {disclaimerTitle && disclaimerDescription && (
+          <p className="mt-3 flex items-start gap-1.5 border-t border-border/60 pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
+            <HelpCircle className="mt-0.5 size-3.5 shrink-0 text-primary" />
+            <span>
+              <span className="me-1 font-semibold text-primary">{disclaimerTitle}</span>
+              {disclaimerDescription}
+            </span>
+          </p>
+        )}
+      </div>
+
       {/* 1. Steps Timeline Card */}
-      <Card className="bg-card border shadow-xs">
+      <Card className="bg-card border shadow-xs max-lg:hidden">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg font-semibold flex items-center gap-2.5">
             <Sparkles className="size-5 text-primary shrink-0" />
@@ -128,7 +204,7 @@ export function FormTimelineSidebar({
 
       {/* 2. Optional Disclaimer Card */}
       {disclaimerTitle && disclaimerDescription && (
-        <Card className="border shadow-xs border-primary/20 bg-primary/5">
+        <Card className="border shadow-xs border-primary/20 bg-primary/5 max-lg:hidden">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary">
               <HelpCircle className="size-4 shrink-0" />

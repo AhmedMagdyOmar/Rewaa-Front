@@ -28,7 +28,7 @@ export function StudentHeroCover({
       />
 
       {/* Dark / Gradient Overlay for optimal text readability */}
-      <div className="absolute inset-0 bg-linear-to-r from-black/50 via-black/10 to-black/5 rtl:bg-linear-to-l" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/50 via-black/10 to-black/5 rtl:bg-linear-to-l max-sm:via-black/35 max-sm:to-black/25" />
 
       {/* Hero Content Overlay */}
       <div className="relative z-10 w-full p-5 sm:p-7 md:p-9 flex flex-col justify-center items-start text-white max-w-2xl">

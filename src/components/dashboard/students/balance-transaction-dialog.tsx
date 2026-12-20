@@ -117,7 +117,7 @@ export function BalanceTransactionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-lg:max-h-[90dvh] max-lg:overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary mb-1">
             <Wallet className="size-5" />

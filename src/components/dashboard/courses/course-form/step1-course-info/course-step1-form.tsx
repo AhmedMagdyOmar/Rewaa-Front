@@ -18,7 +18,7 @@ export function CourseStep1Form({ form, initialCourseId }: CourseStep1FormProps)
   const t = useTranslations("courses.new");
 
   return (
-    <form onSubmit={(e) => form.handleSubmit(e, false)} className="space-y-8">
+    <form onSubmit={(e) => form.handleSubmit(e, false)} className="space-y-5 sm:space-y-8">
       {/* 1. MAIN INFORMATION */}
       <MainInfoSection
         title={form.title}
@@ -90,7 +90,11 @@ export function CourseStep1Form({ form, initialCourseId }: CourseStep1FormProps)
 
       {/* CTA Buttons */}
       <div className="flex items-center justify-end gap-3 pt-2">
-        <Button type="submit" disabled={form.isSubmitting || form.isSavingDraft}>
+        <Button
+          type="submit"
+          disabled={form.isSubmitting || form.isSavingDraft}
+          className="max-sm:h-11 max-sm:w-full"
+        >
           {form.isSubmitting ? (
             <Loader2 className="size-4 animate-spin" />
           ) : initialCourseId ? (

@@ -453,7 +453,7 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
   }));
 
   return (
-    <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+    <div className="space-y-5 sm:space-y-6 pb-12 max-sm:pb-4 max-w-4xl mx-auto">
       {/* Header Row with Standard Round Back Button */}
       <div className="flex items-center gap-3">
         <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
@@ -462,7 +462,7 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">
             {initialLessonId ? t("editTitle") : t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">{t("subtitle")}</p>
@@ -476,7 +476,7 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
         {/* 1. LESSON TYPE */}
         <FormSectionCard
           title={tDialog("groups.type")}
@@ -822,11 +822,17 @@ export function NewLessonClient({ initialLessonId }: NewLessonClientProps = {}) 
         </FormSectionCard>
 
         {/* Submit Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
-          <Button asChild variant="outline" type="button" disabled={isSubmitting}>
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2.5">
+          <Button
+            asChild
+            variant="outline"
+            type="button"
+            disabled={isSubmitting}
+            className="max-sm:h-11"
+          >
             <Link href={`/${locale}/dashboard/lessons`}>{tDialog("cancel")}</Link>
           </Button>
-          <Button type="submit" className="gap-2" disabled={isSubmitting}>
+          <Button type="submit" className="gap-2 max-sm:h-11" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />

@@ -77,7 +77,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
     : "";
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full max-md:p-0 max-sm:gap-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -95,8 +95,8 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
             </Link>
           </Button>
 
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5 max-sm:text-xl max-sm:leading-snug">
               <span>
                 {examId && examTitle ? t("examSubmissionsTitle", { title: examTitle }) : t("title")}
               </span>
@@ -109,7 +109,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
       {/* Tabs & Search Filter Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-2xs">
         {/* Search */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-md max-sm:max-w-none">
           <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="text"
@@ -124,7 +124,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
         </div>
 
         {/* Status Tabs */}
-        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium overflow-x-auto">
+        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(
             [
               { key: "all", label: t("tabs.all") },
@@ -264,7 +264,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
 
                       {/* Exam (if global view) */}
                       {!examId && (
-                        <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-foreground">
+                        <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-foreground max-lg:col-span-full">
                           {examAttemptTitle}
                         </td>
                       )}
@@ -336,7 +336,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
                       </td>
 
                       {/* Submitted At */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-lg:font-sans">
                         {attempt.submitted_at
                           ? new Date(attempt.submitted_at).toLocaleString(locale, {
                               year: "numeric",
@@ -356,7 +356,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
                           <Button
                             size="sm"
                             variant={isNeedsReview ? "default" : "outline"}
-                            className={`cursor-pointer font-bold text-xs h-8 ${
+                            className={`cursor-pointer font-bold text-xs h-8 max-lg:h-11 max-lg:w-full max-lg:rounded-[0.875rem] max-lg:text-sm ${
                               isNeedsReview
                                 ? "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
                                 : ""

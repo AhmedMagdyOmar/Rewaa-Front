@@ -18,18 +18,18 @@ const DashboardPage = () => {
   const totalStudentsCount = stats?.students?.total ?? 0;
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <div className="flex flex-col gap-6 max-sm:gap-4 w-full">
       {/* ROW 1: Banner */}
       <DashboardBanner />
 
       {/* ROW 2: Total Students & Educational Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-sm:gap-4">
         <TotalStudentsCard students={stats?.students} isLoading={isLoading} />
         <EducationalContentCard educationalContent={stats?.content} isLoading={isLoading} />
       </div>
 
       {/* ROW 3: Classes Distribution, Exam Activity, Last Billing Requests */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-128">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 max-sm:gap-4 lg:min-h-128">
         <ClassesDistributionCard
           classesDistribution={stats?.educational_stage_distribution?.stages}
           totalStudents={totalStudentsCount}

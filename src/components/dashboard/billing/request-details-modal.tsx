@@ -145,7 +145,7 @@ export function RequestDetailsModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-4xl max-h-[90vh] p-0 flex flex-col overflow-hidden">
         {/* Header */}
-        <DialogHeader className="p-6 pb-4 border-b border-border/80 flex flex-row items-center justify-between">
+        <DialogHeader className="p-6 pb-4 max-sm:p-4 max-sm:pe-12 border-b border-border/80 flex flex-row items-center justify-between">
           <div className="space-y-1 text-start">
             <div className="flex items-center gap-3">
               <DialogTitle className="text-xl font-bold text-foreground">{t("title")}</DialogTitle>
@@ -168,7 +168,7 @@ export function RequestDetailsModal({
         </DialogHeader>
 
         {/* Modal Body Grid */}
-        <div className="p-6 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 max-sm:p-4 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 max-sm:gap-4">
           {/* Right Column: 3 Groups */}
           <div className="space-y-6">
             {/* Group 1: Student Information */}
@@ -357,8 +357,8 @@ export function RequestDetailsModal({
 
         {/* Rejection Form Drawer (if reject clicked) */}
         {isRejecting && (
-          <div className="p-4 mx-6 mb-4 rounded-xl border border-red-500/30 bg-red-500/5 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
-            <div className="flex items-center justify-between">
+          <div className="p-4 mx-6 max-sm:mx-4 mb-4 rounded-xl border border-red-500/30 bg-red-500/5 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-0.5">
               <h4 className="text-sm font-bold text-red-600">{t("rejectConfirmTitle")}</h4>
               <span className="text-xs text-muted-foreground">{t("rejectConfirmSubtitle")}</span>
             </div>
@@ -395,17 +395,17 @@ export function RequestDetailsModal({
         )}
 
         {/* Bottom CTA Buttons */}
-        <div className="p-4 px-6 border-t border-border/80 bg-muted/10 flex items-center justify-between gap-3">
-          <Button variant="outline" onClick={onClose} className="font-semibold">
+        <div className="p-4 px-6 max-sm:px-4 border-t border-border/80 bg-muted/10 flex items-center justify-between gap-3 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2">
+          <Button variant="outline" onClick={onClose} className="font-semibold max-sm:h-10">
             {t("actions.close")}
           </Button>
 
           {payment.status === "pending" && !isRejecting && (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
               <Button
                 variant="destructive"
                 onClick={() => setIsRejecting(true)}
-                className="font-bold"
+                className="font-bold max-sm:h-10"
               >
                 <XCircle className="size-4 me-1.5" />
                 {t("actions.reject")}
@@ -415,7 +415,7 @@ export function RequestDetailsModal({
                   onAccept(payment.id);
                   onClose();
                 }}
-                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="font-bold bg-emerald-600 hover:bg-emerald-700 text-white max-sm:order-first max-sm:h-10"
               >
                 <CheckCircle2 className="size-4 me-1.5" />
                 {t("actions.accept")}
@@ -433,7 +433,7 @@ export function RequestDetailsModal({
                 }
                 onClose();
               }}
-              className="font-bold bg-primary hover:bg-primary/90 text-white"
+              className="font-bold bg-primary hover:bg-primary/90 text-white max-sm:h-10"
             >
               <Printer className="size-4 me-1.5" />
               {t("actions.viewInvoice")}

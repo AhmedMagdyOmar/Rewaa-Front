@@ -24,32 +24,34 @@ export default function SettingsPage() {
   const canSeePaymentAccounts = useCan(AUTHORITIES.paymentAccount.read);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* Header */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="text-2xl max-sm:text-xl md:text-3xl font-bold tracking-tight">
+          {t("title")}
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
       {/* Tabs Selector */}
-      <Tabs defaultValue="platform-settings" className="space-y-6">
+      <Tabs defaultValue="platform-settings" className="space-y-6 max-sm:space-y-4">
         <TabsList
-          className={`grid w-full ${canSeePaymentAccounts ? "grid-cols-4 max-w-2xl" : "grid-cols-3 max-w-md"}`}
+          className={`grid w-full ${canSeePaymentAccounts ? "grid-cols-4 max-sm:grid-cols-2 max-w-2xl" : "grid-cols-3 max-w-md"}`}
         >
-          <TabsTrigger value="platform-settings" className="gap-2">
+          <TabsTrigger value="platform-settings" className="gap-2 max-sm:py-2.5">
             <Settings className="size-4 shrink-0" />
             <span>{t("tabs.platformSettings")}</span>
           </TabsTrigger>
-          <TabsTrigger value="platform-info" className="gap-2">
+          <TabsTrigger value="platform-info" className="gap-2 max-sm:py-2.5">
             <Info className="size-4 shrink-0" />
             <span>{t("tabs.platformInfo")}</span>
           </TabsTrigger>
-          <TabsTrigger value="announcements" className="gap-2">
+          <TabsTrigger value="announcements" className="gap-2 max-sm:py-2.5">
             <Megaphone className="size-4 shrink-0" />
             <span>{t("tabs.announcements")}</span>
           </TabsTrigger>
           {canSeePaymentAccounts && (
-            <TabsTrigger value="payment-accounts" className="gap-2">
+            <TabsTrigger value="payment-accounts" className="gap-2 max-sm:py-2.5">
               <CreditCard className="size-4 shrink-0" />
               <span>{t("tabs.paymentAccounts")}</span>
             </TabsTrigger>
@@ -57,12 +59,12 @@ export default function SettingsPage() {
         </TabsList>
 
         {/* Tab 1: Platform Settings */}
-        <TabsContent value="platform-settings" className="space-y-6">
+        <TabsContent value="platform-settings" className="space-y-6 max-sm:space-y-4">
           {/* Teachers Section — admin only */}
           {isAdmin && <TeachersSection />}
 
           {/* Grades and Subjects Row — visible to all (read-only) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-sm:gap-4">
             <GradesSection />
             <SubjectsSection />
           </div>

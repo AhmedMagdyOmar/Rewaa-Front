@@ -465,18 +465,20 @@ export function StudentExamTakingView({
   };
 
   return (
-    <div className="space-y-6 pb-12 w-full">
+    <div className="space-y-6 pb-12 w-full max-lg:pb-24 max-sm:space-y-4">
       {/* ── 1. Sticky Top Timer & Progress Bar ─────────────────────────────── */}
-      <div className="sticky top-20 z-30 rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="sticky top-20 z-30 rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-sm max-lg:top-[calc(3.5rem+env(safe-area-inset-top))] max-sm:rounded-xl max-sm:p-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-sm:flex-row max-sm:items-center max-sm:gap-2">
           {/* Exam Title & Current Progress */}
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+          <div className="flex items-center gap-3 max-sm:min-w-0 max-sm:flex-1 max-sm:gap-2.5">
+            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0 max-lg:w-auto max-lg:min-w-10 max-lg:px-2 max-sm:text-xs">
               {currentIndex + 1} / {totalQuestionsCount}
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-foreground line-clamp-1">{examTitle}</h2>
-              <p className="text-xs text-muted-foreground">
+            <div className="max-sm:min-w-0">
+              <h2 className="text-sm font-bold text-foreground line-clamp-1 max-sm:text-[13px]">
+                {examTitle}
+              </h2>
+              <p className="text-xs text-muted-foreground max-sm:text-[11px]">
                 {t("timerBar.answeredCount", {
                   answered: answeredQuestionsCount,
                   total: totalQuestionsCount,
@@ -486,10 +488,10 @@ export function StudentExamTakingView({
           </div>
 
           {/* Center / Right: Time Countdown & Submit CTA */}
-          <div className="flex items-center justify-between sm:justify-end gap-4">
+          <div className="flex items-center justify-between sm:justify-end gap-4 max-sm:shrink-0 max-sm:gap-2">
             {/* Countdown Badge */}
             <div
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-sm font-mono font-bold shadow-2xs transition-colors ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-sm font-mono font-bold shadow-2xs transition-colors max-sm:h-9 max-sm:gap-1.5 max-sm:px-2.5 max-sm:py-0 ${
                 isLowTime
                   ? "bg-rose-500/15 border-rose-500/40 text-rose-700 animate-pulse"
                   : "bg-muted border-border/60 text-foreground"
@@ -503,20 +505,20 @@ export function StudentExamTakingView({
               onClick={() => setIsSubmitModalOpen(true)}
               disabled={isBusy}
               size="sm"
-              className="rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer"
+              className="rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer max-sm:w-9 max-sm:px-0"
             >
               {isBusy ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin max-sm:size-4" />
               ) : (
-                <Send className="size-3.5 rtl:rotate-180" />
+                <Send className="size-3.5 rtl:rotate-180 max-sm:size-4" />
               )}
-              <span>{t("timerBar.submitExam")}</span>
+              <span className="max-sm:sr-only">{t("timerBar.submitExam")}</span>
             </Button>
           </div>
         </div>
 
         {/* Global Progress Line */}
-        <div className="mt-3 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div className="mt-3 h-1.5 w-full rounded-full bg-muted overflow-hidden max-sm:mt-2.5 max-sm:h-1">
           <div
             className="h-full bg-primary transition-all duration-300 rounded-full"
             style={{
@@ -566,9 +568,9 @@ export function StudentExamTakingView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ── Left (8 Cols): Current Active Question ──────────────────────── */}
         <div className="lg:col-span-8 space-y-4">
-          <DashboardCard className="p-6 space-y-6">
+          <DashboardCard className="p-6 space-y-6 max-sm:p-4 max-sm:space-y-5">
             {/* Header: Question Number, Section, Points, Flag Toggle */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4 max-sm:gap-2.5 max-sm:pb-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-primary/10 text-primary">
                   {t("question.questionBadge", {
@@ -643,7 +645,7 @@ export function StudentExamTakingView({
                           onClick={() =>
                             isMultiSelect ? handleToggleOption(opt.id) : handleSelectAnswer(opt.id)
                           }
-                          className={`w-full p-3.5 rounded-xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                          className={`w-full p-3.5 rounded-xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer max-sm:min-h-14 max-sm:p-3 max-sm:active:scale-[0.99] ${
                             isSelected
                               ? "bg-primary/10 border-primary shadow-xs text-foreground font-bold ring-2 ring-primary/20"
                               : "bg-muted/30 border-border/60 hover:bg-muted/60 text-foreground/90"
@@ -651,7 +653,7 @@ export function StudentExamTakingView({
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
-                              className={`size-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
+                              className={`size-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition-colors max-sm:size-8 max-sm:text-sm ${
                                 isSelected
                                   ? "bg-primary text-white"
                                   : "bg-muted border border-border text-muted-foreground"
@@ -659,12 +661,14 @@ export function StudentExamTakingView({
                             >
                               {letter}
                             </span>
-                            <span className="text-xs sm:text-sm">{optText}</span>
+                            <span className="text-xs sm:text-sm max-sm:text-sm max-sm:leading-relaxed">
+                              {optText}
+                            </span>
                           </div>
 
                           <div className="shrink-0">
                             <div
-                              className={`size-4 ${isMultiSelect ? "rounded-[4px]" : "rounded-full"} border flex items-center justify-center transition-colors ${
+                              className={`size-4 ${isMultiSelect ? "rounded-[4px]" : "rounded-full"} border flex items-center justify-center transition-colors max-sm:size-5 ${
                                 isSelected
                                   ? "border-primary bg-primary text-white"
                                   : "border-muted-foreground/30"
@@ -672,9 +676,9 @@ export function StudentExamTakingView({
                             >
                               {isSelected &&
                                 (isMultiSelect ? (
-                                  <Check className="size-3" strokeWidth={3} />
+                                  <Check className="size-3 max-sm:size-3.5" strokeWidth={3} />
                                 ) : (
-                                  <div className="size-1.5 rounded-full bg-white" />
+                                  <div className="size-1.5 rounded-full bg-white max-sm:size-2" />
                                 ))}
                             </div>
                           </div>
@@ -691,7 +695,7 @@ export function StudentExamTakingView({
                 <p className="text-xs font-semibold text-muted-foreground">
                   {t("question.typeTrueFalsePrompt")}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:grid-cols-2">
                   {[
                     { val: true, label: t("question.trueOption") },
                     { val: false, label: t("question.falseOption") },
@@ -702,7 +706,7 @@ export function StudentExamTakingView({
                         key={String(val)}
                         type="button"
                         onClick={() => handleSelectAnswer(val)}
-                        className={`p-4 rounded-xl border text-center flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        className={`p-4 rounded-xl border text-center flex items-center justify-center gap-2 transition-all cursor-pointer max-sm:min-h-16 ${
                           isSelected
                             ? "bg-primary/10 border-primary text-primary font-bold ring-2 ring-primary/20 shadow-xs"
                             : "bg-muted/30 border-border/60 hover:bg-muted/60 text-foreground"
@@ -736,31 +740,31 @@ export function StudentExamTakingView({
                   onChange={(e) => handleSelectAnswer(e.target.value, true)}
                   placeholder={t("question.textPlaceholder")}
                   rows={4}
-                  className="w-full rounded-xl border border-input bg-background p-3 text-xs sm:text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs resize-y"
+                  className="w-full rounded-xl border border-input bg-background p-3 text-xs sm:text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs resize-y max-sm:min-h-40 max-sm:text-sm max-sm:leading-relaxed"
                 />
               </div>
             )}
             {/* ── Actions Footer Toolbar ───────────────────────────────────── */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-border/60">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-border/60 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] max-lg:z-40 max-lg:mt-0 max-lg:flex-row max-lg:items-center max-lg:gap-2 max-lg:bg-card/95 max-lg:px-4 max-lg:py-2.5 max-lg:shadow-[0_-8px_24px_-18px_rgb(15_23_42/0.35)] max-lg:backdrop-blur-md sm:max-lg:px-6">
               {/* Previous Button */}
               <Button
                 type="button"
                 variant="outline"
                 onClick={handlePrevious}
                 disabled={currentIndex === 0}
-                className="rounded-xl text-xs font-semibold gap-1.5 h-9 cursor-pointer"
+                className="rounded-xl text-xs font-semibold gap-1.5 h-9 cursor-pointer max-lg:h-11 max-sm:w-11 max-sm:shrink-0 max-sm:px-0"
               >
-                <ArrowLeft className="size-3.5 rtl:rotate-180" />
-                <span>{t("actions.previous")}</span>
+                <ArrowLeft className="size-3.5 rtl:rotate-180 max-sm:size-4" />
+                <span className="max-sm:sr-only">{t("actions.previous")}</span>
               </Button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-sm:min-w-0 max-sm:flex-1">
                 {/* Skip Question Button */}
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={handleSkip}
-                  className="flex-1 sm:flex-none rounded-xl text-xs font-semibold gap-1.5 h-9 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="flex-1 sm:flex-none rounded-xl text-xs font-semibold gap-1.5 h-9 text-muted-foreground hover:text-foreground cursor-pointer max-lg:h-11 max-sm:flex-none max-sm:px-3"
                 >
                   <SkipForward className="size-3.5 rtl:rotate-180" />
                   <span>{t("actions.skip")}</span>
@@ -770,7 +774,7 @@ export function StudentExamTakingView({
                 <Button
                   type="button"
                   onClick={handleNext}
-                  className="flex-1 sm:flex-none rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer"
+                  className="flex-1 sm:flex-none rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer max-lg:h-11 max-lg:text-sm max-sm:min-w-0 sm:max-lg:min-w-44"
                 >
                   <span>
                     {currentIndex === totalQuestionsCount - 1
@@ -786,7 +790,7 @@ export function StudentExamTakingView({
 
         {/* ── Right (4 Cols): Question Navigator Sidebar ───────────────────── */}
         <div className="lg:col-span-4 space-y-4">
-          <DashboardCard className="p-5 space-y-4 sticky top-44">
+          <DashboardCard className="p-5 space-y-4 sticky top-44 max-lg:static max-sm:p-4">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -801,7 +805,7 @@ export function StudentExamTakingView({
             </div>
 
             {/* Questions Grid Navigator */}
-            <div className="grid grid-cols-5 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-5 sm:grid-cols-6 gap-2 max-sm:grid-cols-6 sm:max-lg:grid-cols-10">
               {questions.map((q, idx) => {
                 const qId = q.id;
                 const isCurrent = idx === currentIndex;
@@ -839,7 +843,7 @@ export function StudentExamTakingView({
             </div>
 
             {/* Legend */}
-            <div className="space-y-2 pt-3 border-t border-border/40 text-[11px] text-muted-foreground">
+            <div className="space-y-2 pt-3 border-t border-border/40 text-[11px] text-muted-foreground max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-2 max-lg:space-y-0 sm:max-lg:grid-cols-4">
               <div className="flex items-center gap-2">
                 <span className="size-2.5 rounded-full bg-emerald-500 shrink-0" />
                 <span>{t("sidebar.legend.answered")}</span>
@@ -906,7 +910,7 @@ export function StudentExamTakingView({
               variant="outline"
               onClick={() => setIsSubmitModalOpen(false)}
               disabled={isBusy}
-              className="rounded-xl text-xs font-semibold"
+              className="rounded-xl text-xs font-semibold max-sm:h-11 max-sm:text-sm"
             >
               {t("submitDialog.cancel")}
             </Button>
@@ -914,7 +918,7 @@ export function StudentExamTakingView({
               type="button"
               onClick={handleConfirmSubmit}
               disabled={isBusy}
-              className="rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-xs"
+              className="rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-xs max-sm:h-11 max-sm:text-sm"
             >
               {isBusy ? (
                 <Loader2 className="size-3.5 animate-spin" />

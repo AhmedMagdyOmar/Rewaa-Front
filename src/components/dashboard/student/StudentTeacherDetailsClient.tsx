@@ -164,22 +164,24 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
       : teacher?.full_name?.slice(0, 2) || "";
 
   return (
-    <div className="space-y-8 w-full max-w-7xl mx-auto pb-10">
+    <div className="space-y-8 w-full max-w-7xl mx-auto pb-10 max-sm:space-y-6">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. TOP NAVIGATION / BACK BUTTON
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-3">
+        <div className="flex items-center gap-3 min-w-0 max-sm:w-full">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
             <Link href="/student-dashboard">
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </Button>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground max-sm:line-clamp-2">
               {teacher?.full_name || t("coursesTitle")}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">{t("coursesSubtitle")}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground max-sm:hidden">
+              {t("coursesSubtitle")}
+            </p>
           </div>
         </div>
 
@@ -187,7 +189,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           asChild
           variant="outline"
           size="sm"
-          className="gap-2 text-muted-foreground hover:text-foreground"
+          className="gap-2 text-muted-foreground hover:text-foreground max-sm:h-10 max-sm:w-full"
         >
           <Link href="/student-dashboard/courses/explore">
             <BookOpen className="size-4" />
@@ -201,13 +203,13 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
       ────────────────────────────────────────────────────────────────────────────── */}
       <div className="relative overflow-hidden rounded-3xl bg-card border border-border/70 shadow-sm">
         {/* Decorative Top Banner with bg-primary & Whitish text/details */}
-        <div className="relative h-16 sm:h-24 w-full bg-linear-to-r from-primary via-primary/95 to-primary/85 text-white overflow-hidden">
+        <div className="relative h-16 sm:h-24 max-sm:h-20 w-full bg-linear-to-r from-primary via-primary/95 to-primary/85 text-white overflow-hidden">
           {/* Ambient Glows and Pattern Elements */}
           <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] bg-size-[16px_16px]" />
           <div className="absolute -top-24 -right-24 size-80 rounded-full bg-white/10 blur-3xl" />
           <div className="absolute -bottom-24 -left-24 size-80 rounded-full bg-black/15 blur-3xl" />
 
-          <div className="relative h-full flex items-start justify-between p-6 sm:p-8">
+          <div className="relative h-full flex items-start justify-between p-6 sm:p-8 max-sm:p-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold">
               <Sparkles className="size-3.5" />
               <span>{t("aboutTeacher")}</span>
@@ -223,9 +225,9 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
         </div>
 
         {/* Centered Teacher Avatar, Name & Bio Details */}
-        <div className="relative px-6 sm:px-10 pb-8 flex flex-col items-center text-center">
+        <div className="relative px-6 sm:px-10 pb-8 flex flex-col items-center text-center max-sm:px-5 max-sm:pb-6">
           {/* Circular Avatar */}
-          <div className="relative size-32 sm:size-40 rounded-full border-4 border-card bg-muted overflow-hidden shrink-0 shadow-lg ring-1 ring-border/50 -mt-16 sm:-mt-20">
+          <div className="relative size-32 sm:size-40 rounded-full border-4 border-card bg-muted overflow-hidden shrink-0 shadow-lg ring-1 ring-border/50 -mt-16 sm:-mt-20 max-sm:-mt-12 max-sm:size-24">
             {isTeacherLoading ? (
               <Skeleton className="size-full" />
             ) : teacher?.avatar ? (
@@ -254,7 +256,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
             {isTeacherLoading ? (
               <Skeleton className="h-8 w-48 mx-auto" />
             ) : teacher ? (
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight max-sm:text-xl">
                 {teacher.full_name}
               </h2>
             ) : null}
@@ -331,7 +333,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           4. COURSES GRID / SKELETON / EMPTY STATES
       ────────────────────────────────────────────────────────────────────────────── */}
       {isCoursesLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
@@ -350,7 +352,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           ))}
         </div>
       ) : isInitialEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{t("noCourses")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">
@@ -358,7 +360,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           </p>
         </div>
       ) : isSearchEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{tExplore("empty.title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">
@@ -369,7 +371,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4">
           {courses.map((course) => (
             <StudentAvailableCourseCard key={course.id} course={course} />
           ))}

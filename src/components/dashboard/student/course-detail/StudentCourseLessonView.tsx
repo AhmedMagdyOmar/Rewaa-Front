@@ -133,7 +133,7 @@ export function StudentCourseLessonView({
               </div>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate mt-1 cursor-default">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate mt-1 cursor-default max-sm:line-clamp-2 max-sm:whitespace-normal">
                     {title}
                   </h1>
                 </TooltipTrigger>
@@ -240,7 +240,7 @@ export function StudentCourseLessonView({
           <Tabs defaultValue="description" className="w-full">
             {/* Tabs Header */}
             <div className="p-3 sm:p-4 border-b border-border/80 bg-muted/20">
-              <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none">
+              <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <TabsTrigger
                   value="description"
                   className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
@@ -424,7 +424,7 @@ export function StudentCourseLessonView({
               {hasLinkedExam && (
                 <TabsContent value="exams" className="space-y-4 mt-0 focus-visible:outline-hidden">
                   {lessonExam && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border text-foreground bg-amber-500/10 border-amber-500/30">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 max-sm:p-4 rounded-2xl border text-foreground bg-amber-500/10 border-amber-500/30">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="p-3 rounded-xl shrink-0 bg-amber-500/20 text-amber-700">
                           <FileSpreadsheet className="size-6" />
@@ -433,7 +433,7 @@ export function StudentCourseLessonView({
                           <div className="text-xs font-semibold text-amber-700">
                             {t("lesson.linkedExam")}
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate">
+                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                             {getLocalized(lessonExam.title)}
                           </div>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -446,7 +446,7 @@ export function StudentCourseLessonView({
 
                       <Button
                         type="button"
-                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold gap-2 shadow-xs shrink-0 self-end sm:self-center cursor-pointer"
+                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold gap-2 shadow-xs shrink-0 self-end sm:self-center cursor-pointer max-sm:h-10 max-sm:w-full"
                         onClick={() => {
                           if (!isCompleted) {
                             toast.error(
@@ -465,7 +465,7 @@ export function StudentCourseLessonView({
                   )}
 
                   {sectionExam && (!lessonExam || sectionExam.id !== lessonExam.id) && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border text-foreground bg-blue-500/10 border-blue-500/30">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 max-sm:p-4 rounded-2xl border text-foreground bg-blue-500/10 border-blue-500/30">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="p-3 rounded-xl shrink-0 bg-blue-500/20 text-blue-700">
                           <FileSpreadsheet className="size-6" />
@@ -474,7 +474,7 @@ export function StudentCourseLessonView({
                           <div className="text-xs font-semibold text-blue-700">
                             {locale === "ar" ? "امتحان الفصل الشامل" : "Section Exam"}
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate">
+                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                             {getLocalized(sectionExam.title)}
                           </div>
                         </div>
@@ -482,7 +482,7 @@ export function StudentCourseLessonView({
 
                       <Button
                         type="button"
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold gap-2 shadow-xs shrink-0 self-end sm:self-center cursor-pointer"
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold gap-2 shadow-xs shrink-0 self-end sm:self-center cursor-pointer max-sm:h-10 max-sm:w-full"
                         onClick={() => {
                           const sectionIncomplete = currentSection?.lessons?.some(
                             (l) => !l.is_completed,
@@ -515,7 +515,7 @@ export function StudentCourseLessonView({
             variant="outline"
             onClick={onPreviousLesson}
             disabled={!hasPreviousLesson}
-            className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs"
+            className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs max-sm:flex-1"
           >
             <ChevronLeft className="size-4 rtl:rotate-180" />
             <span>{t("lesson.previousLesson")}</span>
@@ -524,11 +524,11 @@ export function StudentCourseLessonView({
           {isNextLessonLocked ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <div>
+                <div className="max-sm:flex-1">
                   <Button
                     type="button"
                     onClick={onNextLesson}
-                    className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs bg-amber-600/90 hover:bg-amber-600 text-white"
+                    className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs bg-amber-600/90 hover:bg-amber-600 text-white max-sm:w-full"
                   >
                     <Lock className="size-3.5" />
                     <span>{t("lesson.nextLesson")}</span>
@@ -545,7 +545,7 @@ export function StudentCourseLessonView({
               type="button"
               onClick={onNextLesson}
               disabled={!hasNextLesson}
-              className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs"
+              className="gap-2 font-semibold text-xs sm:text-sm rounded-xl py-5 shadow-xs max-sm:flex-1"
             >
               <span>{t("lesson.nextLesson")}</span>
               <ChevronRight className="size-4 rtl:rotate-180" />

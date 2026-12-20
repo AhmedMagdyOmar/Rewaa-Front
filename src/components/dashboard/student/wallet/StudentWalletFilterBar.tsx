@@ -24,7 +24,7 @@ export function StudentWalletFilterBar({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="flex items-center gap-1.5 p-1 bg-muted/80 rounded-xl border border-border/60 overflow-x-auto w-full sm:w-auto">
+      <div className="flex items-center gap-1.5 p-1 bg-muted/80 rounded-xl border border-border/60 overflow-x-auto w-full sm:w-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {/* Tab 1: All */}
         <Button
           type="button"

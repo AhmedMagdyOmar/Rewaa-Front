@@ -212,7 +212,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 p-4 md:p-8 max-w-6xl mx-auto w-full pb-28"
+      className="flex flex-col gap-6 p-4 md:p-8 max-w-6xl mx-auto w-full pb-28 max-md:px-0 max-md:pt-0 max-sm:gap-5 max-lg:pb-36"
     >
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -225,8 +225,8 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
             <span>{t("backToSubmissions")}</span>
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              <Pencil className="size-6 text-primary" />
+            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2 max-sm:text-xl">
+              <Pencil className="size-6 text-primary max-sm:size-5" />
               <span>{t("pageTitle")}</span>
             </h1>
             {attempt.status === "pending_review" ? (
@@ -413,7 +413,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
               return (
                 <Card
                   key={q.id}
-                  className={`p-5 rounded-xl border transition-all ${
+                  className={`p-5 rounded-xl border transition-all max-sm:p-4 ${
                     error
                       ? "border-destructive/60 bg-destructive/5"
                       : "border-border/70 bg-card hover:border-border"
@@ -430,7 +430,10 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                         <Badge variant="outline" className="text-[11px] font-semibold bg-muted/60">
                           {t("question.essayBadge")}
                         </Badge>
-                        <Badge variant="secondary" className="text-[11px] font-mono">
+                        <Badge
+                          variant="secondary"
+                          className="text-[11px] font-mono max-sm:font-sans"
+                        >
                           {t("question.maxScore", { score: q.score })}
                         </Badge>
                       </div>
@@ -512,7 +515,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                           size="xs"
                           variant="outline"
                           onClick={() => handleSetPreset(q.id, q.score, 0)}
-                          className="flex-1 text-[11px] h-7 cursor-pointer"
+                          className="flex-1 text-[11px] h-7 cursor-pointer max-sm:h-9"
                         >
                           {t("question.presets.zero")}
                         </Button>
@@ -521,7 +524,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                           size="xs"
                           variant="outline"
                           onClick={() => handleSetPreset(q.id, q.score, 0.5)}
-                          className="flex-1 text-[11px] h-7 cursor-pointer"
+                          className="flex-1 text-[11px] h-7 cursor-pointer max-sm:h-9"
                         >
                           {t("question.presets.half")}
                         </Button>
@@ -530,7 +533,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                           size="xs"
                           variant="outline"
                           onClick={() => handleSetPreset(q.id, q.score, 1)}
-                          className="flex-1 text-[11px] h-7 cursor-pointer"
+                          className="flex-1 text-[11px] h-7 cursor-pointer max-sm:h-9"
                         >
                           {t("question.presets.full")}
                         </Button>
@@ -659,11 +662,19 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
       )}
 
       {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href={`/${locale}/dashboard/exams/${examId}/submissions`}>
-              <Button type="button" variant="outline" size="sm" className="cursor-pointer">
+      <div className="fixed bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] inset-x-0 bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 max-sm:gap-3">
+          <div className="flex items-center gap-3 max-sm:flex-1">
+            <Link
+              href={`/${locale}/dashboard/exams/${examId}/submissions`}
+              className="max-sm:flex-1"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="cursor-pointer max-sm:h-10 max-sm:w-full"
+              >
                 {t("cancelReturn")}
               </Button>
             </Link>
@@ -678,7 +689,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-sm"
+            className="cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-sm max-sm:h-10 max-sm:flex-[1.6]"
           >
             {isSubmitting ? (
               <>

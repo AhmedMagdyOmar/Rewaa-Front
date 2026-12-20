@@ -28,12 +28,13 @@ export function StudentCheckoutPaymentMethodSelector({
   const hasSufficientWallet = walletBalance >= remainingAmount && remainingAmount > 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+    // Phones: two compact side-by-side tiles.
+    <div className="grid grid-cols-2 gap-3 w-full">
       {/* Wallet Option */}
       <Card
         onClick={() => onSelectTab("wallet")}
         className={cn(
-          "p-4 cursor-pointer transition-all duration-200 border-2 flex items-start gap-3.5 relative",
+          "p-4 cursor-pointer transition-all duration-200 border-2 flex items-start gap-3.5 relative max-sm:items-center max-sm:gap-2 max-sm:p-3 max-sm:text-center",
           selectedTab === "wallet"
             ? "border-primary bg-primary/5 shadow-xs"
             : "border-border/60 hover:border-border hover:bg-muted/30",
@@ -51,7 +52,7 @@ export function StudentCheckoutPaymentMethodSelector({
         </div>
 
         <div className="space-y-1 flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:gap-1.5">
             <h4 className="font-semibold text-sm text-foreground">{t("wallet")}</h4>
             <span
               className={cn(
@@ -64,7 +65,9 @@ export function StudentCheckoutPaymentMethodSelector({
               {walletBalance.toFixed(2)} {currency}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{t("walletSubtitle")}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed max-sm:hidden">
+            {t("walletSubtitle")}
+          </p>
         </div>
       </Card>
 
@@ -72,7 +75,7 @@ export function StudentCheckoutPaymentMethodSelector({
       <Card
         onClick={() => onSelectTab("manual")}
         className={cn(
-          "p-4 cursor-pointer transition-all duration-200 border-2 flex items-start gap-3.5 relative",
+          "p-4 cursor-pointer transition-all duration-200 border-2 flex items-start gap-3.5 relative max-sm:items-center max-sm:gap-2 max-sm:p-3 max-sm:text-center",
           selectedTab === "manual"
             ? "border-primary bg-primary/5 shadow-xs"
             : "border-border/60 hover:border-border hover:bg-muted/30",
@@ -91,7 +94,9 @@ export function StudentCheckoutPaymentMethodSelector({
 
         <div className="space-y-1 flex-1 min-w-0">
           <h4 className="font-semibold text-sm text-foreground">{t("manual")}</h4>
-          <p className="text-xs text-muted-foreground leading-relaxed">{t("manualSubtitle")}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed max-sm:hidden">
+            {t("manualSubtitle")}
+          </p>
         </div>
       </Card>
     </div>

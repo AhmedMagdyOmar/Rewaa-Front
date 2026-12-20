@@ -63,7 +63,8 @@ export function StudentEnrolledCourses({ courses: propCourses }: StudentEnrolled
           ))}
         </div>
       ) : hasCourses ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        // Phones: swipeable carousel (like "latest courses") instead of a tall stack of cards.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:*:w-70 max-sm:*:shrink-0 max-sm:*:snap-start [&::-webkit-scrollbar]:hidden">
           {apiCourses!.map((course, idx) => (
             <StudentEnrolledCourseCard
               key={course.course_id ?? course.enrollment_id ?? course.id ?? `course-${idx}`}

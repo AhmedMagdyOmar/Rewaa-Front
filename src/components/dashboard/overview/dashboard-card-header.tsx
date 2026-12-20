@@ -24,7 +24,12 @@ export function DashboardCardHeader({
   className,
 }: DashboardCardHeaderProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-2 mb-4", className)}>
+    <div
+      className={cn(
+        "flex items-center justify-between gap-2 max-sm:flex-wrap max-sm:gap-y-1.5 mb-4",
+        className,
+      )}
+    >
       <div className="flex items-center gap-2">
         {icon}
         <h2 className="text-base font-semibold text-foreground flex items-center gap-2">{title}</h2>

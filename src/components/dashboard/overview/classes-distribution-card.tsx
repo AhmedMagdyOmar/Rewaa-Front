@@ -55,7 +55,7 @@ export function ClassesDistributionCard({
   };
 
   return (
-    <DashboardCard className="lg:col-span-3">
+    <DashboardCard className="lg:col-span-3 max-sm:p-4">
       <div>
         <DashboardCardHeader
           icon={<Users className="size-5 text-primary" />}
@@ -96,8 +96,10 @@ export function ClassesDistributionCard({
               return (
                 <div key={itemKey} className="flex flex-col gap-2">
                   <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-foreground truncate max-w-36">{name}</span>
-                    <span className="text-muted-foreground">
+                    <span className="text-foreground truncate max-w-36 max-lg:max-w-none max-lg:min-w-0">
+                      {name}
+                    </span>
+                    <span className="text-muted-foreground max-lg:shrink-0">
                       {format.number(count)} ({percentage}%)
                     </span>
                   </div>
@@ -109,7 +111,7 @@ export function ClassesDistributionCard({
         </div>
       </div>
 
-      <div className="mt-6 pt-4 border-t text-xs text-muted-foreground text-center">
+      <div className="mt-6 max-sm:mt-4 pt-4 border-t text-xs text-muted-foreground text-center">
         {t("totalStudents")}: {isLoading ? "..." : format.number(totalStudents)}
       </div>
     </DashboardCard>

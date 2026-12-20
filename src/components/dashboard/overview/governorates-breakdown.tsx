@@ -87,7 +87,7 @@ export function GovernoratesBreakdown({
       />
 
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-sm:gap-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
@@ -112,7 +112,7 @@ export function GovernoratesBreakdown({
             : "No governorate distribution available for registered students"}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-sm:gap-3">
           {cards.map((gov, idx) => {
             const isOthers = gov.isOthers || gov.key === "others";
             const displayName = resolveGovName(gov);

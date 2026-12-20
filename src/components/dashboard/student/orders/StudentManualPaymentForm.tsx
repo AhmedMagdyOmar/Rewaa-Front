@@ -207,8 +207,9 @@ export function StudentManualPaymentForm({
 
   return (
     <Card className="border-border/60">
-      <CardContent className="p-6 space-y-6">
-        <div className="flex items-center gap-3">
+      <CardContent className="p-4 space-y-5 sm:p-6 sm:space-y-6">
+        {/* Phones: the selected tile above already names the method. */}
+        <div className="flex items-center gap-3 max-sm:hidden">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
             <Building2 className="size-6" />
           </div>
