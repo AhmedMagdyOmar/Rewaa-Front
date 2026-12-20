@@ -262,6 +262,35 @@
       "provider": "Provider",
       "center": "Educational Center",
       "group": "Educational Group"
+    },
+    "more": "More",
+    "explore": "Explore",
+    "pages": "Pages",
+    "viewProfile": "View profile",
+    "account": "Account",
+    "quickCreate": {
+      "title": "Create new",
+      "subtitle": "Choose what you want to create",
+      "course": {
+        "title": "New course",
+        "description": "Create a course and set its content and price"
+      },
+      "lesson": {
+        "title": "New lesson",
+        "description": "Add a video or content to a course"
+      },
+      "exam": {
+        "title": "New exam",
+        "description": "Prepare an exam with questions and a time limit"
+      },
+      "question": {
+        "title": "New question",
+        "description": "Add a question to the question bank"
+      },
+      "student": {
+        "title": "New student",
+        "description": "Register a new student on the platform"
+      }
     }
   },
   "dashboard": {
@@ -3895,6 +3924,8 @@
     "pageTitle": "Get the Rewaa app",
     "pageDescription": "Install Rewaa on your phone for quick access to your courses and exams.",
     "close": "Close",
-    "share": "Share button"
+    "share": "Share button",
+    "bannerIosTitle": "Add Rewaa to your Home Screen",
+    "dismiss": "Dismiss"
   }
 }

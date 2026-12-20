@@ -22,6 +22,8 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   isExternal?: boolean;
+  /** Shorter label for the mobile bottom tab bar (translation key). */
+  mobileLabel?: string;
   /** Authorities (any-of) required to see this item. Omitted = always visible. */
   permissions?: readonly string[];
 }
@@ -109,6 +111,7 @@ export const studentNavConfig: NavConfig = {
     },
     {
       label: "exploreCourses",
+      mobileLabel: "explore",
       href: "/student-dashboard/courses/explore",
       icon: Compass,
     },

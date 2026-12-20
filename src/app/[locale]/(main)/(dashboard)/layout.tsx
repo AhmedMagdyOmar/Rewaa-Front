@@ -1,5 +1,7 @@
+import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
+import { MobileBottomNav } from "@/components/dashboard/layout/MobileBottomNav";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { UserProfile } from "@/types/auth";
 import { cookies } from "next/headers";
@@ -63,10 +65,13 @@ export default async function DashboardLayout({
       <AppSidebar initialProfileData={initialProfileData} />
       <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip">
         <DashboardNavbar initialProfileData={initialProfileData} />
-        <main className="flex-1">
+        {/* On phones/tablets leave room for the fixed bottom tab bar (var is 0px on lg+ / when hidden). */}
+        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))]">
           <PageContainer>{children}</PageContainer>
         </main>
       </div>
+      <MobileBottomNav initialProfileData={initialProfileData} />
+      <InstallAppPrompt />
     </SidebarProvider>
   );
 }
