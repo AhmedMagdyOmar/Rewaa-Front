@@ -249,19 +249,81 @@
 }
 
 /*
- * Student mobile bottom nav height. 0px by default; the student dashboard sets
- * data-student-mobile-nav on <html> while the bar is visible (phones only). Other floating UI
- * (e.g. the WhatsApp button) can offset itself with
+ * Mobile bottom nav height. 0px by default; the student / teacher bottom bars set
+ * data-mobile-nav="student|teacher" on <html> while visible (phones + tablets, < lg). Other
+ * floating UI (e.g. the WhatsApp button, install banner) offsets itself with
  * calc(1rem + var(--mobile-bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px)).
  */
 :root {
   --mobile-bottom-nav-height: 0px;
 }
-html[data-student-mobile-nav] {
+html[data-mobile-nav="student"] {
   --mobile-bottom-nav-height: 4.5rem;
 }
-@media (min-width: 768px) {
-  html[data-student-mobile-nav] {
+html[data-mobile-nav="teacher"] {
+  --mobile-bottom-nav-height: 4.25rem;
+}
+@media (min-width: 1024px) {
+  html[data-mobile-nav] {
     --mobile-bottom-nav-height: 0px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile-app shell (phones + portrait tablets, < 1024px).
+ * Nothing here applies on desktop widths, so the desktop look is unchanged.
+ * ------------------------------------------------------------------------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 1023.98px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Keep content out of the notch / rounded corners in landscape (viewport-fit=cover). */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+.app-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ---------------------------------------------------------------------------
+ * Top header on phones + tablets: blends into the page like a native app bar,
+ * lifts with a hairline + shadow only once content scrolls beneath it.
+ * Header icon buttons become soft white circles.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 1023.98px) {
+  .app-header {
+    border-bottom-color: transparent;
+    background-color: color-mix(in oklab, var(--background) 82%, transparent);
+    transition:
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .app-header[data-scrolled] {
+    border-bottom-color: color-mix(in oklab, var(--border) 70%, transparent);
+    background-color: color-mix(in oklab, #fff 88%, transparent);
+    box-shadow: 0 6px 20px -14px rgb(15 23 42 / 0.35);
+  }
+
+  /* Matched by size: Radix triggers (asChild) replace the button data-slot. */
+  .app-header-actions [data-size="icon"] {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(15 23 42 / 0.06) !important;
+    background-color: #fff !important;
+    box-shadow: 0 2px 8px -4px rgb(15 23 42 / 0.18);
   }
 }

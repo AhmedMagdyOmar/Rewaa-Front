@@ -2,7 +2,7 @@
 
 import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/StudentRedeemCodeDialog";
 import { Link, usePathname } from "@/i18n/routing";
-import { useMobileNavStore } from "@/lib/stores/mobile-nav-store";
+import { useMobileNavHeightVar, useMobileNavStore } from "@/lib/stores/mobile-nav-store";
 import { cn } from "@/lib/utils";
 import { BookOpen, Compass, FileQuestion, LayoutDashboard, Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,9 +27,9 @@ function getActiveTab(pathname: string): TabKey | null {
 }
 
 /**
- * App-style bottom tab bar for the student dashboard on phones (hidden from md up).
+ * App-style bottom tab bar for the student dashboard on phones and tablets (hidden from lg up).
  * Hidden while a live exam attempt is on screen (see useHideMobileNav). While visible it sets
- * data-student-mobile-nav on <html>, which drives the --mobile-bottom-nav-height CSS variable.
+ * data-mobile-nav="student" on <html>, which drives the --mobile-bottom-nav-height CSS variable.
  */
 export function StudentMobileNav() {
   const t = useTranslations("mobileNav");
@@ -38,12 +38,7 @@ export function StudentMobileNav() {
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [redeemOpen, setRedeemOpen] = React.useState(false);
 
-  React.useEffect(() => {
-    if (hidden) return;
-    const root = document.documentElement;
-    root.setAttribute("data-student-mobile-nav", "");
-    return () => root.removeAttribute("data-student-mobile-nav");
-  }, [hidden]);
+  useMobileNavHeightVar("student", !hidden);
 
   // Close the sheet whenever the route changes.
   const [lastPathname, setLastPathname] = React.useState(pathname);
@@ -72,7 +67,7 @@ export function StudentMobileNav() {
       {!hidden && (
         <nav
           aria-label={t("label")}
-          className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-border/60 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(0,53,107,0.25)] backdrop-blur-xl md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-border/60 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(0,53,107,0.25)] backdrop-blur-xl lg:hidden"
         >
           <ul className="flex h-18 items-center justify-between gap-1 px-2">
             {tabs.map(({ key, label, icon: Icon, href }) => {

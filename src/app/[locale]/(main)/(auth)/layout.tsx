@@ -2,7 +2,7 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton";
 import { AuthBanner } from "@/components/landing/auth/AuthBanner";
 import { getTranslations } from "next-intl/server";
-import { Home } from "lucide-react";
+import { Download, Home } from "lucide-react";
 import React from "react";
 
 /**
@@ -18,6 +18,7 @@ export default async function AuthLayout({
 }>) {
   const { locale } = await params;
   const t = await getTranslations("nav.landing");
+  const tPwa = await getTranslations("pwa");
   const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || `/${locale}`;
 
   return (
@@ -43,6 +44,14 @@ export default async function AuthLayout({
         >
           <Home className="h-4 w-4" />
           <span>{t("home")}</span>
+        </a>
+        {/* Phones/tablets: the full-screen install banner would cover the form here, so link to /install instead. */}
+        <a
+          href={`/${locale}/install`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors backdrop-blur-sm lg:hidden"
+        >
+          <Download className="h-4 w-4" />
+          <span>{tPwa("tile")}</span>
         </a>
         <LanguageSwitcher variant="dark" />
       </div>

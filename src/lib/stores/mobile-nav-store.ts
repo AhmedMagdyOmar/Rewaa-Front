@@ -25,3 +25,16 @@ export function useHideMobileNav() {
     return releaseHide;
   }, [requestHide, releaseHide]);
 }
+
+/**
+ * While `active`, sets data-mobile-nav on <html> so the --mobile-bottom-nav-height CSS variable
+ * matches the visible bottom bar (see globals.css).
+ */
+export function useMobileNavHeightVar(kind: "student" | "teacher", active: boolean) {
+  React.useEffect(() => {
+    if (!active) return;
+    const root = document.documentElement;
+    root.setAttribute("data-mobile-nav", kind);
+    return () => root.removeAttribute("data-mobile-nav");
+  }, [kind, active]);
+}
