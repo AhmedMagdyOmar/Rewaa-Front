@@ -37,7 +37,7 @@ export function MainInfoSection({
       title={t("sections.mainInfo.title")}
       description={t("sections.mainInfo.description")}
       icon={BookOpen}
-      contentClassName="space-y-8"
+      contentClassName="space-y-6 sm:space-y-8"
     >
       {/* Title */}
       <div className="flex flex-col gap-2">

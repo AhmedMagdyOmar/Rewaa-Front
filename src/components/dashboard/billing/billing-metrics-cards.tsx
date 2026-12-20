@@ -21,15 +21,15 @@ export function BillingPeriodStatCard({
   const isPositive = delta >= 0;
 
   return (
-    <DashboardCard className="p-5 border-border/80 shadow-xs">
+    <DashboardCard className="p-5 max-sm:p-4 border-border/80 shadow-xs">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">{title}</span>
         <div className="p-2 rounded-lg bg-primary/10 text-primary">
           <DollarSign className="size-4" />
         </div>
       </div>
-      <div className="mt-3">
-        <div className="text-2xl font-bold tracking-tight text-foreground">
+      <div className="mt-3 max-sm:mt-1">
+        <div className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground">
           {format.number(amount)}{" "}
           <span className="text-xs font-normal text-muted-foreground">{currencyLabel}</span>
         </div>
@@ -74,9 +74,9 @@ export function BillingSummaryHighlights({
 }: SummaryHighlightsProps) {
   const format = useFormatter();
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-sm:gap-3">
       {/* Highest Month */}
-      <DashboardCard className="p-5 border-emerald-500/30 bg-emerald-500/10 text-emerald-950 shadow-xs">
+      <DashboardCard className="p-5 max-sm:p-4 border-emerald-500/30 bg-emerald-500/10 text-emerald-950 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-emerald-700">{highestLabel}</span>
           <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-600">
@@ -84,8 +84,8 @@ export function BillingSummaryHighlights({
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-xl font-bold">{highestMonthName}</div>
-          <div className="text-2xl font-extrabold mt-1 text-emerald-700">
+          <div className="text-xl max-sm:text-lg font-bold">{highestMonthName}</div>
+          <div className="text-2xl max-sm:text-lg font-extrabold mt-1 text-emerald-700">
             {format.number(highestMonthTotal)}{" "}
             <span className="text-xs font-normal">{currencyLabel}</span>
           </div>
@@ -93,7 +93,7 @@ export function BillingSummaryHighlights({
       </DashboardCard>
 
       {/* Lowest Month */}
-      <DashboardCard className="p-5 border-destructive/30 bg-destructive/10 text-destructive-950 shadow-xs">
+      <DashboardCard className="p-5 max-sm:p-4 border-destructive/30 bg-destructive/10 text-destructive-950 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-destructive/80">{lowestLabel}</span>
           <div className="p-2 rounded-lg bg-destructive/20 text-destructive">
@@ -101,8 +101,8 @@ export function BillingSummaryHighlights({
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-xl font-bold">{lowestMonthName}</div>
-          <div className="text-2xl font-extrabold mt-1 text-destructive">
+          <div className="text-xl max-sm:text-lg font-bold">{lowestMonthName}</div>
+          <div className="text-2xl max-sm:text-lg font-extrabold mt-1 text-destructive">
             {format.number(lowestMonthTotal)}{" "}
             <span className="text-xs font-normal">{currencyLabel}</span>
           </div>
@@ -110,7 +110,7 @@ export function BillingSummaryHighlights({
       </DashboardCard>
 
       {/* Monthly Average */}
-      <DashboardCard className="p-5 border-border/80 shadow-xs">
+      <DashboardCard className="p-5 max-sm:p-4 max-md:col-span-2 border-border/80 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-muted-foreground">{averageLabel}</span>
           <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -118,7 +118,7 @@ export function BillingSummaryHighlights({
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-2xl font-bold text-foreground">
+          <div className="text-2xl max-sm:text-xl font-bold text-foreground">
             {format.number(Math.round(monthlyAverage))}{" "}
             <span className="text-xs font-normal text-muted-foreground">{currencyLabel}</span>
           </div>

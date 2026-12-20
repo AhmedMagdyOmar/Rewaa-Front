@@ -177,7 +177,7 @@ export function EditStudentClient({ studentId }: EditStudentClientProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-sm:space-y-4 max-w-4xl mx-auto pb-12 max-sm:pb-6">
       {/* Header Row with Standardized Round Back Button */}
       <div className="flex items-center gap-3">
         <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
@@ -187,7 +187,7 @@ export function EditStudentClient({ studentId }: EditStudentClientProps) {
         </Button>
 
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground sm:text-3xl">
             {tForm("editTitle")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">{tForm("editSubtitle")}</p>

@@ -158,11 +158,11 @@ export function ProfileSecurityTab() {
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t">
+        <div className="flex items-center justify-end gap-3 pt-6 mt-6 max-sm:pt-4 max-sm:mt-5 border-t">
           <Button
             type="submit"
             disabled={updatePasswordMutation.isPending}
-            className="gap-2 min-w-[160px]"
+            className="gap-2 min-w-[160px] max-sm:h-11 max-sm:w-full"
           >
             {updatePasswordMutation.isPending ? (
               <Loader2 className="size-4 animate-spin" />

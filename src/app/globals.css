@@ -213,6 +213,16 @@
   font-size: 0.875rem !important;
 }
 
+/* Phones/tablets: the editor toolbar wraps onto a second row instead of scrolling (cut-off + grey scrollbar). */
+@media (max-width: 1023.98px) {
+  .mdxeditor [role="toolbar"] {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0.25rem;
+    overflow-x: visible;
+  }
+}
+
 /* Toast Progress / Countdown Loader Bar */
 @keyframes toastProgress {
   from {
@@ -325,5 +335,303 @@ html {
     border: 1px solid rgb(15 23 42 / 0.06) !important;
     background-color: #fff !important;
     box-shadow: 0 2px 8px -4px rgb(15 23 42 / 0.18);
+  }
+}
+
+/* Native-feeling press feedback on touch screens. */
+@media (hover: none) and (pointer: coarse) {
+  [data-slot="button"]:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phones + tablets (< 1024px): data tables become app-style card lists — no
+ * sideways scrolling. Cells are labelled by <ResponsiveTables /> (data-label /
+ * data-cell-role); wrappers that only frame the table carry
+ * data-mobile-cards-shell. Opt out per table with data-mobile-table="scroll".
+ * ------------------------------------------------------------------------- */
+@media (max-width: 1023.98px) {
+  /* The table's own frame disappears: each row is its own card. */
+  [data-mobile-cards-shell] {
+    overflow: visible !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  table[data-mobile-cards] {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    background: transparent !important;
+  }
+
+  table[data-mobile-cards] > thead {
+    display: none;
+  }
+
+  table[data-mobile-cards] > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  table[data-mobile-cards="inset"] > tbody {
+    padding: 0.75rem;
+  }
+
+  table[data-mobile-cards] > tfoot {
+    display: block;
+    width: 100%;
+  }
+
+  table[data-mobile-cards] > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent) !important;
+    border-radius: 1.125rem;
+    background: var(--card) !important;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 6px 16px -12px rgb(15 23 42 / 0.18);
+  }
+
+  /* Plain fields: small tinted tiles, label above value. */
+  table[data-mobile-cards] > tbody > tr > td:not([data-cell-role="full"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    min-width: 0;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    padding: 0.5rem 0.625rem !important;
+    border: 0 !important;
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+    position: static !important;
+    text-align: start !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+  }
+
+  table[data-mobile-cards] > tbody > tr > td[data-label]:not([data-label=""])::before {
+    content: attr(data-label);
+    /* Labels never inherit a cell's monospace / tracking (e.g. phone numbers). */
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+
+  /* First meaningful column = card title, full width, no tile. */
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="title"] {
+    grid-column: 1 / -1;
+    padding: 0 0 0.25rem !important;
+    background: transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="title"]::before,
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="actions"]::before {
+    content: none !important;
+  }
+
+  table[data-mobile-cards] > tbody > tr > td[data-cell-empty] {
+    display: none !important;
+  }
+
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="index"] {
+    display: none;
+  }
+
+  /* Selection checkbox: top corner of the card. */
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="select"] {
+    position: absolute !important;
+    top: 0.875rem;
+    inset-inline-end: 0.875rem;
+    padding: 0 !important;
+    background: transparent;
+  }
+
+  table[data-mobile-cards]
+    > tbody
+    > tr:has(> td[data-cell-role="select"])
+    > td[data-cell-role="title"] {
+    padding-inline-end: 2.25rem !important;
+  }
+
+  /* Row actions: a toolbar at the bottom of the card. */
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="actions"] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0 !important;
+    background: transparent;
+  }
+
+  /* A single labelled action (e.g. "Start exam") becomes a full-width button. */
+  table[data-mobile-cards]
+    > tbody
+    > tr
+    > td[data-cell-role="actions"]
+    > :is(a, button):only-child:not([data-size^="icon"]) {
+    width: 100%;
+    height: 2.75rem;
+    justify-content: center;
+    border-radius: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  /* A lone icon action (e.g. a "⋯" menu) moves to the card's top corner. */
+  table[data-mobile-cards]
+    > tbody
+    > tr
+    > td[data-cell-role="actions"]:has(> [data-size^="icon"]:only-child) {
+    position: absolute !important;
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
+    padding: 0 !important;
+  }
+
+  table[data-mobile-cards]
+    > tbody
+    > tr:has(> td[data-cell-role="select"])
+    > td[data-cell-role="actions"]:has(> [data-size^="icon"]:only-child) {
+    inset-inline-end: 2.75rem;
+  }
+
+  table[data-mobile-cards]
+    > tbody
+    > tr:has(> td[data-cell-role="actions"] > [data-size^="icon"]:only-child)
+    > td[data-cell-role="title"] {
+    padding-inline-end: 2.5rem !important;
+  }
+
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="actions"]:empty {
+    display: none;
+  }
+
+  /* Empty states, loaders and expanded detail rows keep their full width. */
+  table[data-mobile-cards] > tbody > tr > td[data-cell-role="full"] {
+    grid-column: 1 / -1;
+    display: block;
+  }
+
+  /* …and are not cards themselves. */
+  table[data-mobile-cards] > tbody > tr:has(> td[data-cell-role="full"]:only-child) {
+    display: block;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none;
+  }
+
+  /* Tablets have room for three fields per row. */
+  @media (min-width: 640px) {
+    table[data-mobile-cards] > tbody > tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 1rem 1.125rem;
+    }
+
+    table[data-mobile-cards]
+      > tbody
+      > tr
+      > td[data-cell-role="actions"]
+      > :is(a, button):only-child:not([data-size^="icon"]) {
+      width: auto;
+      min-width: 12rem;
+    }
+  }
+
+  table[data-mobile-cards] > tfoot > tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  table[data-mobile-cards] > tfoot > tr > td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+}
+
+/* iOS zooms into inputs whose font-size is below 16px; keep fields at 16px there. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023.98px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+/* Installed app (home-screen) mode: no rubber-band overscroll, like a native app. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Auth pages (login / register / forgot password) on phones + portrait tablets:
+ * brand header on blue, the form card becomes a panel rising from the bottom.
+ * ------------------------------------------------------------------------- */
+.auth-mobile-hero {
+  padding-top: calc(max(env(safe-area-inset-top), 1rem) + 3.5rem);
+}
+
+@media (max-width: 1023.98px) {
+  .auth-top-controls {
+    top: max(env(safe-area-inset-top), 1rem);
+  }
+
+  /* Each page's outer wrapper fills the remaining height. */
+  [data-auth-content] > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  [data-auth-content] > div > [data-slot="card"] {
+    flex: 1;
+    border: 0;
+    border-radius: 2rem 2rem 0 0;
+    box-shadow: 0 -16px 40px -20px rgb(0 0 0 / 0.45);
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+
+  [data-auth-content] > div > [data-slot="card"] > [data-slot="card-header"] {
+    padding-top: 2rem;
+  }
+
+  /* "No account? Sign up" sticks to the bottom of the panel, like a native app. */
+  [data-auth-content] > div > [data-slot="card"] > [data-slot="card-footer"] {
+    margin-top: auto;
+    border-top-color: transparent;
+    background: transparent;
   }
 }

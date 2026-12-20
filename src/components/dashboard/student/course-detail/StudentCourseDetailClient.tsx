@@ -323,7 +323,8 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
         {/* Main Content Workspace: Course Details OR Active Lesson */}
         <main
           className={cn(
-            "order-1 lg:order-2 space-y-6 transition-all duration-300",
+            // Phones/tablets: the overview sections interleave with the content list (see StudentCourseMainView).
+            "order-1 lg:order-2 space-y-6 transition-all duration-300 max-lg:contents",
             isSidebarCollapsed ? "lg:col-span-11" : "lg:col-span-7 xl:col-span-8",
           )}
         >

@@ -189,22 +189,22 @@ export function CodeGroupsClient() {
   if (isForbiddenError(groupsError)) return <PermissionDenied className="m-4 sm:m-6" />;
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 max-sm:w-full">
           <Button
             onClick={() => setIsAddDialogOpen(true)}
-            className="gap-2 shadow-sm font-semibold"
+            className="gap-2 shadow-sm font-semibold max-sm:h-10 max-sm:flex-1"
           >
             <Plus className="size-4" />
             <span>{t("createButton")}</span>
@@ -215,9 +215,9 @@ export function CodeGroupsClient() {
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STAT CARDS (4 CARDS)
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalCodes")}
@@ -233,7 +233,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Sold Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.soldCodes")}
@@ -249,7 +249,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Used Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.usedCodes")}
@@ -265,7 +265,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Available Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.availableCodes")}
@@ -285,9 +285,9 @@ export function CodeGroupsClient() {
           3. FILTERS SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-card border border-border/80 p-4 rounded-xl shadow-2xs">
-        <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">
+        <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5">
           {/* Search Input */}
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-72 max-sm:col-span-2">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               type="search"
@@ -300,7 +300,7 @@ export function CodeGroupsClient() {
 
           {/* Course Filter Select */}
           <CourseSelect
-            className="w-full sm:w-60"
+            className="w-full sm:w-60 max-sm:min-w-0"
             triggerClassName="h-10 w-full"
             value={selectedCourseFilter}
             onValueChange={(val) => updateUrlParams({ courseId: val, page: 1 })}
@@ -312,7 +312,7 @@ export function CodeGroupsClient() {
 
           {/* Sort Select */}
           <Select value={sortBy} onValueChange={(val) => updateUrlParams({ sort: val, page: 1 })}>
-            <SelectTrigger className="h-10 w-full sm:w-52">
+            <SelectTrigger className="h-10 w-full sm:w-52 max-sm:min-w-0">
               <SelectValue placeholder={t("filters.sortBy")} />
             </SelectTrigger>
             <SelectContent>
@@ -374,9 +374,11 @@ export function CodeGroupsClient() {
 
                     {/* Code Price */}
                     <TableCell className="font-bold text-primary">
-                      {group.price}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {t("addDialog.currency")}
+                      <span>
+                        {group.price}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {t("addDialog.currency")}
+                        </span>
                       </span>
                     </TableCell>
 

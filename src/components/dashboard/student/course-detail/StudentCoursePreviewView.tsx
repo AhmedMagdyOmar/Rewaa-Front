@@ -124,13 +124,14 @@ export function StudentCoursePreviewView({
         </div>
 
         {/* 2-Column Responsive Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 1: MAIN INFO & TABS (7 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-7 space-y-6">
+          {/* Phones/tablets: title → purchase card → details (the columns interleave). */}
+          <div className="lg:col-span-7 lg:space-y-6 max-lg:contents">
             {/* 1. Header Badges, Title & Teacher info */}
-            <div className="space-y-4 bg-card p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs">
+            <div className="space-y-4 bg-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs max-lg:order-1">
               {/* Badges for Grade, Subject */}
               <div className="flex flex-wrap items-center gap-2">
                 {stageName && (
@@ -149,7 +150,7 @@ export function StudentCoursePreviewView({
               </div>
 
               {/* Course Title */}
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+              <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
                 {title}
               </h1>
 
@@ -174,7 +175,7 @@ export function StudentCoursePreviewView({
             </div>
 
             {/* 2. Tabbed Content Container */}
-            <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden">
+            <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden max-lg:order-3">
               <Tabs defaultValue="description" className="w-full">
                 {/* Tabs List */}
                 <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20">
@@ -196,7 +197,7 @@ export function StudentCoursePreviewView({
                   </TabsList>
                 </div>
 
-                <div className="p-6 sm:p-8">
+                <div className="p-5 sm:p-8">
                   {/* TAB 1: MARKDOWN DESCRIPTION */}
                   <TabsContent
                     value="description"
@@ -348,7 +349,7 @@ export function StudentCoursePreviewView({
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 2: PURCHASE & COURSE CONTENTS SIDEBAR (5 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6">
+          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:order-2">
             <div className="rounded-2xl sm:rounded-3xl bg-card border border-border/80 shadow-md overflow-hidden p-5 sm:p-6 space-y-6">
               {/* 1. Video Preview or Cover Image */}
               <div className="relative aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-muted border border-border/60 shadow-xs flex items-center justify-center">

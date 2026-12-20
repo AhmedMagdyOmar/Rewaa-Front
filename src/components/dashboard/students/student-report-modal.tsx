@@ -182,7 +182,7 @@ export function StudentReportModal({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="overflow-y-auto flex-1 p-6">
+        <div className="overflow-y-auto flex-1 p-6 max-sm:p-3">
           {isDataLoading ? (
             <div className="flex flex-col items-center justify-center py-16 text-muted-foreground gap-3">
               <Loader2 className="size-8 animate-spin text-primary" />
@@ -199,7 +199,7 @@ export function StudentReportModal({
           )}
         </div>
 
-        <DialogFooter className="p-4 pb-8 pe-8 border-t border-border bg-muted/20 gap-2">
+        <DialogFooter className="p-4 pb-8 pe-8 border-t border-border bg-muted/20 gap-2 max-sm:m-0 max-sm:p-4">
           <Button variant="outline" onClick={onClose} disabled={isSending}>
             {tDetails("invoice.close")}
           </Button>

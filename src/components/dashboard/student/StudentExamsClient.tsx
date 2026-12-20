@@ -373,12 +373,12 @@ export function StudentExamsClient() {
   });
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6 w-full max-sm:space-y-5">
       {/* ── Top Header with 2 Primary Scope Tabs ───────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
               {t("title")}
             </h1>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -393,11 +393,11 @@ export function StudentExamsClient() {
         </div>
 
         {/* Primary Scope Tabs: General Exams (Default) vs Course Exams */}
-        <div className="inline-flex p-1 bg-muted/80 rounded-xl border border-border/60 shadow-xs shrink-0 self-start sm:self-auto">
+        <div className="inline-flex p-1 bg-muted/80 rounded-xl border border-border/60 shadow-xs shrink-0 self-start max-sm:flex max-sm:w-full sm:self-auto">
           <button
             type="button"
             onClick={() => handleScopeChange("general")}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center ${
               isGeneralScope
                 ? "bg-primary text-white shadow-xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -411,7 +411,7 @@ export function StudentExamsClient() {
           <button
             type="button"
             onClick={() => handleScopeChange("course")}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center ${
               !isGeneralScope
                 ? "bg-primary text-white shadow-xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -428,9 +428,9 @@ export function StudentExamsClient() {
       {/* ── Filter Bar & Sub-Tabs ────────────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
         {/* Search Box, Dropdown Filters & Status Tabs */}
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+        <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-50">
+          <div className="relative col-span-2 flex-1 min-w-50">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
@@ -514,11 +514,11 @@ export function StudentExamsClient() {
           </div>
 
           {/* Sub-Tab Selectors: Required vs Completed */}
-          <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0">
+          <div className="col-span-2 flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0">
             <button
               type="button"
               onClick={() => handleTabChange("required")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
                 activeTab === "required"
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -531,7 +531,7 @@ export function StudentExamsClient() {
             <button
               type="button"
               onClick={() => handleTabChange("completed")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
                 activeTab === "completed"
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -733,10 +733,12 @@ export function StudentExamsClient() {
                             {courseHref && (exam.scope === "course" || isLinkedExam) ? (
                               <Link
                                 href={courseHref}
-                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group"
+                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
                               >
-                                <BookOpen className="size-3.5 shrink-0" />
-                                <span className="truncate">{sourceCourseTitle || courseId}</span>
+                                <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
+                                <span className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2">
+                                  {sourceCourseTitle || courseId}
+                                </span>
                               </Link>
                             ) : (
                               <span className="text-xs text-muted-foreground">—</span>
@@ -800,11 +802,11 @@ export function StudentExamsClient() {
                               </Button>
                             ) : null
                           ) : isLocked ? (
-                            <div className="flex flex-col items-end gap-1.5">
+                            <div className="flex flex-col items-end gap-1.5 max-lg:w-full max-lg:flex-row max-lg:items-center max-lg:gap-2">
                               <Button
                                 size="sm"
                                 disabled
-                                className="rounded-lg text-xs font-bold gap-1.5"
+                                className="rounded-lg text-xs font-bold gap-1.5 max-lg:h-11 max-lg:flex-1 max-lg:rounded-[0.875rem] max-lg:text-sm"
                               >
                                 <Lock className="size-3.5" />
                                 <span>{t("table.actions.locked")}</span>
@@ -812,7 +814,7 @@ export function StudentExamsClient() {
                               {playerHref && (
                                 <Link
                                   href={playerHref}
-                                  className="text-xs font-semibold text-primary hover:underline underline-offset-2"
+                                  className="text-xs font-semibold text-primary hover:underline underline-offset-2 max-lg:inline-flex max-lg:h-11 max-lg:flex-1 max-lg:items-center max-lg:justify-center max-lg:rounded-[0.875rem] max-lg:border max-lg:border-primary/30 max-lg:bg-primary/5 max-lg:text-sm max-lg:hover:no-underline"
                                 >
                                   {t("table.actions.goToCourse")}
                                 </Link>
@@ -960,10 +962,12 @@ export function StudentExamsClient() {
                             {exam.scope === "course" && exam.course ? (
                               <Link
                                 href={`/student-dashboard/courses/${exam.course.id}`}
-                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group"
+                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
                               >
-                                <BookOpen className="size-3.5 shrink-0" />
-                                <span className="truncate">{courseTitleStr || exam.course.id}</span>
+                                <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
+                                <span className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2">
+                                  {courseTitleStr || exam.course.id}
+                                </span>
                               </Link>
                             ) : (
                               <span className="text-xs text-muted-foreground">—</span>
@@ -1042,13 +1046,13 @@ export function StudentExamsClient() {
 
                         {/* Actions */}
                         <td className="px-4 py-3.5 text-end whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-2 max-lg:w-full">
                             {exam.action === "retry" && (
                               <Button
                                 asChild
                                 variant="outline"
                                 size="sm"
-                                className="rounded-lg text-xs font-semibold gap-1.5 h-8"
+                                className="rounded-lg text-xs font-semibold gap-1.5 h-8 max-lg:h-11 max-lg:flex-1 max-lg:rounded-[0.875rem] max-lg:text-sm"
                               >
                                 <Link href={`/student-dashboard/exams/${exam.id}`}>
                                   <RotateCcw className="size-3.5" />
@@ -1060,7 +1064,7 @@ export function StudentExamsClient() {
                               asChild
                               variant={exam.action === "retry" ? "ghost" : "outline"}
                               size="sm"
-                              className="rounded-lg text-xs font-semibold gap-1.5 h-8"
+                              className="rounded-lg text-xs font-semibold gap-1.5 h-8 max-lg:h-11 max-lg:flex-1 max-lg:rounded-[0.875rem] max-lg:text-sm"
                             >
                               <Link href={`/student-dashboard/exams/${exam.id}`}>
                                 <FileCheck2 className="size-3.5" />

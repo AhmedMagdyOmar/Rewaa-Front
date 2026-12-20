@@ -69,16 +69,17 @@ export function ArrangeSectionsDialog<T extends ReorderableItem>({
             items.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between p-3 rounded-lg border bg-muted/40"
+                className="flex items-center justify-between p-3 rounded-lg border bg-muted/40 max-sm:gap-2"
               >
-                <span className="text-sm font-medium text-foreground">
+                <span className="text-sm font-medium text-foreground max-sm:min-w-0 max-sm:leading-snug">
                   {idx + 1}. {item.title}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 max-sm:shrink-0">
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-xs"
+                    className="max-sm:size-8"
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, "up")}
                   >
@@ -88,6 +89,7 @@ export function ArrangeSectionsDialog<T extends ReorderableItem>({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
+                    className="max-sm:size-8"
                     disabled={idx === items.length - 1}
                     onClick={() => handleMove(idx, "down")}
                   >

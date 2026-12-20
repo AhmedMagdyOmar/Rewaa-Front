@@ -13,7 +13,7 @@ export default function StudentDashboardPage() {
   const studentName = storeUser?.full_name ?? storeUser?.email ?? undefined;
 
   return (
-    <div className="space-y-8 w-full">
+    <div className="space-y-8 w-full max-sm:space-y-6">
       {/* 1. Student Hero Profile (bg-primary with avatar & welcome info) */}
       <StudentHeroProfile studentName={studentName} />
 

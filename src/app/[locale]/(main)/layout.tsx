@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
@@ -66,6 +67,7 @@ export default async function MainLayout({
     >
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegister />
+        <ResponsiveTables />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <QueryProvider>
             <TooltipProvider>

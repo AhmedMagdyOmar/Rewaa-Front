@@ -96,7 +96,7 @@ export function ExamActivityCard({ examActivityToday, isLoading = false }: ExamA
   });
 
   return (
-    <DashboardCard className="lg:col-span-3">
+    <DashboardCard className="lg:col-span-3 max-sm:p-4">
       <div>
         <DashboardCardHeader
           icon={<CheckCircle2 className="size-5 text-emerald-500" />}
@@ -159,7 +159,7 @@ export function ExamActivityCard({ examActivityToday, isLoading = false }: ExamA
         )}
       </div>
 
-      <Button asChild className="w-full mt-6 font-bold">
+      <Button asChild className="w-full mt-6 max-sm:mt-4 max-lg:h-10 font-bold">
         <Link href="/dashboard/exams" className="w-full flex items-center justify-center gap-2">
           {t("activityDetails")}
           <ArrowUpRight className="size-4" />

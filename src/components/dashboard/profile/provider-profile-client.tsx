@@ -86,11 +86,11 @@ export function ProviderProfileClient() {
     : "U";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* Header & Refresh Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl max-sm:text-xl md:text-3xl font-bold tracking-tight text-foreground">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
@@ -99,8 +99,8 @@ export function ProviderProfileClient() {
 
       {/* Hero Summary Card */}
       <Card className="bg-linear-to-r from-primary/5 via-card to-card border shadow-xs overflow-hidden">
-        <CardContent className="p-6">
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-5 text-center md:text-start">
+        <CardContent className="p-6 max-sm:p-5">
+          <div className="flex flex-col md:flex-row items-center md:items-start gap-5 max-sm:gap-3 text-center md:text-start">
             {/* Avatar Display */}
             <div className="relative size-20 md:size-24 rounded-full overflow-hidden border-2 border-primary/20 bg-background shadow-xs shrink-0 flex items-center justify-center">
               {effectiveAvatar ? (
@@ -119,7 +119,9 @@ export function ProviderProfileClient() {
             {/* Profile Core Details */}
             <div className="space-y-2 flex-1 min-w-0">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                <h2 className="text-xl font-bold text-foreground truncate">{profile.full_name}</h2>
+                <h2 className="text-xl max-md:text-lg max-md:leading-snug max-md:whitespace-normal font-bold text-foreground truncate">
+                  {profile.full_name}
+                </h2>
                 <Badge variant="default" className="text-xs font-medium">
                   {getUserTypeBadge()}
                 </Badge>
@@ -133,9 +135,9 @@ export function ProviderProfileClient() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-muted-foreground pt-1">
-                <div className="flex items-center gap-1.5">
-                  <Mail className="size-3.5" />
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 max-sm:gap-x-4 max-sm:gap-y-1.5 text-xs text-muted-foreground pt-1">
+                <div className="flex items-center gap-1.5 min-w-0 max-w-full">
+                  <Mail className="size-3.5 shrink-0" />
                   <span className="truncate">{profile.email}</span>
                 </div>
 
@@ -155,21 +157,21 @@ export function ProviderProfileClient() {
       </Card>
 
       {/* Tabs */}
-      <Tabs defaultValue="general" className="space-y-6">
+      <Tabs defaultValue="general" className="space-y-6 max-sm:space-y-4">
         <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 max-w-2xl">
-          <TabsTrigger value="general" className="gap-2 cursor-pointer">
+          <TabsTrigger value="general" className="gap-2 cursor-pointer max-sm:py-2.5">
             <UserIcon className="size-4 shrink-0" />
             <span className="truncate">{t("tabs.general")}</span>
           </TabsTrigger>
-          <TabsTrigger value="security" className="gap-2 cursor-pointer">
+          <TabsTrigger value="security" className="gap-2 cursor-pointer max-sm:py-2.5">
             <ShieldCheck className="size-4 shrink-0" />
             <span className="truncate">{t("tabs.security")}</span>
           </TabsTrigger>
-          <TabsTrigger value="preferences" className="gap-2 cursor-pointer">
+          <TabsTrigger value="preferences" className="gap-2 cursor-pointer max-sm:py-2.5">
             <Sliders className="size-4 shrink-0" />
             <span className="truncate">{t("tabs.preferences")}</span>
           </TabsTrigger>
-          <TabsTrigger value="permissions" className="gap-2 cursor-pointer">
+          <TabsTrigger value="permissions" className="gap-2 cursor-pointer max-sm:py-2.5">
             <KeyRound className="size-4 shrink-0" />
             <span className="truncate">{t("tabs.permissions")}</span>
           </TabsTrigger>

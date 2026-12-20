@@ -21,7 +21,7 @@ export function ManageCoursesClient() {
   if (isForbiddenError(manage.error)) return <PermissionDenied />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header Row */}
       <ManageCoursesHeader />
 

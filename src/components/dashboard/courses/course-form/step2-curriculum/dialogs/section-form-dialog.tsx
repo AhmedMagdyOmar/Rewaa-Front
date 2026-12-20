@@ -79,7 +79,7 @@ export function SectionFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-sm:max-h-[90dvh] max-sm:grid-cols-1 max-sm:overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {editingSection

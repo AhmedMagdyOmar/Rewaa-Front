@@ -9,6 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
+import {
   useDeleteNotificationMutation,
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
@@ -28,6 +36,7 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   const [open, setOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const router = useRouter();
 
@@ -62,24 +71,161 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
   // No permission to read notifications: hide the bell instead of showing a broken one.
   if (isForbiddenError(error)) return null;
 
+  const bellButton = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="relative h-9 w-9 rounded-full transition-transform active:scale-95"
+      aria-label={t("openAriaLabel")}
+    >
+      <Bell className="h-5 w-5" />
+      {unreadCount > 0 && (
+        <span className="absolute top-2 ltr:right-2 rtl:left-2 flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75"></span>
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive"></span>
+        </span>
+      )}
+    </Button>
+  );
+
+  // Phones / portrait tablets: app-style bottom sheet instead of a small popover.
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>{bellButton}</SheetTrigger>
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          className="flex flex-col gap-0 rounded-t-[1.75rem] outline-none data-[side=bottom]:h-[85dvh] border-0 bg-background p-0 shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)]"
+        >
+          <div className="flex justify-center pt-3 pb-1">
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/25" aria-hidden="true" />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 pt-2 pb-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <SheetTitle className="text-lg font-bold">{t("title")}</SheetTitle>
+              {unreadCount > 0 && (
+                <span className="rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] font-semibold text-white">
+                  {t("newBadge", { count: unreadCount })}
+                </span>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 shrink-0 rounded-full px-3 text-xs font-medium text-primary hover:text-primary"
+              onClick={() => markAllReadMutation.mutate()}
+              disabled={unreadCount === 0 || markAllReadMutation.isPending}
+            >
+              <CheckCheck className="size-4" />
+              {t("markAllRead")}
+            </Button>
+          </div>
+          <SheetDescription className="sr-only">{t("title")}</SheetDescription>
+
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)]">
+            {isLoading ? (
+              <div className="flex h-48 items-center justify-center">
+                <Loader2 className="size-7 animate-spin text-muted-foreground" />
+              </div>
+            ) : notifications.length > 0 ? (
+              <ul className="space-y-2">
+                {notifications.map((notification) => {
+                  const title = getTitle(notification);
+                  const message = getMessage(notification);
+                  const isUnread = !notification.is_read;
+
+                  return (
+                    <li key={notification.id}>
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => handleOpenNotification(notification)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleOpenNotification(notification);
+                        }}
+                        className={cn(
+                          "flex items-start gap-3 rounded-2xl border p-3.5 text-start transition-[transform,background-color] duration-150 active:scale-[0.99]",
+                          isUnread ? "border-primary/20 bg-primary/5" : "border-border/70 bg-card",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "relative flex size-10 shrink-0 items-center justify-center rounded-full",
+                            isUnread ? "bg-primary text-white" : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          <Bell className="size-[1.125rem]" />
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={cn(
+                                "line-clamp-1 text-sm",
+                                isUnread
+                                  ? "font-semibold text-foreground"
+                                  : "font-medium text-foreground/80",
+                              )}
+                            >
+                              {title}
+                            </span>
+                            {isUnread && (
+                              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                            )}
+                          </div>
+                          {message && (
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                              {toPlainText(message)}
+                            </p>
+                          )}
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            {notification.created_at ? (
+                              <span className="text-[0.6875rem] text-muted-foreground">
+                                {new Date(notification.created_at).toLocaleDateString(locale, {
+                                  month: "short",
+                                  day: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => handleDelete(e, notification.id)}
+                              className="-m-1.5 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors active:bg-destructive/10 active:text-destructive"
+                              aria-label={t("delete")}
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 text-center">
+                <span className="flex size-20 items-center justify-center rounded-full bg-primary/10">
+                  <Bell className="size-9 text-primary" />
+                </span>
+                <p className="text-sm font-medium text-muted-foreground">{t("empty")}</p>
+              </div>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative h-9 w-9 rounded-full transition-transform active:scale-95"
-          aria-label={t("openAriaLabel")}
-        >
-          <Bell className="h-5 w-5" />
-          {unreadCount > 0 && (
-            <span className="absolute top-2 ltr:right-2 rtl:left-2 flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75"></span>
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive"></span>
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{bellButton}</PopoverTrigger>
       <PopoverContent className="w-80 p-0 shadow-lg" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <div className="flex items-center gap-2">

@@ -353,7 +353,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 1: STUDENT INFO BANNER / HEADER CARD
           - Image/Avatar
@@ -361,11 +361,11 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
           - Subtitle: Grade + Joined Date + Location
           - CTAs: Edit, Manage Balance, Send Message
       ────────────────────────────────────────────────────────────────────────────── */}
-      <DashboardCard className="overflow-hidden border-border/80 shadow-xs">
-        <div className="p-6 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 bg-linear-to-r from-primary/5 via-card to-card">
+      <DashboardCard className="overflow-hidden border-border/80 shadow-xs max-sm:p-0">
+        <div className="p-6 max-sm:relative max-sm:p-5 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6 max-sm:gap-4 bg-linear-to-r from-primary/5 via-card to-card">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-start">
             {/* Standard Round Back Button Header Navigation Component */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 max-sm:absolute max-sm:start-4 max-sm:top-4">
               <Button
                 asChild
                 variant="outline"
@@ -461,9 +461,14 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
           </div>
 
           {/* Action CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-center sm:justify-end shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-border/60">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-center sm:justify-end shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-border/60 max-sm:grid max-sm:grid-cols-2 max-sm:pt-4">
             {/* Edit Button */}
-            <Button asChild variant="outline" size="sm" className="gap-2 font-semibold">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="gap-2 font-semibold max-sm:h-10 max-sm:w-full max-sm:px-2 max-sm:text-xs"
+            >
               <Link href={`/${locale}/dashboard/students/${student.id}/edit`}>
                 <Edit2 className="size-3.5" />
                 <span>{tDetails("editStudent")}</span>
@@ -475,7 +480,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
               size="sm"
               variant="outline"
               onClick={() => setIsResetPasswordOpen(true)}
-              className="gap-2 font-semibold"
+              className="gap-2 font-semibold max-sm:h-10 max-sm:w-full max-sm:px-2 max-sm:text-xs"
             >
               <KeyRound className="size-3.5" />
               <span>{tResetPassword("resetPassword")}</span>
@@ -486,7 +491,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
               size="sm"
               variant="outline"
               onClick={() => setIsReportOpen(true)}
-              className="gap-2 border-primary/30 text-primary hover:bg-primary/10 font-semibold"
+              className="gap-2 border-primary/30 text-primary hover:bg-primary/10 font-semibold max-sm:h-10 max-sm:w-full max-sm:px-2 max-sm:text-xs"
             >
               <FileText className="size-3.5" />
               <span>{tDetails("generateReport")}</span>
@@ -497,14 +502,19 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
               size="sm"
               variant="outline"
               onClick={() => setIsTransactionOpen(true)}
-              className="gap-2 border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 font-semibold"
+              className="gap-2 border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 font-semibold max-sm:h-10 max-sm:w-full max-sm:px-2 max-sm:text-xs"
             >
               <Wallet className="size-3.5" />
               <span>{tDetails("manageBalance")}</span>
             </Button>
 
             {/* Send Message CTA (Links to WhatsApp) */}
-            <Button asChild size="sm" variant="default" className="gap-2 font-semibold shadow-xs">
+            <Button
+              asChild
+              size="sm"
+              variant="default"
+              className="gap-2 font-semibold shadow-xs max-sm:col-span-2 max-sm:h-10 max-sm:w-full"
+            >
               <a
                 href={getWhatsAppUrl(student.phoneNumber, student.phoneCode)}
                 target="_blank"
@@ -526,9 +536,9 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
           - Number of exams performed
           - Performance in questions: progress bar (green correct, red wrong)
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 max-sm:gap-3">
         {/* Metric 1: Avg Score */}
-        <DashboardCard className="p-4 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
+        <DashboardCard className="p-4 max-sm:p-3 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
           <div className="size-11 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
             <Award className="size-5" />
           </div>
@@ -539,7 +549,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
         </DashboardCard>
 
         {/* Metric 2: Current Balance */}
-        <DashboardCard className="p-4 flex flex-col items-center justify-center text-center gap-2 bg-linear-to-br from-emerald-500/10 via-card to-card border-emerald-500/20">
+        <DashboardCard className="p-4 max-sm:p-3 flex flex-col items-center justify-center text-center gap-2 bg-linear-to-br from-emerald-500/10 via-card to-card border-emerald-500/20">
           <div className="size-11 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0">
             <Wallet className="size-5" />
           </div>
@@ -554,7 +564,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
         </DashboardCard>
 
         {/* Metric 3: Courses Count */}
-        <DashboardCard className="p-4 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
+        <DashboardCard className="p-4 max-sm:p-3 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
           <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <BookOpen className="size-5" />
           </div>
@@ -567,7 +577,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
         </DashboardCard>
 
         {/* Metric 4: Exams Performed */}
-        <DashboardCard className="p-4 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
+        <DashboardCard className="p-4 max-sm:p-3 flex flex-col items-center justify-center text-center gap-2 bg-card hover:border-primary/40 transition-colors">
           <div className="size-11 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
             <FileCheck2 className="size-5" />
           </div>
@@ -580,7 +590,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
         </DashboardCard>
 
         {/* Metric 5: Performance in Questions (Green / Red Progress Bar) */}
-        <DashboardCard className="p-4 space-y-2 bg-card sm:col-span-2 lg:col-span-1">
+        <DashboardCard className="p-4 space-y-2 bg-card col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-foreground">{tDetails("questionPerformance")}</span>
             <span className="font-mono text-muted-foreground">
@@ -803,7 +813,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
 
         {/* ─── TAB 3: BILLING HISTORY ───────────────────────────────────────────── */}
         <TabsContent value="billing" className="space-y-4">
-          <DashboardCard className="overflow-hidden">
+          <DashboardCard className="overflow-hidden max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/40">

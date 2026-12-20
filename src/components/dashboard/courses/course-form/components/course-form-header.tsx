@@ -58,7 +58,7 @@ export function CourseFormHeader({
 
         <div>
           <div className="flex flex-wrap items-start gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-foreground max-sm:leading-snug sm:text-3xl">
               {currentStep === 2 && title.trim()
                 ? title
                 : initialCourseId

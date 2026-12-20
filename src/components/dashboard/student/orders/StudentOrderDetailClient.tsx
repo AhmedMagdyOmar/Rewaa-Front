@@ -222,7 +222,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
   };
 
   return (
-    <div className="space-y-6 w-full max-w-5xl mx-auto py-4">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-5xl mx-auto max-sm:pt-0 py-4">
       {/* Top Breadcrumb & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
@@ -239,8 +239,11 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
           </Button>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              {t("title")} {order.order_number || `#${order.id}`}
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">
+              {t("title")}{" "}
+              <span className="max-sm:block max-sm:pt-1 max-sm:font-mono max-sm:text-sm max-sm:font-semibold max-sm:tracking-normal max-sm:text-muted-foreground">
+                {order.order_number || `#${order.id}`}
+              </span>
             </h1>
             {getStatusBadge(order.status)}
           </div>
@@ -262,11 +265,12 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
       </div>
 
       {/* Main Grid: Left = Items & Payment Flow, Right = Order Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left Column: Items & Payment Options */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+        {/* Phones/tablets: items → summary → payment (the columns interleave). */}
+        <div className="lg:col-span-7 xl:col-span-8 lg:space-y-6 max-lg:contents">
           {/* Order Items Card */}
-          <Card className="border-border/60">
+          <Card className="border-border/60 max-lg:order-1">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <BookOpen className="size-4 text-primary" />
@@ -280,7 +284,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                   className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/30 border border-border/40"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm text-foreground truncate">
+                    <p className="font-medium text-sm text-foreground truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                       {resolveTranslation(item.course_title) || t("courseFallback")}
                     </p>
                   </div>
@@ -294,7 +298,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
           {/* Rejection Alert Notice if last payment was rejected and order is awaiting payment */}
           {isPending && latestPayment?.status === "rejected" && (
-            <Card className="border-destructive/30 bg-destructive/5">
+            <Card className="border-destructive/30 bg-destructive/5 max-lg:order-2">
               <CardContent className="p-5 sm:p-6 space-y-3">
                 <div className="flex items-center gap-2.5 text-destructive">
                   <XCircle className="size-5 shrink-0" />
@@ -320,7 +324,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
           {/* Checkout & Payment Area (Only when order is awaiting payment) */}
           {isPending && (
-            <div className="space-y-4">
+            <div className="space-y-4 max-lg:order-4">
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-foreground">{t("paymentMethod")}</h2>
                 <p className="text-xs text-muted-foreground">{t("paymentMethodSubtitle")}</p>
@@ -354,7 +358,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
           {/* Under Review Notice */}
           {isUnderReview && (
-            <Card className="border-blue-500/30 bg-blue-500/5">
+            <Card className="border-blue-500/30 bg-blue-500/5 max-lg:order-4">
               <CardContent className="p-6 space-y-3">
                 <div className="flex items-center gap-3 text-blue-600">
                   <RefreshCw className="size-6 animate-spin shrink-0" />
@@ -369,7 +373,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
           {/* Paid Notice with Course Links */}
           {isPaid && (
-            <Card className="border-emerald-500/30 bg-emerald-500/5">
+            <Card className="border-emerald-500/30 bg-emerald-500/5 max-lg:order-4">
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-3 text-emerald-600">
                   <CheckCircle2 className="size-6 shrink-0" />
@@ -405,7 +409,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
           {/* Payment History Table */}
           {order.payments && order.payments.length > 0 && (
-            <Card className="border-border/60">
+            <Card className="border-border/60 max-lg:order-5">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <FileCheck className="size-4 text-primary" />
@@ -496,8 +500,8 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
         </div>
 
         {/* Right Column: Order Summary */}
-        <div className="lg:col-span-5 xl:col-span-4 space-y-4">
-          <Card className="border-border/60 sticky top-20 shadow-xs">
+        <div className="lg:col-span-5 xl:col-span-4 space-y-4 max-lg:order-3">
+          <Card className="border-border/60 lg:sticky lg:top-20 shadow-xs">
             <CardHeader className="pb-3 border-b border-border/50">
               <CardTitle className="text-base font-semibold">{t("summaryTitle")}</CardTitle>
             </CardHeader>

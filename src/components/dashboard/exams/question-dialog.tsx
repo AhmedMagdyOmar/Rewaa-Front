@@ -241,9 +241,9 @@ export function QuestionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden w-full">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden w-full max-lg:grid-cols-1 max-md:max-w-[calc(100%-2rem)] max-sm:max-h-[90dvh] max-sm:max-w-[calc(100%-1.5rem)]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl font-bold">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold max-sm:text-lg max-sm:pe-8">
             <Sparkles className="size-5 text-primary" />
             {initialQuestion ? t("editQuestionTitle") : t("addQuestionTitle")}
           </DialogTitle>
@@ -281,7 +281,7 @@ export function QuestionDialog({
         ) : (
           <div className="space-y-5 py-2">
             {/* 1. Target Section Selector */}
-            <div className="flex flex-col gap-2 p-4 rounded-xl border bg-muted/20">
+            <div className="flex flex-col gap-2 p-4 rounded-xl border bg-muted/20 max-sm:p-3">
               <label htmlFor="bank-target-sec" className="text-sm font-semibold text-foreground">
                 {t("targetSection")} <span className="text-destructive">*</span>
               </label>
@@ -310,9 +310,9 @@ export function QuestionDialog({
             </div>
 
             {/* 2. Search and Filters Toolbar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-muted/20 p-4 rounded-xl border">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-muted/20 p-4 rounded-xl border max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5 max-sm:p-3">
               {/* Search Box */}
-              <div className="relative flex-1">
+              <div className="relative flex-1 max-sm:col-span-2">
                 <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder={t("bank.searchPlaceholder")}
@@ -354,7 +354,7 @@ export function QuestionDialog({
               </div>
 
               {/* Classification Filter (Multi-select Dropdown) */}
-              <div className="w-full sm:w-44 shrink-0">
+              <div className="w-full sm:w-44 shrink-0 max-sm:col-span-2">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -497,7 +497,7 @@ export function QuestionDialog({
                       key={bq.id}
                       onClick={() => toggleQuestionSelection(idStr)}
                       className={cn(
-                        "flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all",
+                        "flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all max-sm:p-3",
                         isSelected
                           ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                           : "border-border bg-card hover:bg-muted/40",
@@ -571,7 +571,7 @@ export function QuestionDialog({
                 type="button"
                 onClick={handleSaveBankQuestions}
                 disabled={selectedQuestionIds.length === 0 || !bankSectionId || isSubmittingBank}
-                className="gap-2 font-semibold min-w-36"
+                className="gap-2 font-semibold min-w-36 max-sm:h-11"
               >
                 {isSubmittingBank ? (
                   <>

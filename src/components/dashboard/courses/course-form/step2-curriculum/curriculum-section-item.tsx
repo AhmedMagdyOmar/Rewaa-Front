@@ -49,14 +49,16 @@ export function CurriculumSectionItem({
   const secPublishStatus = section.status || (section.isDraft ? "draft" : "published");
 
   return (
-    <div className="border rounded-xl p-4 bg-muted/20 space-y-3">
+    <div className="border rounded-xl p-4 max-sm:p-3 bg-muted/20 space-y-3">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-semibold text-foreground text-base">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="size-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold shrink-0">
             {index + 1}
           </span>
-          <span className="text-sm sm:text-base font-semibold">{section.title}</span>
+          <span className="text-sm sm:text-base font-semibold max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[calc(100%-2.125rem)] max-sm:leading-snug">
+            {section.title}
+          </span>
 
           {/* Publish Status Badge */}
           <Badge
@@ -165,7 +167,7 @@ export function CurriculumSectionItem({
 
       {/* Section Lessons & Linked Exam */}
       {section.lessons.length > 0 || (section.isLinkedToExam && section.linkedExamId) ? (
-        <div className="pl-6 rtl:pl-0 rtl:pr-6 space-y-2 border-l rtl:border-l-0 rtl:border-r border-border">
+        <div className="ps-6 max-sm:ps-3 space-y-2 border-s border-border">
           {section.lessons.map((les, lIdx) => (
             <div
               key={les.id}
@@ -177,7 +179,7 @@ export function CurriculumSectionItem({
                 ) : (
                   <VideoIcon className="size-4 text-primary shrink-0" />
                 )}
-                <span className="font-semibold text-foreground">
+                <span className="font-semibold text-foreground max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[calc(100%-1.625rem)] max-sm:leading-snug">
                   {lIdx + 1}. {les.title}
                 </span>
 
@@ -303,7 +305,7 @@ export function CurriculumSectionItem({
           )}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground italic pl-6 rtl:pl-0 rtl:pr-6">
+        <p className="text-xs text-muted-foreground italic ps-6 max-sm:ps-3">
           {t("step2.noLessons")}
         </p>
       )}

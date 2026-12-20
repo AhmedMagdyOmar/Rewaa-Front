@@ -56,9 +56,9 @@ export function QuestionsView({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* 4 Action buttons at top */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-sm:gap-2">
         {topButtons.map((btn) => {
           const Icon = btn.icon;
           const isActive = mgr.activeDialog === btn.key;
@@ -76,7 +76,7 @@ export function QuestionsView({
                 }
               }}
               className={cn(
-                "py-3.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2.5 border shadow-2xs group cursor-pointer",
+                "py-3.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2.5 border shadow-2xs group cursor-pointer max-sm:min-h-12 max-sm:gap-2 max-sm:px-3 max-sm:py-2.5",
                 isActive
                   ? "bg-primary text-white border-primary shadow-xs"
                   : "bg-card text-primary border-input hover:bg-primary hover:text-white hover:border-primary",
@@ -123,8 +123,14 @@ export function QuestionsView({
       </FormSectionCard>
 
       {/* Step 2 Bottom Actions */}
-      <div className="flex items-center justify-between pt-2 border-t border-border/60">
-        <Button variant="outline" type="button" onClick={onBackToStep1} disabled={mgr.isSubmitting}>
+      <div className="flex items-center justify-between pt-2 border-t border-border/60 max-sm:gap-2.5 max-sm:pt-4">
+        <Button
+          variant="outline"
+          type="button"
+          onClick={onBackToStep1}
+          disabled={mgr.isSubmitting}
+          className="max-sm:h-11 max-sm:flex-1"
+        >
           {tForm("actions.backToStep1")}
         </Button>
 
@@ -132,7 +138,7 @@ export function QuestionsView({
           type="button"
           onClick={onFinish}
           disabled={mgr.isSubmitting}
-          className="gap-2 font-semibold"
+          className="gap-2 font-semibold max-sm:h-11 max-sm:flex-[1.4]"
         >
           <CheckCircle2 className="size-4" />
           <span>{isEditing ? tForm("actions.saveChanges") : tForm("actions.createExam")}</span>

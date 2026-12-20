@@ -205,7 +205,7 @@ export function StudentProfileClient() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-w-4xl mx-auto pb-12 max-sm:space-y-5 max-sm:pb-4">
       {/* Header Row with Standardized Round Back Button */}
       <div className="flex items-center gap-3">
         <Button
@@ -221,7 +221,7 @@ export function StudentProfileClient() {
         </Button>
 
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">{t("subtitle")}</p>
@@ -229,7 +229,7 @@ export function StudentProfileClient() {
       </div>
 
       {/* Main Profile Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 max-sm:space-y-4">
         {errorMsg && (
           <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-semibold">
             {errorMsg}
@@ -475,19 +475,19 @@ export function StudentProfileClient() {
         </FormSectionCard>
 
         {/* Action Buttons Bar */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60 max-sm:grid max-sm:grid-cols-2">
           <Button
             type="button"
             variant="outline"
             onClick={handleReset}
             disabled={isSubmitting}
-            className="gap-1.5"
+            className="gap-1.5 max-sm:h-11"
           >
             <RotateCcw className="size-4" />
             <span>{t("resetChanges")}</span>
           </Button>
 
-          <Button type="submit" disabled={isSubmitting} className="gap-1.5 min-w-32">
+          <Button type="submit" disabled={isSubmitting} className="gap-1.5 min-w-32 max-sm:h-11">
             {isSubmitting ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (

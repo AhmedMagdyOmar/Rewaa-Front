@@ -18,14 +18,14 @@ export function ExamFormHeader({ currentStep, title, mode }: ExamFormHeaderProps
 
   return (
     <div className="flex items-center justify-between gap-4 flex-wrap">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
           <Link href={`/${locale}/dashboard/exams`}>
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug max-sm:line-clamp-3">
             {currentStep === 2 && title.trim()
               ? title
               : mode === "create"

@@ -208,9 +208,9 @@ export function ImportFromExamsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden max-md:max-w-[calc(100%-2rem)] max-sm:max-h-[90dvh] max-sm:max-w-[calc(100%-1.5rem)]">
         {/* Header */}
-        <DialogHeader className="p-6 pb-4 border-b border-border">
+        <DialogHeader className="p-6 pb-4 border-b border-border max-sm:p-4 max-sm:pe-10">
           <div className="flex items-center gap-2.5 text-primary mb-1">
             <div className="p-2 rounded-lg bg-primary/10">
               <Import className="size-5" />
@@ -225,7 +225,7 @@ export function ImportFromExamsDialog({
         </DialogHeader>
 
         {/* Scrollable Content Body */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1 max-h-[calc(90vh-140px)]">
+        <div className="p-6 space-y-6 overflow-y-auto flex-1 max-h-[calc(90vh-140px)] max-sm:max-h-none max-sm:min-h-0 max-sm:space-y-5 max-sm:p-4">
           {/* Step 1: Select Source Exam */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
@@ -279,7 +279,7 @@ export function ImportFromExamsDialog({
             </div>
           ) : selectedExam ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-1">
                 <Label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                   <Layers className="size-4 text-primary" />
                   <span>{t("selectSectionsLabel")}</span>
@@ -386,8 +386,8 @@ export function ImportFromExamsDialog({
                         className="border border-border/80 rounded-xl overflow-hidden bg-card"
                       >
                         {/* Section Header Accordion Bar */}
-                        <div className="p-3.5 bg-muted/40 flex items-center justify-between gap-3 border-b border-border/60">
-                          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="p-3.5 bg-muted/40 flex items-center justify-between gap-3 border-b border-border/60 max-sm:flex-wrap max-sm:gap-2 max-sm:p-3">
+                          <div className="flex items-center gap-2.5 flex-1 min-w-0 max-sm:basis-full">
                             <button
                               type="button"
                               onClick={() => toggleExpandSection(sec.id)}
@@ -402,7 +402,7 @@ export function ImportFromExamsDialog({
                             <span className="size-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
                               {sIdx + 1}
                             </span>
-                            <span className="font-semibold text-sm text-foreground truncate">
+                            <span className="font-semibold text-sm text-foreground truncate max-sm:min-w-0 max-sm:flex-1">
                               {sec.title}
                             </span>
                             <Badge
@@ -420,7 +420,7 @@ export function ImportFromExamsDialog({
                               variant="ghost"
                               size="sm"
                               onClick={() => toggleAllQuestionsInSection(sec)}
-                              className="h-7 px-2 text-xs text-primary hover:bg-primary/10 shrink-0"
+                              className="h-7 px-2 text-xs text-primary hover:bg-primary/10 shrink-0 max-sm:ms-auto"
                             >
                               {isAllSelected ? t("deselectAllQuestions") : t("selectAllQuestions")}
                             </Button>
@@ -449,13 +449,13 @@ export function ImportFromExamsDialog({
                                         : "bg-background/50 border-border/60 opacity-60 hover:opacity-100",
                                     )}
                                   >
-                                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                                    <div className="flex items-center gap-2.5 flex-1 min-w-0 max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1.5">
                                       <Checkbox
                                         checked={isQSelected}
                                         onCheckedChange={() => toggleQuestion(sec.id, q.id)}
                                         onClick={(e) => e.stopPropagation()}
                                       />
-                                      <span className="font-medium text-foreground truncate">
+                                      <span className="font-medium text-foreground truncate max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[calc(100%-2rem)] max-sm:whitespace-normal max-sm:line-clamp-2">
                                         <span className="text-muted-foreground me-1">
                                           {qIdx + 1}.
                                         </span>
@@ -491,7 +491,7 @@ export function ImportFromExamsDialog({
         </div>
 
         {/* Footer */}
-        <DialogFooter className="pe-8 pt-4 pb-8 border-t border-border bg-muted/20 gap-2 flex items-center justify-between">
+        <DialogFooter className="pe-8 pt-4 pb-8 border-t border-border bg-muted/20 gap-2 flex items-center justify-between max-sm:m-0 max-sm:items-stretch max-sm:p-4">
           <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
@@ -499,7 +499,7 @@ export function ImportFromExamsDialog({
             type="button"
             onClick={handleImportSubmit}
             disabled={!selectedExam || selectedSectionIds.length === 0}
-            className="gap-2 font-semibold"
+            className="gap-2 font-semibold max-sm:h-11"
           >
             <Import className="size-4" />
             <span>{t("importAction", { count: selectedSectionIds.length })}</span>

@@ -459,7 +459,6 @@ export function StudentForm({
             onValueChange={(val) => handleChange("state", val)}
             governorates={governorates}
             countryId={formData.country}
-            required
           />
 
           {/* Grade Level */}
@@ -475,18 +474,28 @@ export function StudentForm({
       </FormSectionCard>
 
       {/* Action Buttons Bar */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
-        <Button type="button" variant="outline" onClick={onCancel}>
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60 max-sm:flex-wrap max-sm:gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="max-sm:h-10 max-sm:flex-1"
+        >
           {tForm("cancel")}
         </Button>
 
         {onSaveDraft && (
-          <Button type="button" variant="secondary" onClick={handleDraftClick}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDraftClick}
+            className="max-sm:h-10 max-sm:flex-1"
+          >
             {tForm("saveDraft")}
           </Button>
         )}
 
-        <Button type="submit">
+        <Button type="submit" className="max-sm:order-first max-sm:h-11 max-sm:w-full">
           {submitLabel || (isEditing ? tForm("saveChanges") : tForm("createStudent"))}
         </Button>
       </div>

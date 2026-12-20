@@ -101,7 +101,7 @@ export function BillingPivotTable({
             </span>
           </div>
         ) : (
-          <table className="w-full text-xs text-start border-collapse">
+          <table data-mobile-table="scroll" className="w-full text-xs text-start border-collapse">
             <thead>
               <tr className="bg-muted/50 border-b border-border/80">
                 <th className="p-3 text-start font-bold text-foreground min-w-25 sticky inset-s-0 bg-muted/90 backdrop-blur-xs">

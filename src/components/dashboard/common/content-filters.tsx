@@ -96,12 +96,12 @@ export function ContentFilters<TTab extends string = string, TSort extends strin
         />
 
         {/* Tab Selector */}
-        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto">
+        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto max-lg:empty:hidden max-sm:w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => onTabChange(tab.value)}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer max-sm:flex-1 max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-2.5 ${
                 activeTab === tab.value
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"

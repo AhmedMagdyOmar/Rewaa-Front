@@ -31,7 +31,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
   const tForm = useTranslations("exams.form");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* ── 1. Basic Information ─────────────────────────────────────────── */}
       <FormSectionCard
         title={tForm("sections.basicInfo")}
@@ -71,7 +71,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
         icon={GraduationCap}
         contentClassName="space-y-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <GradeSelect
             value={form.grade}
             onValueChange={form.handleGradeChange}
@@ -91,7 +91,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <TeacherSelect
             value={form.teacherName}
             onValueChange={form.setTeacherName}
@@ -132,7 +132,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
         icon={Settings}
         contentClassName="space-y-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="tries-allowed-input" className="text-sm font-medium text-foreground">
               {tForm("fields.triesAllowed")}
@@ -160,7 +160,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
             <Label
               htmlFor="passing-percentage-input"
@@ -266,7 +266,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
           type="button"
           onClick={form.handleProceedToStep2}
           disabled={form.isSubmitting}
-          className="gap-2 font-semibold px-6"
+          className="gap-2 font-semibold px-6 max-sm:h-11 max-sm:w-full"
         >
           <span>{tForm("actions.nextStep")}</span>
         </Button>

@@ -436,7 +436,7 @@ export function GovernoratesClient() {
   const isLoading = isStatsLoading || isStudentsLoading || isOptionsLoading;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 1: PAGE HEADER & STANDARDIZED BACK BUTTON
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -448,7 +448,7 @@ export function GovernoratesClient() {
             </Link>
           </Button>
           <div className="flex flex-col gap-0.5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-2xl max-sm:text-xl sm:text-3xl font-bold tracking-tight text-foreground">
               {t("title")}
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">{t("description")}</p>
@@ -473,9 +473,9 @@ export function GovernoratesClient() {
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 2: 4 SUMMARY STAT CARDS
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-3">
         {/* Total Students */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalStudents")}
@@ -484,8 +484,8 @@ export function GovernoratesClient() {
               <Users className="size-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-foreground">
+          <div className="mt-3 flex items-baseline gap-2 max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1">
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
               {isLoading ? <Skeleton className="h-8 w-16" /> : format.number(stats.totalStudents)}
             </span>
             <span className="text-xs font-medium text-emerald-600 flex items-center gap-0.5">
@@ -496,7 +496,7 @@ export function GovernoratesClient() {
         </DashboardCard>
 
         {/* Egypt Students */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.egyptStudents")}
@@ -505,8 +505,8 @@ export function GovernoratesClient() {
               <Building2 className="size-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl font-black text-foreground">
+          <div className="mt-3 flex items-baseline justify-between max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1">
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
               {isLoading ? <Skeleton className="h-8 w-16" /> : format.number(stats.egyptStudents)}
             </span>
             <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
@@ -516,7 +516,7 @@ export function GovernoratesClient() {
         </DashboardCard>
 
         {/* International Students */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.internationalStudents")}
@@ -525,8 +525,8 @@ export function GovernoratesClient() {
               <Globe2 className="size-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl font-black text-foreground">
+          <div className="mt-3 flex items-baseline justify-between max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1">
+            <span className="text-2xl max-sm:text-xl font-black text-foreground">
               {isLoading ? (
                 <Skeleton className="h-8 w-16" />
               ) : (
@@ -540,7 +540,7 @@ export function GovernoratesClient() {
         </DashboardCard>
 
         {/* Top Governorate */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs">
+        <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.topGovernorate")}
@@ -549,8 +549,8 @@ export function GovernoratesClient() {
               <Sparkles className="size-5" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-xl font-black text-foreground truncate">
+          <div className="mt-3 flex items-baseline justify-between max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1">
+            <span className="text-xl max-sm:text-lg font-black text-foreground truncate min-w-0">
               {isLoading ? <Skeleton className="h-7 w-24" /> : stats.topGovernorateName}
             </span>
             <span className="text-xs font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full shrink-0">
@@ -563,8 +563,8 @@ export function GovernoratesClient() {
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 3: FILTERS & SEARCH TOOLBAR
       ────────────────────────────────────────────────────────────────────────────── */}
-      <DashboardCard className="p-4 border-border/80 shadow-xs">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <DashboardCard className="p-4 max-sm:p-3 border-border/80 shadow-xs">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 max-sm:gap-2.5">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
@@ -572,15 +572,15 @@ export function GovernoratesClient() {
               value={searchQuery}
               onChange={handleSearchChange}
               placeholder={t("filters.searchPlaceholder")}
-              className="ps-9 h-9 text-xs w-full"
+              className="ps-9 h-9 max-sm:h-10 text-xs w-full"
             />
           </div>
 
           {/* Filters: Country Select & Sort Select */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5">
             {/* Country Selector */}
             <Select value={selectedCountryId} onValueChange={handleCountryChange}>
-              <SelectTrigger className="h-9 text-xs w-full sm:w-44 shrink-0">
+              <SelectTrigger className="h-9 max-sm:h-10 text-xs w-full sm:w-44 shrink-0 min-w-0">
                 <div className="flex items-center gap-2">
                   <MapPin className="size-3.5 text-muted-foreground" />
                   <SelectValue placeholder={t("filters.country.label")} />
@@ -604,7 +604,7 @@ export function GovernoratesClient() {
 
             {/* Sort Selector */}
             <Select value={sortBy} onValueChange={handleSortChange}>
-              <SelectTrigger className="h-9 text-xs w-full sm:w-44 shrink-0">
+              <SelectTrigger className="h-9 max-sm:h-10 text-xs w-full sm:w-44 shrink-0 min-w-0">
                 <div className="flex items-center gap-2">
                   <ArrowUpDown className="size-3.5 text-muted-foreground" />
                   <SelectValue placeholder={t("filters.sort.label")} />
@@ -632,7 +632,7 @@ export function GovernoratesClient() {
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 4: GOVERNORATES DATA TABLE
       ────────────────────────────────────────────────────────────────────────────── */}
-      <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs">
+      <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -713,8 +713,8 @@ export function GovernoratesClient() {
 
                       {/* Share Percentage + Progress Bar */}
                       <TableCell className="text-xs">
-                        <div className="flex flex-col gap-1 max-w-36">
-                          <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <div className="flex flex-col gap-1 max-w-36 max-lg:w-full">
+                          <div className="flex items-center justify-between max-lg:gap-2 text-[11px] font-semibold">
                             <span className="text-primary">{gov.percentage}%</span>
                             <span className="text-muted-foreground text-[10px]">
                               {t("studentsCount", { count: gov.studentsCount })}
@@ -737,7 +737,7 @@ export function GovernoratesClient() {
                       </TableCell>
 
                       {/* Primary Grade Level */}
-                      <TableCell className="text-xs">
+                      <TableCell className="text-xs max-lg:col-span-2">
                         <Badge
                           variant="secondary"
                           className="text-[11px] font-normal gap-1 px-2 py-0.5"
@@ -756,7 +756,7 @@ export function GovernoratesClient() {
 
         {/* Pagination Footer */}
         {totalItems > 0 && (
-          <div className="p-4 border-t border-border/80">
+          <div className="p-4 border-t border-border/80 max-lg:mt-1 max-lg:border-t-0 max-lg:px-0">
             <ContentPagination
               currentPage={currentPage}
               totalPages={totalPages}

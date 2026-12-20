@@ -97,7 +97,7 @@ export function StudentCourseFilters({
   }, [localSearch, searchQuery, onSearchChange]);
 
   return (
-    <div className="bg-card rounded-2xl p-4 sm:p-5 border border-border/80 shadow-xs space-y-4">
+    <div className="bg-card rounded-2xl p-4 sm:p-5 border border-border/80 shadow-xs space-y-4 max-sm:space-y-3">
       {/* ────────────────────────────────────────────────────────────────────────
           Top Row: Landing-style Search Input Box
       ──────────────────────────────────────────────────────────────────────── */}
@@ -108,7 +108,7 @@ export function StudentCourseFilters({
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="w-full h-12 ps-12 pe-10 rounded-xl bg-muted/40 hover:bg-muted/60 focus:bg-background border border-border/70 focus:border-primary focus:ring-4 focus:ring-primary/10 text-foreground placeholder:text-muted-foreground text-sm sm:text-base font-medium transition-all outline-none"
+          className="w-full h-12 max-sm:h-11 ps-12 pe-10 rounded-xl bg-muted/40 hover:bg-muted/60 focus:bg-background border border-border/70 focus:border-primary focus:ring-4 focus:ring-primary/10 text-foreground placeholder:text-muted-foreground text-sm sm:text-base font-medium transition-all outline-none"
         />
         {localSearch && (
           <button
@@ -129,15 +129,15 @@ export function StudentCourseFilters({
           Bottom Row: Dropdown Filters & Sort & Reset
       ──────────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
           {/* Grade / Stage Filter */}
           {onGradeChange && grades.length > 0 && (
-            <div className="w-fit">
+            <div className="w-fit max-sm:w-full max-sm:min-w-0">
               <Select
                 value={selectedGradeId ? String(selectedGradeId) : "all"}
                 onValueChange={(val) => onGradeChange(val === "all" ? null : val)}
               >
-                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium">
+                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium max-sm:h-10 max-sm:w-full">
                   <div className="flex items-center gap-2 truncate">
                     <GraduationCap className="size-4 text-muted-foreground shrink-0" />
                     <SelectValue placeholder={t("filters.allGrades")} />
@@ -157,12 +157,12 @@ export function StudentCourseFilters({
 
           {/* Subject Filter */}
           {onSubjectChange && subjects.length > 0 && (
-            <div className="w-fit">
+            <div className="w-fit max-sm:w-full max-sm:min-w-0">
               <Select
                 value={selectedSubjectId ? String(selectedSubjectId) : "all"}
                 onValueChange={(val) => onSubjectChange(val === "all" ? null : val)}
               >
-                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium">
+                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium max-sm:h-10 max-sm:w-full">
                   <div className="flex items-center gap-2 truncate">
                     <Layers className="size-4 text-muted-foreground shrink-0" />
                     <SelectValue placeholder={t("filters.allSubjects")} />
@@ -182,12 +182,12 @@ export function StudentCourseFilters({
 
           {/* Classification / Category Filter */}
           {onCategoryChange && (
-            <div className="w-fit">
+            <div className="w-fit max-sm:w-full max-sm:min-w-0">
               <Select
                 value={selectedCategory ? String(selectedCategory) : "all"}
                 onValueChange={(val) => onCategoryChange(val === "all" ? null : val)}
               >
-                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium">
+                <SelectTrigger className="h-9.5 text-xs sm:text-sm bg-background border-border/80 rounded-xl px-3 font-medium max-sm:h-10 max-sm:w-full">
                   <div className="flex items-center gap-2 truncate">
                     <Tag className="size-4 text-muted-foreground shrink-0" />
                     <SelectValue placeholder={t("filters.allClassifications")} />
@@ -226,7 +226,7 @@ export function StudentCourseFilters({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 h-9.5 text-xs sm:text-sm rounded-xl border-border/80 font-medium px-3"
+                  className="gap-2 h-9.5 text-xs sm:text-sm rounded-xl border-border/80 font-medium px-3 max-sm:h-10 max-sm:w-full"
                 >
                   <ArrowUpDown className="size-3.5 text-muted-foreground" />
                   <span>{currentSortObj?.label || sortBy}</span>
@@ -253,7 +253,7 @@ export function StudentCourseFilters({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted text-xs sm:text-sm h-9.5 px-3 rounded-xl gap-1.5 transition-colors"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted text-xs sm:text-sm h-9.5 px-3 rounded-xl gap-1.5 transition-colors max-sm:w-full"
           >
             <X className="size-3.5" />
             <span>{t("clearFilters")}</span>

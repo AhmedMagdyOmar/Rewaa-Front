@@ -102,7 +102,7 @@ export function StudentRedeemCodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-2xl p-6 sm:p-8">
+      <DialogContent className="sm:max-w-md rounded-2xl p-6 sm:p-8 max-sm:p-5">
         {!redeemedResult ? (
           <>
             <DialogHeader className="space-y-2 text-start">
@@ -161,14 +161,14 @@ export function StudentRedeemCodeDialog({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                   disabled={redeemMutation.isPending}
-                  className="w-full sm:w-auto flex-1 rounded-xl h-11 border-border/80 font-semibold"
+                  className="w-full sm:w-auto flex-1 max-sm:flex-none rounded-xl h-11 border-border/80 font-semibold"
                 >
                   {t("close")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={redeemMutation.isPending || !code.trim()}
-                  className="w-full sm:w-auto flex-1 rounded-xl h-11 font-bold gap-2 shadow-xs"
+                  className="w-full sm:w-auto flex-1 max-sm:flex-none rounded-xl h-11 font-bold gap-2 shadow-xs"
                 >
                   {redeemMutation.isPending ? (
                     <>

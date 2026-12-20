@@ -108,12 +108,12 @@ export function StudentCoursesClient() {
   const [redeemDialogOpen, setRedeemDialogOpen] = React.useState(false);
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6 w-full max-sm:space-y-5">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-sm:gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
               {t("title")}
             </h1>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -123,18 +123,22 @@ export function StudentCoursesClient() {
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 flex-wrap">
+        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
           <Button
             variant="outline"
             size="default"
             onClick={() => setRedeemDialogOpen(true)}
-            className="gap-2 border-border/80 font-semibold"
+            className="gap-2 border-border/80 font-semibold max-sm:h-10 max-sm:w-full"
           >
             <KeyRound className="size-4 text-primary" />
             <span>{tRedeem("button")}</span>
           </Button>
 
-          <Button asChild size="default" className="gap-2 shadow-xs font-semibold">
+          <Button
+            asChild
+            size="default"
+            className="gap-2 shadow-xs font-semibold max-sm:h-10 max-sm:w-full"
+          >
             <Link href="/student-dashboard/courses/explore">
               <Compass className="size-4" />
               <span>{t("exploreAll")}</span>
@@ -158,7 +162,7 @@ export function StudentCoursesClient() {
 
       {/* Courses List */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-sm:gap-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div
               key={index}
@@ -178,19 +182,19 @@ export function StudentCoursesClient() {
           ))}
         </div>
       ) : isInitialEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{tEnrolled("title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{tEnrolled("empty")}</p>
         </div>
       ) : isSearchEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{t("empty.title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{t("empty.description")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-sm:gap-4">
           {courses.map((course, idx) => (
             <StudentEnrolledCourseCard
               key={course.course_id ?? course.enrollment_id ?? course.id ?? `course-${idx}`}
