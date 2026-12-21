@@ -237,6 +237,7 @@ export function StudentOrdersClient() {
                     </div>
 
                     <p
+                      dir="auto"
                       className="text-sm font-medium text-foreground/90 truncate max-md:line-clamp-2 max-md:whitespace-normal max-md:leading-relaxed"
                       title={courseTitles}
                     >

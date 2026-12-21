@@ -682,7 +682,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
                       </div>
 
                       <div>
-                        <h4 className="font-bold text-foreground text-base line-clamp-1">
+                        <h4 dir="auto" className="font-bold text-foreground text-base line-clamp-1">
                           {course.title}
                         </h4>
                         {course.teacherName && (
@@ -764,7 +764,7 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
                     </div>
 
                     <div>
-                      <h4 className="font-bold text-foreground text-sm line-clamp-1">
+                      <h4 dir="auto" className="font-bold text-foreground text-sm line-clamp-1">
                         {exam.title}
                       </h4>
                       {exam.courseTitle && (
@@ -860,7 +860,10 @@ export function StudentDetailsClient({ studentId }: StudentDetailsClientProps) {
                           <TableCell className="text-xs text-muted-foreground">
                             {formatDate(tx.createdAt, locale)}
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground max-w-50 truncate">
+                          <TableCell
+                            dir="auto"
+                            className="text-xs text-muted-foreground max-w-50 truncate"
+                          >
                             {tx.notes || "-"}
                           </TableCell>
                           <TableCell className="text-end">

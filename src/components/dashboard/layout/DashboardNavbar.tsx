@@ -14,16 +14,17 @@ import {
 } from "@/hooks/use-auth-queries";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
 import { UserProfile } from "@/types/auth";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { NavbarLinks } from "./NavbarLinks";
 import { NotificationsPopover } from "./NotificationsPopover";
 import { ProfileDropdown } from "./ProfileDropdown";
 
 export interface NavLinkItem {
   label: string;
   href: string;
+  isExternal?: boolean;
   /** Visible when the user holds ANY of these authorities (same rule as the sidebar). */
   permissions?: readonly string[];
 }
@@ -152,7 +153,8 @@ export function DashboardNavbar({
     >
       <div className="container mx-auto flex h-14 items-center justify-between px-4 md:px-8 lg:h-16">
         {/* Brand Logo & Main Nav Links */}
-        <div className="flex min-w-0 items-center gap-4 md:gap-8">
+        {/* Grows only on desktop, where it holds the links; on phones/tablets the search stays centred. */}
+        <div className="flex items-center gap-4 md:gap-8 lg:flex-1">
           <Link
             href={primaryHref}
             className="flex items-center text-primary hover:text-primary/90 transition-colors"
@@ -161,48 +163,17 @@ export function DashboardNavbar({
           </Link>
           <Separator className="max-lg:hidden h-8 my-auto" orientation="vertical" />
 
-          {/* Navigation Links (desktop only: phones/tablets use the bottom tab bar) */}
+          {/* Navigation Links (desktop only: phones/tablets use the bottom tab bar).
+              Links that do not fit move into a "More" menu instead of running into the search. */}
           {visibleLinks.length > 0 && (
-            <nav className="hidden lg:flex items-center gap-1 md:gap-2 h-16">
-              {visibleLinks.map((link) => {
-                const isExternal =
-                  (link as { isExternal?: boolean }).isExternal || link.href.startsWith("http");
-                const isActive = pathname === link.href;
-                const linkClass = cn(
-                  "relative flex items-center h-full px-3 text-sm font-medium transition-colors border-b-2 hover:border-primary hover:text-primary",
-                  isActive
-                    ? "border-primary text-primary font-semibold"
-                    : "border-transparent text-muted-foreground",
-                );
-
-                if (isExternal) {
-                  return (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={linkClass}
-                    >
-                      {getNavLabel(link.label)}
-                    </a>
-                  );
-                }
-
-                return (
-                  <Link key={link.href} href={link.href} className={linkClass}>
-                    {getNavLabel(link.label)}
-                  </Link>
-                );
-              })}
-            </nav>
+            <NavbarLinks links={visibleLinks} pathname={pathname} getLabel={getNavLabel} />
           )}
         </div>
 
         {/* Center Content (e.g., Search Bar) */}
         {/* On phones it stretches to fill the space between the logo and the icons. */}
         {centerContent && (
-          <div className="app-header-actions mx-2 flex items-center max-sm:mx-2.5 max-sm:min-w-0 max-sm:flex-1">
+          <div className="app-header-actions mx-2 flex min-w-0 items-center max-sm:mx-2.5 max-sm:flex-1">
             {centerContent}
           </div>
         )}

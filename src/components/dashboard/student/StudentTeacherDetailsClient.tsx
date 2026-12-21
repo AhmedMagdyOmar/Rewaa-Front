@@ -176,7 +176,10 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
             </Link>
           </Button>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground max-sm:line-clamp-2">
+            <h1
+              dir="auto"
+              className="text-xl sm:text-2xl font-bold tracking-tight text-foreground max-sm:line-clamp-2"
+            >
               {teacher?.full_name || t("coursesTitle")}
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground max-sm:hidden">

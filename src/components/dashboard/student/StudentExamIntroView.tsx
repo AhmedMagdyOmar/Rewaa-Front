@@ -281,7 +281,10 @@ export function StudentExamIntroView({
                     <BookOpen className="size-3.5 text-primary" />
                     {tGlobal("sidebar.sourceCourse")}
                   </span>
-                  <span className="font-semibold text-foreground truncate max-w-40 max-sm:max-w-[55%]">
+                  <span
+                    dir="auto"
+                    className="font-semibold text-foreground truncate max-w-40 max-sm:max-w-[55%]"
+                  >
                     {courseTitleStr}
                   </span>
                 </div>

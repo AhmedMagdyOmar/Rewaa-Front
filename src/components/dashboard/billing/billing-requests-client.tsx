@@ -594,6 +594,7 @@ export function BillingRequestsClient() {
                       </TableCell>
 
                       <TableCell
+                        dir="auto"
                         className="text-xs font-medium text-foreground max-w-50 truncate max-lg:col-span-full"
                         title={courseTitle}
                       >

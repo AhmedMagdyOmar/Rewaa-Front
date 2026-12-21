@@ -123,12 +123,13 @@ export function StudentCoursesClient() {
           <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
+        {/* Phones: side by side when both labels fit, otherwise each button takes a full row. */}
+        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:gap-2">
           <Button
             variant="outline"
             size="default"
             onClick={() => setRedeemDialogOpen(true)}
-            className="gap-2 border-border/80 font-semibold max-sm:h-10 max-sm:w-full"
+            className="gap-2 border-border/80 font-semibold max-sm:h-10 max-sm:flex-auto max-sm:px-3"
           >
             <KeyRound className="size-4 text-primary" />
             <span>{tRedeem("button")}</span>
@@ -137,7 +138,7 @@ export function StudentCoursesClient() {
           <Button
             asChild
             size="default"
-            className="gap-2 shadow-xs font-semibold max-sm:h-10 max-sm:w-full"
+            className="gap-2 shadow-xs font-semibold max-sm:h-10 max-sm:flex-auto max-sm:px-3"
           >
             <Link href="/student-dashboard/courses/explore">
               <Compass className="size-4" />

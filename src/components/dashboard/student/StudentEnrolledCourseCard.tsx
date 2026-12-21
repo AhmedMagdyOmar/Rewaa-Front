@@ -162,6 +162,7 @@ export function StudentEnrolledCourseCard({
 
           <div className="flex flex-col gap-2.5 flex-1 min-w-0">
             <Link
+              dir="auto"
               href={courseTargetUrl}
               className="text-base sm:text-lg font-bold text-foreground hover:text-primary transition-colors line-clamp-2 leading-snug"
             >
@@ -185,7 +186,10 @@ export function StudentEnrolledCourseCard({
                       <User className="size-3.5 text-muted-foreground" />
                     )}
                   </div>
-                  <span className="font-medium text-foreground truncate max-w-35 sm:max-w-50">
+                  <span
+                    dir="auto"
+                    className="font-medium text-foreground truncate max-w-35 sm:max-w-50"
+                  >
                     {instructorName}
                   </span>
                 </div>
@@ -300,7 +304,10 @@ export function StudentEnrolledCourseCard({
         {/* Course Title */}
         <div className="flex items-start gap-1.5 mb-2 group-hover:text-primary transition-colors">
           <Link href={courseTargetUrl} className="block w-full">
-            <h3 className="font-bold text-foreground line-clamp-2 text-base leading-snug">
+            <h3
+              dir="auto"
+              className="font-bold text-foreground line-clamp-2 text-base leading-snug"
+            >
               {title}
             </h3>
           </Link>
@@ -334,7 +341,10 @@ export function StudentEnrolledCourseCard({
                     <User className="size-3 text-primary/70" />
                   )}
                 </div>
-                <span className="font-medium truncate text-foreground/80 group-hover/teacher:text-primary group-hover/teacher:underline">
+                <span
+                  dir="auto"
+                  className="font-medium truncate text-foreground/80 group-hover/teacher:text-primary group-hover/teacher:underline"
+                >
                   {instructorName}
                 </span>
               </Link>
@@ -353,7 +363,9 @@ export function StudentEnrolledCourseCard({
                     <User className="size-3 text-primary/70" />
                   )}
                 </div>
-                <span className="font-medium truncate text-foreground/80">{instructorName}</span>
+                <span className="font-medium truncate text-foreground/80" dir="auto">
+                  {instructorName}
+                </span>
               </div>
             )}
           </div>

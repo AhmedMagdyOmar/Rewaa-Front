@@ -4,7 +4,18 @@
 import { Link, useRouter } from "@/i18n/routing";
 import { PRIVACY_POLICY_URL, TERMS_URL } from "@/lib/legal-links";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Loader2,
+  LockKeyhole,
+  type LucideIcon,
+  Phone,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -42,6 +53,29 @@ interface FormState {
   educational_stage_id: string;
   password: string;
   password_confirmation: string;
+}
+
+/** A titled group of fields, so the long form reads as a few short steps. */
+function FormSection({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-border/60 bg-muted/15 p-3.5 sm:p-4">
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Icon className="size-4" />
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
 }
 
 export default function StudentRegisterPage() {
@@ -280,7 +314,10 @@ export default function StudentRegisterPage() {
           </div>
         )}
 
-        <CardHeader className="text-center pb-2 pt-6 sm:pt-8">
+        <CardHeader className="items-center text-center pb-2 pt-6 sm:pt-8">
+          <span className="mx-auto mb-2 hidden size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary lg:flex">
+            <UserPlus className="size-6" />
+          </span>
           <CardTitle className="text-2xl sm:text-3xl font-bold tracking-tight">
             {t("title")}
           </CardTitle>
@@ -293,10 +330,10 @@ export default function StudentRegisterPage() {
             </Alert>
           )}
 
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} className="space-y-5">
             {/* Section 1: Personal Info */}
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormSection icon={UserRound} title={t("sections.personal")}>
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="first_name">
                     {t("firstNameLabel")} <span className="text-destructive">*</span>
@@ -355,10 +392,38 @@ export default function StudentRegisterPage() {
                   )}
                 </div>
               </div>
-            </div>
+              <div className="space-y-1.5">
+                <Label>{t("genderLabel")}</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    type="button"
+                    variant={formData.gender === "male" ? "default" : "outline"}
+                    className={`w-full justify-center h-11 rounded-xl ${
+                      formData.gender === "male" ? "shadow-sm font-semibold" : ""
+                    }`}
+                    onClick={() => handleChange("gender", "male")}
+                  >
+                    {t("male")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={formData.gender === "female" ? "default" : "outline"}
+                    className={`w-full justify-center h-11 rounded-xl ${
+                      formData.gender === "female" ? "shadow-sm font-semibold" : ""
+                    }`}
+                    onClick={() => handleChange("gender", "female")}
+                  >
+                    {t("female")}
+                  </Button>
+                </div>
+                {fieldErrors.gender && (
+                  <p className="text-xs text-destructive">{fieldErrors.gender}</p>
+                )}
+              </div>
+            </FormSection>
 
-            {/* Section 2: Contact Details & Gender */}
-            <div className="space-y-3">
+            {/* Section 2: Contact Details */}
+            <FormSection icon={Phone} title={t("sections.contact")}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="phone">
@@ -399,40 +464,11 @@ export default function StudentRegisterPage() {
                     <p className="text-xs text-destructive">{fieldErrors.guardian_phone}</p>
                   )}
                 </div>
-
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>{t("genderLabel")}</Label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      type="button"
-                      variant={formData.gender === "male" ? "default" : "outline"}
-                      className={`w-full justify-center h-9 ${
-                        formData.gender === "male" ? "shadow-sm font-semibold" : ""
-                      }`}
-                      onClick={() => handleChange("gender", "male")}
-                    >
-                      {t("male")}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={formData.gender === "female" ? "default" : "outline"}
-                      className={`w-full justify-center h-9 ${
-                        formData.gender === "female" ? "shadow-sm font-semibold" : ""
-                      }`}
-                      onClick={() => handleChange("gender", "female")}
-                    >
-                      {t("female")}
-                    </Button>
-                  </div>
-                  {fieldErrors.gender && (
-                    <p className="text-xs text-destructive">{fieldErrors.gender}</p>
-                  )}
-                </div>
               </div>
-            </div>
+            </FormSection>
 
             {/* Section 3: Academic Stage & Location */}
-            <div className="space-y-3">
+            <FormSection icon={GraduationCap} title={t("sections.study")}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Governorate */}
                 <div className="space-y-1.5">
@@ -492,10 +528,10 @@ export default function StudentRegisterPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </FormSection>
 
             {/* Section 4: Password & Security */}
-            <div className="space-y-3">
+            <FormSection icon={LockKeyhole} title={t("sections.security")}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="password">
@@ -557,7 +593,7 @@ export default function StudentRegisterPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </FormSection>
 
             {/* Terms notice */}
             <p className="text-xs text-muted-foreground text-center leading-relaxed">

@@ -438,6 +438,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
                       <td className="px-4 py-3 min-w-64 max-w-md">
                         <div className="space-y-1">
                           <button
+                            dir="auto"
                             onClick={() => setViewComplaint(complaint)}
                             className="font-semibold text-foreground hover:text-primary transition-colors text-start cursor-pointer line-clamp-2 block text-xs"
                           >

@@ -401,11 +401,17 @@ export function ManageQuestionsClient() {
                       {/* Question Name & Content preview */}
                       <td className="px-4 py-3 max-w-xs">
                         <div className="flex flex-col gap-0.5 max-lg:w-full max-lg:min-w-0">
-                          <span className="font-semibold text-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2">
+                          <span
+                            dir="auto"
+                            className="font-semibold text-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2"
+                          >
                             {qTitle}
                           </span>
                           {qBody && (
-                            <span className="text-xs text-muted-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2 max-lg:font-normal">
+                            <span
+                              dir="auto"
+                              className="text-xs text-muted-foreground truncate max-lg:whitespace-normal max-lg:line-clamp-2 max-lg:font-normal"
+                            >
                               {toPlainText(qBody)}
                             </span>
                           )}

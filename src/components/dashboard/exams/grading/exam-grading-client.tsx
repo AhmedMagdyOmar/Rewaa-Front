@@ -277,9 +277,13 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-foreground truncate">{studentName}</h3>
+            <h3 className="text-sm font-bold text-foreground truncate" dir="auto">
+              {studentName}
+            </h3>
             {attempt.student?.email && (
-              <p className="text-xs text-muted-foreground truncate">{attempt.student.email}</p>
+              <p className="text-xs text-muted-foreground truncate" dir="auto">
+                {attempt.student.email}
+              </p>
             )}
             {attempt.student?.phone && (
               <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
@@ -629,7 +633,9 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                                   <span className="size-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 bg-muted border border-border/80 text-foreground/80">
                                     {letter}
                                   </span>
-                                  <span className="truncate">{optText}</span>
+                                  <span dir="auto" className="truncate">
+                                    {optText}
+                                  </span>
                                 </div>
                                 {isSelected && (
                                   <Badge variant="secondary" className="text-[10px]">

@@ -70,7 +70,10 @@ export function StudentCourseMainView({
             <div className="min-w-0">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground line-clamp-1 max-sm:line-clamp-2 cursor-default">
+                  <h1
+                    dir="auto"
+                    className="text-xl sm:text-2xl font-bold tracking-tight text-foreground line-clamp-1 max-sm:line-clamp-2 cursor-default"
+                  >
                     {title}
                   </h1>
                 </TooltipTrigger>
@@ -136,7 +139,10 @@ export function StudentCourseMainView({
               </div>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-white line-clamp-2 cursor-default">
+                  <h2
+                    dir="auto"
+                    className="text-lg sm:text-2xl font-bold tracking-tight text-white line-clamp-2 cursor-default"
+                  >
                     {title}
                   </h2>
                 </TooltipTrigger>

@@ -694,7 +694,10 @@ export function LessonDialog({
                           <div className="flex flex-col gap-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <BookOpen className="size-4 text-primary shrink-0" />
-                              <span className="text-sm font-medium text-foreground truncate">
+                              <span
+                                dir="auto"
+                                className="text-sm font-medium text-foreground truncate"
+                              >
                                 {les.title}
                               </span>
                             </div>

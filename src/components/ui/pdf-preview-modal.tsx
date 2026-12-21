@@ -43,7 +43,10 @@ export function PdfPreviewModal({ isOpen, onClose, url, title }: PdfPreviewModal
             <div className="p-2 rounded-lg bg-red-500/10 text-red-600 shrink-0">
               <FileText className="size-4.5" />
             </div>
-            <DialogTitle className="text-sm sm:text-base font-bold text-foreground truncate">
+            <DialogTitle
+              dir="auto"
+              className="text-sm sm:text-base font-bold text-foreground truncate"
+            >
               {displayTitle}
             </DialogTitle>
           </div>

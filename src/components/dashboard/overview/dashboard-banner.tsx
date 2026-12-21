@@ -49,8 +49,13 @@ export function DashboardBanner() {
         <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
           {t("welcomeSubtitle")}
         </p>
-        <div className="relative z-10 flex flex-wrap items-center gap-3 max-sm:mt-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
-          <Button asChild size="default" className="font-bold gap-2 max-sm:h-10 max-sm:px-2">
+        {/* Phones: side by side when both labels fit, otherwise each button takes a full row. */}
+        <div className="relative z-10 flex flex-wrap items-center gap-3 max-sm:mt-2 max-sm:gap-2">
+          <Button
+            asChild
+            size="default"
+            className="font-bold gap-2 max-sm:h-10 max-sm:flex-auto max-sm:px-3"
+          >
             <Link href="/dashboard/courses/new">
               <Plus className="h-4 w-4" />
               <span>{t("addNewCourse")}</span>
@@ -60,7 +65,7 @@ export function DashboardBanner() {
             asChild
             variant="outline"
             size="default"
-            className="font-bold max-sm:h-10 max-sm:px-2 max-sm:bg-background/80"
+            className="font-bold max-sm:h-10 max-sm:flex-auto max-sm:px-3 max-sm:bg-background/80"
           >
             <Link href="/dashboard/settings">
               <span>{t("manageSettings")}</span>

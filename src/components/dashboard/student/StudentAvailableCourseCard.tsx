@@ -175,7 +175,10 @@ export function StudentAvailableCourseCard({
         {/* Title & Stage / Description */}
         <div className="p-4 pb-3">
           <Link href={targetHref}>
-            <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors duration-200 line-clamp-2 leading-snug mb-1.5 cursor-pointer">
+            <h3
+              dir="auto"
+              className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors duration-200 line-clamp-2 leading-snug mb-1.5 cursor-pointer"
+            >
               {title}
             </h3>
           </Link>
@@ -183,7 +186,10 @@ export function StudentAvailableCourseCard({
             <p className="text-xs text-primary/80 font-medium mb-1">{stageName}</p>
           )}
           {description && (
-            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed font-normal">
+            <p
+              dir="auto"
+              className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed font-normal"
+            >
               {toPlainText(description)}
             </p>
           )}
@@ -218,7 +224,10 @@ export function StudentAvailableCourseCard({
                 )}
               </div>
               <div className="min-w-0 text-right">
-                <p className="text-xs font-bold text-foreground truncate group-hover/teacher:text-primary transition-colors">
+                <p
+                  dir="auto"
+                  className="text-xs font-bold text-foreground truncate group-hover/teacher:text-primary transition-colors"
+                >
                   {course.instructor.full_name}
                 </p>
                 <p className="text-[10px] text-muted-foreground truncate">

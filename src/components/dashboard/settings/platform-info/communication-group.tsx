@@ -220,7 +220,9 @@ export function CommunicationGroup({ data, onSaveCustom }: CommunicationGroupPro
                   rel="noopener noreferrer"
                   className="text-primary hover:underline flex items-center gap-1.5 truncate rtl:text-start"
                 >
-                  <span className="truncate">{formState.facebookUrl}</span>
+                  <span dir="auto" className="truncate">
+                    {formState.facebookUrl}
+                  </span>
                 </a>
               ) : (
                 <span className="text-muted-foreground">—</span>
@@ -259,7 +261,9 @@ export function CommunicationGroup({ data, onSaveCustom }: CommunicationGroupPro
                   rel="noopener noreferrer"
                   className="text-primary hover:underline flex items-center gap-1.5 truncate rtl:text-start"
                 >
-                  <span className="truncate">{formState.instagramUrl}</span>
+                  <span dir="auto" className="truncate">
+                    {formState.instagramUrl}
+                  </span>
                 </a>
               ) : (
                 <span className="text-muted-foreground">—</span>
@@ -298,7 +302,9 @@ export function CommunicationGroup({ data, onSaveCustom }: CommunicationGroupPro
                   rel="noopener noreferrer"
                   className="text-primary hover:underline flex items-center gap-1.5 truncate rtl:text-start"
                 >
-                  <span className="truncate">{formState.tiktokUrl}</span>
+                  <span dir="auto" className="truncate">
+                    {formState.tiktokUrl}
+                  </span>
                 </a>
               ) : (
                 <span className="text-muted-foreground">—</span>
@@ -319,7 +325,9 @@ export function CommunicationGroup({ data, onSaveCustom }: CommunicationGroupPro
                   <Label className="flex items-center justify-between text-xs text-muted-foreground font-medium">
                     <span className="flex items-center gap-1.5 truncate">
                       <LinkIcon className="size-3.5 text-muted-foreground shrink-0" />
-                      <span className="truncate">{link.label}</span>
+                      <span dir="auto" className="truncate">
+                        {link.label}
+                      </span>
                     </span>
                     <Button
                       variant="ghost"
@@ -367,7 +375,9 @@ export function CommunicationGroup({ data, onSaveCustom }: CommunicationGroupPro
                           rel="noopener noreferrer"
                           className="text-primary hover:underline flex items-center gap-1.5 truncate rtl:text-start"
                         >
-                          <span className="truncate">{link.url}</span>
+                          <span dir="auto" className="truncate">
+                            {link.url}
+                          </span>
                         </a>
                       ) : (
                         <span className="text-muted-foreground">—</span>

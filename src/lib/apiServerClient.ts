@@ -27,6 +27,8 @@ export async function createServerApiInstance(roleOverride?: ServerAuthRole) {
 
   const instance = axios.create({
     baseURL: backendUrl,
+    // A hung backend should surface the error page, not keep the page loading forever.
+    timeout: 15000,
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -118,6 +120,12 @@ export async function createServerApiInstance(roleOverride?: ServerAuthRole) {
   );
 
   return instance;
+}
+
+/** True when the backend rejected the token itself (401/403), as opposed to being unreachable. */
+export function isUnauthenticatedError(error: unknown): boolean {
+  const status = (error as AxiosError | undefined)?.response?.status;
+  return status === 401 || status === 403;
 }
 
 /**

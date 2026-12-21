@@ -1125,7 +1125,10 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                     ) : (
                                       <span className="size-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
                                     )}
-                                    <span className="truncate max-lg:whitespace-normal max-lg:leading-relaxed">
+                                    <span
+                                      dir="auto"
+                                      className="truncate max-lg:whitespace-normal max-lg:leading-relaxed"
+                                    >
                                       {optText}
                                     </span>
                                   </div>
@@ -1365,7 +1368,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                     className="font-semibold text-primary hover:underline flex items-center gap-1 line-clamp-1 max-lg:min-w-0 max-lg:text-end"
                   >
                     <ExternalLink className="size-3 max-lg:shrink-0" />
-                    <span className="max-lg:line-clamp-2">
+                    <span dir="auto" className="max-lg:line-clamp-2">
                       {getLocalizedString(exam.course.title)}
                     </span>
                   </Link>
@@ -1416,7 +1419,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                       className="p-3 rounded-xl border border-border/50 bg-muted/20 space-y-2"
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-foreground truncate max-w-44">
+                        <span dir="auto" className="font-bold text-foreground truncate max-w-44">
                           {secTitle}
                         </span>
                         <span className="font-bold text-primary">{secPct}%</span>

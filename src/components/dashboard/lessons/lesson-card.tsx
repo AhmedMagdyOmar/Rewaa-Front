@@ -159,7 +159,10 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
-              <h3 className="font-bold text-foreground text-[15px] line-clamp-2 leading-snug">
+              <h3
+                dir="auto"
+                className="font-bold text-foreground text-[15px] line-clamp-2 leading-snug"
+              >
                 {lesson.title}
               </h3>
             </div>
@@ -186,9 +189,15 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
             <div className="mb-2.5 flex flex-col items-start gap-1.5 text-xs text-muted-foreground truncate bg-muted/40 px-2 py-1 rounded-md border border-border/40">
               <div className="flex items-center gap-1.5 truncate font-medium text-foreground">
                 <BookOpen className="size-3.5 text-primary shrink-0" />
-                <span className="truncate">{effectiveCourseTitle}</span>
+                <span dir="auto" className="truncate">
+                  {effectiveCourseTitle}
+                </span>
               </div>
-              {lesson.sectionTitle && <span className="truncate">{lesson.sectionTitle}</span>}
+              {lesson.sectionTitle && (
+                <span dir="auto" className="truncate">
+                  {lesson.sectionTitle}
+                </span>
+              )}
             </div>
           ) : null}
 
@@ -209,7 +218,7 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                     <User className="size-3.5 text-primary/70" />
                   )}
                 </div>
-                <span className="truncate text-sm font-medium text-foreground/80">
+                <span dir="auto" className="truncate text-sm font-medium text-foreground/80">
                   {lesson.teacherName}
                 </span>
               </div>
@@ -276,7 +285,7 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                 <TooltipTrigger asChild>
                   <div className="inline-flex items-center gap-1 bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2 py-1 rounded-md text-xs font-medium cursor-default">
                     <FileCheck className="h-3 w-3" />
-                    <span className="truncate max-w-30">
+                    <span dir="auto" className="truncate max-w-30">
                       {lesson.linkedExamTitle || t("card.defaultExam")}
                     </span>
                   </div>
@@ -375,11 +384,11 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                     )}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="font-semibold text-sm text-foreground truncate">
+                    <span dir="auto" className="font-semibold text-sm text-foreground truncate">
                       {c.title}
                     </span>
                     {c.sectionTitle && (
-                      <span className="text-xs text-muted-foreground truncate">
+                      <span dir="auto" className="text-xs text-muted-foreground truncate">
                         {c.sectionTitle}
                       </span>
                     )}

@@ -373,6 +373,7 @@ export function ManageExamsClient() {
                                 </Link>
                                 <span className="text-muted-foreground/60 select-none">/</span>
                                 <Link
+                                  dir="auto"
                                   href={`/${locale}/dashboard/lessons/${exam.lesson_id}/edit`}
                                   className="font-medium text-foreground/80 hover:text-primary hover:underline underline-offset-2 line-clamp-1"
                                 >

@@ -103,7 +103,12 @@ export function ProfilePermissionsTab({ profile }: ProfilePermissionsTabProps) {
 
   return (
     <div className="space-y-6">
-      <FormSectionCard title={t("title")} description={t("subtitle")} icon={Shield}>
+      <FormSectionCard
+        title={t("title")}
+        description={t("subtitle")}
+        icon={Shield}
+        className="rounded-3xl"
+      >
         <div className="space-y-6 pt-2">
           {/* Account & Role Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

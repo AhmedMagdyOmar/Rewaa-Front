@@ -3,10 +3,16 @@
 import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/StudentRedeemCodeDialog";
 import { Link, usePathname } from "@/i18n/routing";
 import { useMobileNavHeightVar, useMobileNavStore } from "@/lib/stores/mobile-nav-store";
-import { cn } from "@/lib/utils";
+import { LayoutGroup } from "framer-motion";
 import { BookOpen, Compass, FileQuestion, LayoutDashboard, Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import {
+  FloatingTabContent,
+  floatingCapsuleClass,
+  floatingNavClass,
+  floatingTabClass,
+} from "./FloatingTabBar";
 import { StudentMoreSheet } from "./StudentMoreSheet";
 
 const BASE = "/student-dashboard";
@@ -27,7 +33,7 @@ function getActiveTab(pathname: string): TabKey | null {
 }
 
 /**
- * App-style bottom tab bar for the student dashboard on phones and tablets (hidden from lg up).
+ * Floating capsule tab bar for the student dashboard on phones and tablets (hidden from lg up).
  * Hidden while a live exam attempt is on screen (see useHideMobileNav). While visible it sets
  * data-mobile-nav="student" on <html>, which drives the --mobile-bottom-nav-height CSS variable.
  */
@@ -52,7 +58,7 @@ export function StudentMobileNav() {
   const tabs: Array<{
     key: TabKey;
     label: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     href?: string;
   }> = [
     { key: "home", label: t("home"), icon: LayoutDashboard, href: BASE },
@@ -65,44 +71,46 @@ export function StudentMobileNav() {
   return (
     <>
       {!hidden && (
-        <nav
-          aria-label={t("label")}
-          className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-border/60 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(0,53,107,0.25)] backdrop-blur-xl lg:hidden"
-        >
-          <ul className="flex h-18 items-center justify-between gap-1 px-2">
-            {tabs.map(({ key, label, icon: Icon, href }) => {
-              const isActive = active === key;
-              const cls = cn(
-                "flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold transition-colors",
-                isActive ? "bg-primary/10 text-primary" : "text-muted-foreground",
-              );
-              const inner = (
-                <>
-                  <Icon className="size-5.5" />
-                  <span className="max-w-full truncate px-1 leading-none">{label}</span>
-                </>
-              );
-              return (
-                <li key={key} className="min-w-0 flex-1">
-                  {href ? (
-                    <Link href={href} className={cls} aria-current={isActive ? "page" : undefined}>
-                      {inner}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className={cls}
-                      aria-haspopup="dialog"
-                      aria-expanded={moreOpen}
-                      onClick={() => setMoreOpen(true)}
-                    >
-                      {inner}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label={t("label")} className={floatingNavClass}>
+          <LayoutGroup id="student-bottom-nav">
+            <ul className={floatingCapsuleClass}>
+              {tabs.map(({ key, label, icon, href }) => {
+                const isActive = active === key;
+                const cls = floatingTabClass(isActive);
+                const inner = (
+                  <FloatingTabContent
+                    icon={icon}
+                    label={label}
+                    isActive={isActive}
+                    indicatorId="student-bottom-nav-indicator"
+                  />
+                );
+                return (
+                  <li key={key} className="flex min-w-0 justify-center">
+                    {href ? (
+                      <Link
+                        href={href}
+                        className={cls}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        {inner}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className={cls}
+                        aria-haspopup="dialog"
+                        aria-expanded={moreOpen}
+                        onClick={() => setMoreOpen(true)}
+                      >
+                        {inner}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
         </nav>
       )}
 

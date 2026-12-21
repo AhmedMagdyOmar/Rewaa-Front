@@ -31,6 +31,23 @@ function removeCookie(name: string) {
   document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
 }
 
+/**
+ * Cookies the proxy uses to route signed-in users: `rewaa_auth` (the token) and `rewaa_role`.
+ * They must outlive the browser session (same 30 days as the token cookies and the backend
+ * token lifetime): as session cookies they were dropped whenever the browser or the installed
+ * app was closed, which signed people out.
+ */
+export const authSession = {
+  set(token: string, role: "student" | "assistant") {
+    setCookie("rewaa_auth", token);
+    setCookie("rewaa_role", role);
+  },
+  clear() {
+    removeCookie("rewaa_auth");
+    removeCookie("rewaa_role");
+  },
+};
+
 export const authTokens = {
   getToken(role: AuthRole = "general"): string | null {
     if (typeof window === "undefined") return null;

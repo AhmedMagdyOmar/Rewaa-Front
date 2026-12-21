@@ -8,7 +8,7 @@ import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { studentNavConfig, studentNavbarLinks } from "@/config/nav-config";
 import { UserProfile } from "@/types/auth";
-import { serverApi } from "@/lib/apiServerClient";
+import { isUnauthenticatedError, serverApi } from "@/lib/apiServerClient";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
@@ -46,7 +46,10 @@ export default async function StudentDashboardLayout({
       (res as { user?: UserProfile })?.user ??
       (res as { data?: UserProfile })?.data ??
       (res as UserProfile);
-  } catch {
+  } catch (error) {
+    // Only a rejected token ends the session. A slow or failing backend (timeout, 5xx, 429)
+    // shows the error page with "Try again" instead of signing the user out.
+    if (!isUnauthenticatedError(error)) throw error;
     profileData = null;
   }
 

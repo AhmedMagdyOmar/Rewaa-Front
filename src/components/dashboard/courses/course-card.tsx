@@ -217,7 +217,7 @@ export function CourseCard({
       <div className="flex flex-col flex-1 p-4">
         {/* Course Title */}
         <div className="flex items-start gap-1.5 mb-2 group-hover:text-primary transition-colors">
-          <h3 className="font-bold text-foreground line-clamp-2 text-base leading-snug">
+          <h3 dir="auto" className="font-bold text-foreground line-clamp-2 text-base leading-snug">
             {course.title}
           </h3>
         </div>
@@ -256,7 +256,9 @@ export function CourseCard({
                 <User className="size-3 text-primary/70" />
               )}
             </div>
-            <span className="font-medium truncate text-foreground/80">{course.teacherName}</span>
+            <span className="font-medium truncate text-foreground/80" dir="auto">
+              {course.teacherName}
+            </span>
           </div>
         )}
 

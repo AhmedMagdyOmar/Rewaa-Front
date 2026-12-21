@@ -1,6 +1,7 @@
 import "@/app/globals.css";
 import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { AppToaster } from "@/components/ui/app-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import { QueryProvider } from "@/providers/query-provider";
@@ -9,7 +10,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
-import { Toaster } from "sonner";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-plex-sans-arabic",
@@ -72,20 +72,7 @@ export default async function MainLayout({
           <QueryProvider>
             <TooltipProvider>
               {children}
-              <Toaster
-                position="top-right"
-                duration={4000}
-                richColors={false}
-                toastOptions={{
-                  classNames: {
-                    toast: "font-sans border shadow-lg text-sm rounded-xl overflow-hidden relative",
-                    success:
-                      "toast-success !bg-success !text-white !border-success/20 [&_[data-title]]:!text-white [&_[data-description]]:!text-white/90 [&_[data-icon]]:!text-white",
-                    error:
-                      "toast-error !bg-error !text-white !border-error/20 [&_[data-title]]:!text-white [&_[data-description]]:!text-white/90 [&_[data-icon]]:!text-white",
-                  },
-                }}
-              />
+              <AppToaster />
             </TooltipProvider>
           </QueryProvider>
         </NextIntlClientProvider>

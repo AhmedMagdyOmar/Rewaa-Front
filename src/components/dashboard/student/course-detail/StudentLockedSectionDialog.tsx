@@ -62,7 +62,9 @@ export function StudentLockedSectionDialog({
           {lockedSection && (
             <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-2">
               <span className="text-muted-foreground">{t("badge")}:</span>
-              <span className="font-bold text-foreground truncate max-w-55">{sectionTitle}</span>
+              <span dir="auto" className="font-bold text-foreground truncate max-w-55">
+                {sectionTitle}
+              </span>
             </div>
           )}
 
@@ -72,7 +74,9 @@ export function StudentLockedSectionDialog({
               <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-background border border-amber-500/30 text-amber-800">
                 <div className="flex items-center gap-2 truncate min-w-0 flex-1">
                   <FileSpreadsheet className="size-4 shrink-0 text-amber-600" />
-                  <span className="font-bold truncate text-xs">{examTitle}</span>
+                  <span dir="auto" className="font-bold truncate text-xs">
+                    {examTitle}
+                  </span>
                 </div>
                 <Badge
                   variant="outline"

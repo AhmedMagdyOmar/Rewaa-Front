@@ -38,7 +38,8 @@ export default async function LandingLayout({
           </div>
         }
       />
-      {children}
+      {/* The navbar is fixed (h-14): reserve its height so page content never slides under it. */}
+      <div className="pt-14">{children}</div>
     </>
   );
 }

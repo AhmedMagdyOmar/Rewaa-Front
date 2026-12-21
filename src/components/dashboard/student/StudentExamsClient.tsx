@@ -692,6 +692,7 @@ export function StudentExamsClient() {
                         <td className={`px-4 py-3.5 min-w-56 max-w-80`}>
                           <div className="space-y-0.5">
                             <p
+                              dir="auto"
                               className={`text-sm font-bold text-foreground ${isMuted ? "" : "hover:text-primary"} transition-colors leading-snug line-clamp-2`}
                             >
                               {titleStr}
@@ -736,7 +737,10 @@ export function StudentExamsClient() {
                                 className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
                               >
                                 <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
-                                <span className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2">
+                                <span
+                                  dir="auto"
+                                  className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2"
+                                >
                                   {sourceCourseTitle || courseId}
                                 </span>
                               </Link>
@@ -937,7 +941,10 @@ export function StudentExamsClient() {
                         {/* Title & Teacher */}
                         <td className="px-4 py-3.5 min-w-56 max-w-80">
                           <div className="space-y-0.5">
-                            <p className="text-sm font-bold text-foreground leading-snug line-clamp-2">
+                            <p
+                              dir="auto"
+                              className="text-sm font-bold text-foreground leading-snug line-clamp-2"
+                            >
                               {titleStr}
                             </p>
                             {instructorName && (
@@ -965,7 +972,10 @@ export function StudentExamsClient() {
                                 className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
                               >
                                 <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
-                                <span className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2">
+                                <span
+                                  dir="auto"
+                                  className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2"
+                                >
                                   {courseTitleStr || exam.course.id}
                                 </span>
                               </Link>

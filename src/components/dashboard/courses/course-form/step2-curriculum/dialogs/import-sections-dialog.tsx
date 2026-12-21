@@ -113,7 +113,7 @@ export function ImportSectionsDialog({
                               <span className="size-5 rounded-full bg-primary/10 text-primary text-[10px] flex items-center justify-center font-bold shrink-0">
                                 {idx + 1}
                               </span>
-                              <span className="font-medium text-foreground truncate">
+                              <span dir="auto" className="font-medium text-foreground truncate">
                                 {sec.title}
                               </span>
                             </div>

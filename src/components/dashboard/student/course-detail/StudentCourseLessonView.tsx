@@ -133,7 +133,10 @@ export function StudentCourseLessonView({
               </div>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate mt-1 cursor-default max-sm:line-clamp-2 max-sm:whitespace-normal">
+                  <h1
+                    dir="auto"
+                    className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate mt-1 cursor-default max-sm:line-clamp-2 max-sm:whitespace-normal"
+                  >
                     {title}
                   </h1>
                 </TooltipTrigger>
@@ -395,7 +398,10 @@ export function StudentCourseLessonView({
                           />
                         </div>
                         <div className="p-3 flex items-center justify-between gap-2 border-t border-border/60 bg-card">
-                          <span className="text-xs font-semibold text-foreground truncate">
+                          <span
+                            dir="auto"
+                            className="text-xs font-semibold text-foreground truncate"
+                          >
                             {img.name || img.file_name}
                           </span>
                           <Button
@@ -433,7 +439,10 @@ export function StudentCourseLessonView({
                           <div className="text-xs font-semibold text-amber-700">
                             {t("lesson.linkedExam")}
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
+                          <div
+                            dir="auto"
+                            className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal"
+                          >
                             {getLocalized(lessonExam.title)}
                           </div>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -474,7 +483,10 @@ export function StudentCourseLessonView({
                           <div className="text-xs font-semibold text-blue-700">
                             {locale === "ar" ? "امتحان الفصل الشامل" : "Section Exam"}
                           </div>
-                          <div className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
+                          <div
+                            dir="auto"
+                            className="text-sm sm:text-base font-bold text-foreground mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal"
+                          >
                             {getLocalized(sectionExam.title)}
                           </div>
                         </div>
