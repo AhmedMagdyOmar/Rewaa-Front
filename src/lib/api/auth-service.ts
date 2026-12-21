@@ -1,6 +1,7 @@
 import { api } from "@/lib/apiClient";
-import { authTokens } from "@/lib/auth-token";
+import { authSession, authTokens } from "@/lib/auth-token";
 import { getDeviceContext, getDeviceId } from "@/lib/device";
+import { unlinkPushRegistration } from "@/lib/push/push-notifications";
 import { useAuthStore } from "@/lib/stores/auth-store";
 
 export interface ProviderLoginCredentials {
@@ -111,10 +112,7 @@ export const authService = {
     if (data?.access_token) {
       authTokens.setToken(data.access_token, "provider");
       // Set role cookie for middleware routing
-      if (typeof document !== "undefined") {
-        document.cookie = `rewaa_role=assistant; path=/; SameSite=Lax`;
-        document.cookie = `rewaa_auth=${encodeURIComponent(data.access_token)}; path=/; SameSite=Lax`;
-      }
+      authSession.set(data.access_token, "assistant");
       // Hydrate the Zustand auth store
       const u = data.user;
       useAuthStore.getState().setUser(
@@ -148,17 +146,16 @@ export const authService = {
    */
   async providerLogout(): Promise<void> {
     try {
+      await unlinkPushRegistration("provider");
       await api({
         url: "/api/dashboard/provider/auth/logout",
         method: "POST",
       });
     } finally {
-      authTokens.clearToken("provider");
+      // Clear every token (also the shared fallback one) so nothing can restore the session.
+      authTokens.clearToken("general");
       useAuthStore.getState().clearUser();
-      if (typeof document !== "undefined") {
-        document.cookie = `rewaa_role=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-        document.cookie = `rewaa_auth=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-      }
+      authSession.clear();
     }
   },
 
@@ -190,10 +187,7 @@ export const authService = {
 
     if (data?.access_token) {
       authTokens.setToken(data.access_token, "student");
-      if (typeof document !== "undefined") {
-        document.cookie = `rewaa_role=student; path=/; SameSite=Lax`;
-        document.cookie = `rewaa_auth=${encodeURIComponent(data.access_token)}; path=/; SameSite=Lax`;
-      }
+      authSession.set(data.access_token, "student");
       // Hydrate the Zustand auth store
       const s = data.student;
       useAuthStore.getState().setUser(
@@ -217,17 +211,15 @@ export const authService = {
    */
   async studentLogout(): Promise<void> {
     try {
+      await unlinkPushRegistration("student");
       await api({
         url: "/api/website/auth/logout",
         method: "POST",
       });
     } finally {
-      authTokens.clearToken("student");
+      authTokens.clearToken("general");
       useAuthStore.getState().clearUser();
-      if (typeof document !== "undefined") {
-        document.cookie = `rewaa_role=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-        document.cookie = `rewaa_auth=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-      }
+      authSession.clear();
     }
   },
 
@@ -248,10 +240,7 @@ export const authService = {
 
     if (data?.access_token) {
       authTokens.setToken(data.access_token, "student");
-      if (typeof document !== "undefined") {
-        document.cookie = `rewaa_role=student; path=/; SameSite=Lax`;
-        document.cookie = `rewaa_auth=${encodeURIComponent(data.access_token)}; path=/; SameSite=Lax`;
-      }
+      authSession.set(data.access_token, "student");
       // Hydrate the Zustand auth store
       const s = data.student;
       useAuthStore.getState().setUser(

@@ -2,7 +2,7 @@
 
 import { resolveErrorMessage } from "@/lib/api-utils";
 import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,18 +11,73 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUpdatePasswordMutation } from "@/hooks/use-profile";
 
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  icon: Icon,
+  autoComplete,
+  disabled,
+  hint,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  icon: React.ElementType;
+  autoComplete: string;
+  disabled: boolean;
+  hint?: string;
+}) {
+  const t = useTranslations("providerProfile.security");
+  const [visible, setVisible] = React.useState(false);
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-sm font-medium">
+        {label} <span className="text-destructive">*</span>
+      </Label>
+      <div className="relative">
+        <Icon className="absolute start-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          className="h-11 rounded-xl bg-muted/40 ps-10 pe-11 shadow-none focus-visible:bg-background"
+          required
+          disabled={disabled}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
+          aria-pressed={visible}
+          className="absolute end-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
 export function ProfileSecurityTab() {
   const t = useTranslations("providerProfile.security");
-  const locale = useLocale();
   const updatePasswordMutation = useUpdatePasswordMutation();
 
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
 
-  const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
-  const [showNewPassword, setShowNewPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const isPending = updatePasswordMutation.isPending;
+  const canSubmit = !!currentPassword && !!newPassword && !!confirmPassword;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,9 +106,7 @@ export function ProfileSecurityTab() {
         password_confirmation: confirmPassword,
       });
 
-      toast.success(
-        locale === "ar" ? "تم تحديث كلمة المرور بنجاح" : "Password updated successfully",
-      );
+      toast.success(t("successToast"));
 
       // Reset fields
       setCurrentPassword("");
@@ -67,109 +120,59 @@ export function ProfileSecurityTab() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <FormSectionCard title={t("title")} description={t("subtitle")} icon={ShieldCheck}>
-        <div className="max-w-xl space-y-5 pt-2">
-          {/* Current Password */}
-          <div className="space-y-2">
-            <Label htmlFor="current_password" className="text-sm font-medium">
-              {t("fields.currentLabel")} <span className="text-destructive">*</span>
-            </Label>
-            <div className="relative">
-              <Lock className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                id="current_password"
-                type={showCurrentPassword ? "text" : "password"}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder={t("fields.currentPlaceholder")}
-                className="ps-9 pe-10"
-                required
-                disabled={updatePasswordMutation.isPending}
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer focus:outline-hidden"
-                tabIndex={-1}
-              >
-                {showCurrentPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-          </div>
-
-          {/* New Password */}
-          <div className="space-y-2">
-            <Label htmlFor="new_password" className="text-sm font-medium">
-              {t("fields.newLabel")} <span className="text-destructive">*</span>
-            </Label>
-            <div className="relative">
-              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                id="new_password"
-                type={showNewPassword ? "text" : "password"}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t("fields.newPlaceholder")}
-                className="ps-9 pe-10"
-                required
-                minLength={8}
-                disabled={updatePasswordMutation.isPending}
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer focus:outline-hidden"
-                tabIndex={-1}
-              >
-                {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground">{t("fields.passwordRequirements")}</p>
-          </div>
-
-          {/* Confirm Password */}
-          <div className="space-y-2">
-            <Label htmlFor="confirm_password" className="text-sm font-medium">
-              {t("fields.confirmLabel")} <span className="text-destructive">*</span>
-            </Label>
-            <div className="relative">
-              <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                id="confirm_password"
-                type={showConfirmPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t("fields.confirmPlaceholder")}
-                className="ps-9 pe-10"
-                required
-                minLength={8}
-                disabled={updatePasswordMutation.isPending}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer focus:outline-hidden"
-                tabIndex={-1}
-              >
-                {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-          </div>
+      <FormSectionCard
+        title={t("title")}
+        description={t("subtitle")}
+        icon={ShieldCheck}
+        className="rounded-3xl"
+      >
+        <div className="max-w-xl space-y-4">
+          <PasswordField
+            id="current_password"
+            label={t("fields.currentLabel")}
+            placeholder={t("fields.currentPlaceholder")}
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            icon={Lock}
+            autoComplete="current-password"
+            disabled={isPending}
+          />
+          <PasswordField
+            id="new_password"
+            label={t("fields.newLabel")}
+            placeholder={t("fields.newPlaceholder")}
+            value={newPassword}
+            onChange={setNewPassword}
+            icon={KeyRound}
+            autoComplete="new-password"
+            disabled={isPending}
+            hint={t("fields.passwordRequirements")}
+          />
+          <PasswordField
+            id="confirm_password"
+            label={t("fields.confirmLabel")}
+            placeholder={t("fields.confirmPlaceholder")}
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            icon={KeyRound}
+            autoComplete="new-password"
+            disabled={isPending}
+          />
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 max-sm:pt-4 max-sm:mt-5 border-t">
+        <div className="mt-6 flex items-center justify-end gap-3 border-t pt-5 max-sm:mt-5 max-sm:pt-4">
           <Button
             type="submit"
-            disabled={updatePasswordMutation.isPending}
-            className="gap-2 min-w-[160px] max-sm:h-11 max-sm:w-full"
+            disabled={isPending || !canSubmit}
+            className="min-w-40 gap-2 rounded-xl shadow-sm max-sm:h-12 max-sm:w-full max-sm:text-base"
           >
-            {updatePasswordMutation.isPending ? (
+            {isPending ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
               <ShieldCheck className="size-4" />
             )}
-            <span>{updatePasswordMutation.isPending ? t("updating") : t("updatePassword")}</span>
+            <span>{isPending ? t("updating") : t("updatePassword")}</span>
           </Button>
         </div>
       </FormSectionCard>

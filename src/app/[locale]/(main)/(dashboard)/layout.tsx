@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import React from "react";
 
 import { PageContainer } from "@/components/layout/PageContainer";
-import { serverApi } from "@/lib/apiServerClient";
+import { isUnauthenticatedError, serverApi } from "@/lib/apiServerClient";
 
 export default async function DashboardLayout({
   children,
@@ -44,7 +44,10 @@ export default async function DashboardLayout({
       (res as { user?: UserProfile })?.user ??
       (res as { data?: UserProfile })?.data ??
       (res as UserProfile);
-  } catch {
+  } catch (error) {
+    // Only a rejected token ends the session. A slow or failing backend (timeout, 5xx, 429)
+    // shows the error page with "Try again" instead of signing the user out.
+    if (!isUnauthenticatedError(error)) throw error;
     profileData = null;
   }
 

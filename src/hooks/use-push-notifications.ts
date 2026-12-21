@@ -1,0 +1,78 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import type { NotificationsRole } from "@/lib/api/notifications-service";
+import { queryKeys } from "@/lib/api/queryKeys";
+import {
+  enablePushNotifications,
+  getPushAvailability,
+  type PushAvailability,
+  syncPushRegistration,
+} from "@/lib/push/push-notifications";
+import { useAuthStore } from "@/lib/stores/auth-store";
+
+const PUSH_MESSAGE_TYPE = "rewaa:push";
+
+/**
+ * Device (push) notifications for the signed-in user:
+ * - keeps this browser's FCM token linked to the account once permission is granted,
+ * - refreshes the in-app notifications list when a push arrives while the site is open,
+ * - exposes `enable()` for the "turn on notifications" button (needs a user tap).
+ */
+export function usePushNotifications(role: NotificationsRole) {
+  const locale = useLocale() === "en" ? "en" : "ar";
+  const userId = useAuthStore((state) => state.user?.id);
+  const queryClient = useQueryClient();
+  const [availability, setAvailability] = useState<PushAvailability | "loading">("loading");
+  const [isEnabling, setIsEnabling] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPushAvailability()
+      .then((result) => {
+        if (cancelled) return;
+        setAvailability(result);
+        if (result === "granted" && userId != null) {
+          void syncPushRegistration(role, userId, locale);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAvailability("unavailable");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [role, userId, locale]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== PUSH_MESSAGE_TYPE) return;
+      const keys =
+        role === "student" ? queryKeys.student.notifications : queryKeys.provider.notifications;
+      void queryClient.invalidateQueries({ queryKey: keys.all() });
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [queryClient, role]);
+
+  const enable = useCallback(async () => {
+    if (userId == null) return "failed" as const;
+    setIsEnabling(true);
+    try {
+      const result = await enablePushNotifications(role, userId, locale);
+      setAvailability(
+        result === "granted" ? "granted" : result === "denied" ? "denied" : "default",
+      );
+      return result;
+    } catch {
+      return "failed" as const;
+    } finally {
+      setIsEnabling(false);
+    }
+  }, [role, userId, locale]);
+
+  return { availability, isEnabling, enable };
+}

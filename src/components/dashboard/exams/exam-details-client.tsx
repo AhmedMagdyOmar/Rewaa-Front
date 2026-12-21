@@ -288,7 +288,9 @@ export function ExamDetailsClient({ examId }: ExamDetailsClientProps) {
                                       <span className="size-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 bg-muted border border-border/80 text-foreground/80">
                                         {letter}
                                       </span>
-                                      <span className="truncate">{opt.text}</span>
+                                      <span dir="auto" className="truncate">
+                                        {opt.text}
+                                      </span>
                                     </div>
                                     {isCorrect && (
                                       <CheckCircle2 className="size-3.5 text-green-600 shrink-0" />

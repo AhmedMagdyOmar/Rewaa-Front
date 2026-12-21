@@ -199,7 +199,10 @@ export function StudentTeachersSection() {
                     </div>
 
                     {/* Teacher Name */}
-                    <h3 className="mt-3.5 text-base font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                    <h3
+                      dir="auto"
+                      className="mt-3.5 text-base font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors"
+                    >
                       {fullName}
                     </h3>
                   </Link>

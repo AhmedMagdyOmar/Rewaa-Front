@@ -423,7 +423,9 @@ export function QuestionDialog({
                               onClick={(e) => e.stopPropagation()}
                               className="size-4 data-checked:bg-primary data-checked:border-primary"
                             />
-                            <span className="truncate flex-1">{opt.label}</span>
+                            <span dir="auto" className="truncate flex-1">
+                              {opt.label}
+                            </span>
                           </div>
                         );
                       })}
@@ -546,7 +548,10 @@ export function QuestionDialog({
                         </div>
 
                         {body && body !== title && (
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed wrap-break-word whitespace-normal">
+                          <p
+                            dir="auto"
+                            className="text-xs text-muted-foreground line-clamp-2 leading-relaxed wrap-break-word whitespace-normal"
+                          >
                             {toPlainText(body)}
                           </p>
                         )}

@@ -298,7 +298,10 @@ export function StudentCoursePreviewView({
                                           ) : (
                                             <Lock className="size-4 text-muted-foreground shrink-0" />
                                           )}
-                                          <span className="text-xs sm:text-sm font-medium text-foreground truncate">
+                                          <span
+                                            dir="auto"
+                                            className="text-xs sm:text-sm font-medium text-foreground truncate"
+                                          >
                                             {lessonTitle}
                                           </span>
                                         </div>

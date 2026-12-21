@@ -44,6 +44,7 @@ export const navConfig: NavConfig = {
   sidebarNav: [
     {
       label: "Dashboard",
+      mobileLabel: "home",
       href: "/dashboard",
       icon: LayoutDashboard,
     },

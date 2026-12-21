@@ -95,7 +95,7 @@ function TeacherLoginForm() {
 
   if (isValidating) {
     return (
-      <div className="w-full max-w-md flex flex-col items-center justify-center p-12 gap-4">
+      <div className="w-full max-w-md my-auto flex flex-col items-center justify-center p-12 gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">{t("verifying")}</p>
       </div>
@@ -177,7 +177,7 @@ export default function TeacherLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full max-w-md flex flex-col items-center justify-center p-12">
+        <div className="w-full max-w-md my-auto flex flex-col items-center justify-center p-12">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       }

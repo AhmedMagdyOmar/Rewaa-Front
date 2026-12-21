@@ -47,10 +47,11 @@ export default async function AuthLayout({
           <Home className="h-4 w-4" />
           <span>{t("home")}</span>
         </a>
-        {/* Phones/tablets: the full-screen install banner would cover the form here, so link to /install instead. */}
+        {/* Phones/tablets: the full-screen install banner would cover the form here, so link to /install instead.
+            Hidden inside the installed app (display-mode: standalone, see globals.css). */}
         <a
           href={`/${locale}/install`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors backdrop-blur-sm lg:hidden"
+          className="auth-install-link inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors backdrop-blur-sm lg:hidden"
         >
           <Download className="h-4 w-4" />
           <span>{tPwa("tile")}</span>
@@ -69,7 +70,7 @@ export default async function AuthLayout({
 
       <div
         data-auth-content=""
-        className="flex-1 relative z-10 flex flex-col justify-start lg:justify-center items-stretch lg:items-center lg:p-8 lg:min-h-full lg:h-full lg:overflow-y-auto lg:w-1/2 overscroll-contain"
+        className="flex-1 relative z-10 flex flex-col justify-start items-stretch lg:items-center lg:p-10 xl:p-14 lg:min-h-full lg:h-full lg:overflow-y-auto lg:w-1/2 lg:bg-background lg:text-foreground overscroll-contain"
       >
         {children}
       </div>

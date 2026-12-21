@@ -61,13 +61,14 @@ async function cacheFirst(request, cacheName) {
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
-  const hit = await cache.match(request);
+  // Also look in the precache: the offline page logo/icons live there, and must load offline.
+  const hit = (await cache.match(request)) || (await caches.match(request));
   const network = fetch(request)
     .then((res) => {
       if (res.ok && res.status === 200) cache.put(request, res.clone());
       return res;
     })
-    .catch(() => hit);
+    .catch(() => hit || Response.error());
   return hit || network;
 }
 
@@ -109,4 +110,70 @@ self.addEventListener("fetch", (event) => {
   if (ASSET_RE.test(path) && !url.search.includes("_rsc")) {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
   }
+});
+
+// ---------------------------------------------------------------------------
+// Push notifications (Firebase Cloud Messaging, data-only web messages).
+// The backend sends: notification_id, title, body, screen, params (JSON), role,
+// locale, tag. The worker shows the notification itself and, on click, opens
+// /{locale}/notifications/open which maps `screen` to the right page.
+// ---------------------------------------------------------------------------
+
+function parsePushPayload(event) {
+  if (!event.data) return {};
+  try {
+    const payload = event.data.json();
+    return { ...(payload.notification || {}), ...(payload.data || {}) };
+  } catch {
+    return { body: event.data.text() };
+  }
+}
+
+self.addEventListener("push", (event) => {
+  const data = parsePushPayload(event);
+  const locale = data.locale === "en" ? "en" : "ar";
+  const title = data.title || (locale === "en" ? "Rewaa" : "رواء");
+
+  const openParams = new URLSearchParams();
+  for (const key of ["notification_id", "role", "screen", "params"]) {
+    if (data[key]) openParams.set(key, data[key]);
+  }
+
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, {
+        body: data.body || "",
+        icon: "/icons/icon-192.png",
+        dir: locale === "ar" ? "rtl" : "ltr",
+        lang: locale,
+        tag: data.tag || undefined,
+        renotify: Boolean(data.tag),
+        data: { url: `/${locale}/notifications/open?${openParams.toString()}` },
+      }),
+      // Let open tabs refresh their in-app notifications list right away.
+      self.clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then((clients) => clients.forEach((client) => client.postMessage({ type: "rewaa:push" }))),
+    ]),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
+      const client = clients.find((c) => new URL(c.url).origin === self.location.origin);
+      if (client) {
+        await client.focus();
+        if ("navigate" in client) {
+          const navigated = await client.navigate(target.href).catch(() => null);
+          if (navigated) return;
+        }
+      }
+      await self.clients.openWindow(target.href);
+    }),
+  );
 });

@@ -2,14 +2,13 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { cn, formatEgyptianPhone } from "@/lib/utils";
 import { UserProfile } from "@/types/auth";
-import { LogOut, MessageCircle, User } from "lucide-react";
+import { Loader2, LogOut, MessageCircle, User } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -79,6 +78,21 @@ export function ProfileDropdown({
     storeUser?.avatarUrl ||
     null;
 
+  const avatarContent = effectiveAvatar ? (
+    <Image
+      src={effectiveAvatar}
+      alt={fullName}
+      fill
+      sizes="40px"
+      className="object-cover"
+      unoptimized
+    />
+  ) : firstName && lastName ? (
+    <span className="text-xs font-bold uppercase">{firstName.charAt(0) + lastName.charAt(0)}</span>
+  ) : (
+    <User className="h-5 w-5" />
+  );
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -92,6 +106,7 @@ export function ProfileDropdown({
         >
           <div className="flex flex-col text-start overflow-hidden flex-1 group-data-[collapsible=icon]:hidden">
             <p
+              dir="auto"
               className={cn(
                 "text-sm font-semibold leading-none truncate",
                 isLight ? "text-foreground" : "text-white",
@@ -100,6 +115,7 @@ export function ProfileDropdown({
               {fullName}
             </p>
             <p
+              dir="auto"
               className={cn(
                 "text-xs leading-none truncate mt-1",
                 isLight ? "text-muted-foreground" : "text-white/70",
@@ -116,59 +132,60 @@ export function ProfileDropdown({
                 : "bg-white/10 border-white/20 text-white",
             )}
           >
-            {effectiveAvatar ? (
-              <Image
-                src={effectiveAvatar}
-                alt={fullName}
-                fill
-                sizes="40px"
-                className="object-cover"
-                unoptimized
-              />
-            ) : firstName && lastName ? (
-              <span className="text-xs font-bold uppercase">
-                {firstName.charAt(0) + lastName.charAt(0)}
-              </span>
-            ) : (
-              <User className="h-5 w-5" />
-            )}
+            {avatarContent}
           </div>
         </SidebarMenuButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{fullName}</p>
+      {/* Navbar (light): opens below, aligned to the end. Sidebar footer (dark): opens above. */}
+      <DropdownMenuContent
+        side={isLight ? "bottom" : "top"}
+        align={isLight ? "end" : "start"}
+        sideOffset={8}
+        className="w-64 rounded-2xl p-1.5 shadow-xl"
+      >
+        <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-3">
+          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary ring-2 ring-background">
+            {avatarContent}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+              {fullName}
+            </p>
             {contactInfo && (
-              <p className="text-xs leading-none text-muted-foreground">{contactInfo}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground" dir="auto">
+                {contactInfo}
+              </p>
             )}
+            <span className="mt-1.5 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              {localizedRole}
+            </span>
           </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={profileHref} className="cursor-pointer flex items-center">
-            <User className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
-            <span>{t("profile")}</span>
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a
-            href={SUPPORT_WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cursor-pointer flex items-center"
-          >
-            <MessageCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
-            <span>{t("contactUs")}</span>
-          </a>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        </div>
+
+        <div className="mt-1.5 space-y-0.5">
+          <DropdownMenuItem asChild className="h-10 cursor-pointer gap-3 rounded-xl px-3">
+            <Link href={profileHref}>
+              <User className="text-muted-foreground" />
+              <span>{t("profile")}</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className="h-10 cursor-pointer gap-3 rounded-xl px-3">
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="text-muted-foreground" />
+              <span>{t("contactUs")}</span>
+            </a>
+          </DropdownMenuItem>
+        </div>
+
+        <DropdownMenuSeparator className="mx-1 my-1.5" />
+
         <DropdownMenuItem
-          className="text-red-600 focus:text-red-600 cursor-pointer flex items-center"
+          variant="destructive"
+          className="h-10 cursor-pointer gap-3 rounded-xl px-3 font-medium"
           onClick={handleLogout}
           disabled={isPending}
         >
-          <LogOut className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
+          {isPending ? <Loader2 className="animate-spin" /> : <LogOut className="rtl:rotate-180" />}
           <span>{isPending ? t("loggingOut") : t("logout")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

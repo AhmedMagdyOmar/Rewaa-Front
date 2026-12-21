@@ -68,14 +68,15 @@ export function CourseSearchInput({ className }: { className?: string }) {
         className={cn(
           // Phones/tablets: a white search pill (on phones it fills the header next to the logo);
           // desktop keeps the original search field.
-          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-white max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72",
+          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-white max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72 lg:max-w-full",
           className,
         )}
         aria-label={tCommon("search")}
         onClick={() => setOpen(true)}
       >
         <Search className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" />
-        <span className="truncate">{tCommon("search")}</span>
+        {/* Keep the label clear of the absolutely positioned shortcut hint. */}
+        <span className="truncate sm:pe-14">{tCommon("search")}</span>
         <kbd className="pointer-events-none absolute right-[0.4rem] rtl:right-auto rtl:left-[0.4rem] top-[0.35rem] hidden h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
           <span className="text-[10px]">{modifier}+</span>
           <span>K</span>
@@ -103,9 +104,11 @@ export function CourseSearchInput({ className }: { className?: string }) {
                     <div className="flex items-center gap-2.5 overflow-hidden">
                       <BookOpen className="h-4 w-4 text-primary shrink-0" />
                       <div className="flex flex-col overflow-hidden">
-                        <span className="font-medium text-sm truncate">{title}</span>
+                        <span className="font-medium text-sm truncate" dir="auto">
+                          {title}
+                        </span>
                         {teacherName && (
-                          <span className="text-xs text-muted-foreground truncate">
+                          <span className="text-xs text-muted-foreground truncate" dir="auto">
                             {teacherName}
                           </span>
                         )}
@@ -132,9 +135,11 @@ export function CourseSearchInput({ className }: { className?: string }) {
                     <div className="flex items-center gap-2.5 overflow-hidden">
                       <BookOpen className="h-4 w-4 text-primary/70 shrink-0" />
                       <div className="flex flex-col overflow-hidden">
-                        <span className="font-medium text-sm truncate">{title}</span>
+                        <span className="font-medium text-sm truncate" dir="auto">
+                          {title}
+                        </span>
                         {teacherName && (
-                          <span className="text-xs text-muted-foreground truncate">
+                          <span className="text-xs text-muted-foreground truncate" dir="auto">
                             {teacherName}
                           </span>
                         )}

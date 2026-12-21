@@ -114,7 +114,10 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
                   </Badge>
                 )}
               </DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground mt-0.5 max-sm:line-clamp-2">
+              <DialogDescription
+                dir="auto"
+                className="text-sm text-muted-foreground mt-0.5 max-sm:line-clamp-2"
+              >
                 {course?.title}
               </DialogDescription>
             </div>
@@ -186,7 +189,10 @@ export function CourseExamsDialog({ course, open, onOpenChange }: CourseExamsDia
                     {/* Left: Info & Bound Target */}
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex items-start gap-2">
-                        <h4 className="font-bold text-foreground text-base leading-snug truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
+                        <h4
+                          dir="auto"
+                          className="font-bold text-foreground text-base leading-snug truncate max-sm:line-clamp-2 max-sm:whitespace-normal"
+                        >
                           {title}
                         </h4>
                         {exam.duration_minutes > 0 && (

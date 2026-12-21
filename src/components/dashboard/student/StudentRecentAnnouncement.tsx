@@ -90,7 +90,10 @@ export function StudentRecentAnnouncement() {
 
         {/* Description */}
         {description && (
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-3">
+          <p
+            dir="auto"
+            className="text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-3"
+          >
             {toPlainText(description)}
           </p>
         )}

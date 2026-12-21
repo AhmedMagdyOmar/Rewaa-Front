@@ -402,7 +402,10 @@ export function ImportFromExamsDialog({
                             <span className="size-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
                               {sIdx + 1}
                             </span>
-                            <span className="font-semibold text-sm text-foreground truncate max-sm:min-w-0 max-sm:flex-1">
+                            <span
+                              dir="auto"
+                              className="font-semibold text-sm text-foreground truncate max-sm:min-w-0 max-sm:flex-1"
+                            >
                               {sec.title}
                             </span>
                             <Badge

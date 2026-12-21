@@ -6,6 +6,39 @@ import type { NextRequest } from "next/server";
 
 const handleIntl = createMiddleware(routing);
 
+const AUTH_COOKIE = process.env.COOKIE_NAME || "rewaa_auth";
+const SESSION_MAX_AGE = 30 * 24 * 60 * 60; // same 30 days as the token cookies
+
+/**
+ * The signed-in session the proxy routes on. `rewaa_auth`/`rewaa_role` used to be session
+ * cookies, so closing the browser (or the installed app) dropped them while the 30-day token
+ * cookies survived, and the user landed on the login page. When they are missing but a role
+ * token is still there, the session is restored from it instead.
+ */
+function resolveSession(request: NextRequest) {
+  const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
+  if (authCookie) {
+    return {
+      token: authCookie,
+      role: request.cookies.get("rewaa_role")?.value || "assistant",
+      restored: false,
+    };
+  }
+
+  const studentToken = request.cookies.get("rewaa_student_token")?.value;
+  const providerToken = request.cookies.get("rewaa_provider_token")?.value;
+  if (!studentToken && !providerToken) return null;
+
+  // Both present: the general token is the one from the most recent sign-in.
+  const latest = request.cookies.get("rewaa_auth_token")?.value;
+  const isStudent = studentToken && providerToken ? latest === studentToken : !!studentToken;
+  return {
+    token: (isStudent ? studentToken : providerToken) as string,
+    role: isStudent ? "student" : "assistant",
+    restored: true,
+  };
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -21,8 +54,22 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  const hasAuthCookie = request.cookies.has(process.env.COOKIE_NAME || "rewaa_auth");
-  const userRole = request.cookies.get("rewaa_role")?.value || "assistant";
+  const session = resolveSession(request);
+  const hasAuthCookie = session !== null;
+  const userRole = session?.role ?? "assistant";
+  const withSession = (res: NextResponse) => {
+    if (session?.restored) {
+      const options = {
+        path: "/",
+        maxAge: SESSION_MAX_AGE,
+        sameSite: "lax" as const,
+        secure: request.nextUrl.protocol === "https:",
+      };
+      res.cookies.set(AUTH_COOKIE, session.token, options);
+      res.cookies.set("rewaa_role", session.role, options);
+    }
+    return res;
+  };
 
   // Strip locale prefix for checking page type
   const pathnameWithoutLocale = pathname.replace(/^\/(ar|en)/, "") || "/";
@@ -60,7 +107,7 @@ export function proxy(request: NextRequest) {
   // 1b. Expired session: clear stale auth cookies and let the login page render
   if (isAuthPage && request.nextUrl.searchParams.has("session_expired")) {
     for (const name of [
-      process.env.COOKIE_NAME || "rewaa_auth",
+      AUTH_COOKIE,
       "rewaa_role",
       "rewaa_auth_token",
       "rewaa_provider_token",
@@ -79,23 +126,29 @@ export function proxy(request: NextRequest) {
         ? sanitizeRedirectPath(request.nextUrl.searchParams.get("redirect"))
         : null;
     if (returnTo) {
-      return NextResponse.redirect(new URL(`/${currentLocale}${returnTo}`, request.url));
+      return withSession(
+        NextResponse.redirect(new URL(`/${currentLocale}${returnTo}`, request.url)),
+      );
     }
     const targetDashboard = userRole === "student" ? "/student-dashboard" : "/dashboard";
-    return NextResponse.redirect(new URL(`/${currentLocale}${targetDashboard}`, request.url));
+    return withSession(
+      NextResponse.redirect(new URL(`/${currentLocale}${targetDashboard}`, request.url)),
+    );
   }
 
   // 3. Student user attempting to access admin dashboard routes
   if (hasAuthCookie && userRole === "student" && isDashboardPage) {
-    return NextResponse.redirect(new URL(`/${currentLocale}/student-dashboard`, request.url));
+    return withSession(
+      NextResponse.redirect(new URL(`/${currentLocale}/student-dashboard`, request.url)),
+    );
   }
 
   // 4. Assistant user attempting to access student dashboard routes
   if (hasAuthCookie && userRole !== "student" && isStudentDashboardPage) {
-    return NextResponse.redirect(new URL(`/${currentLocale}/dashboard`, request.url));
+    return withSession(NextResponse.redirect(new URL(`/${currentLocale}/dashboard`, request.url)));
   }
 
-  return response;
+  return withSession(response);
 }
 
 export const config = {

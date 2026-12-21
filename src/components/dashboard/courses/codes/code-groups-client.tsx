@@ -368,7 +368,10 @@ export function CodeGroupsClient() {
                 paginatedGroups.map((group) => (
                   <TableRow key={group.id} className="hover:bg-muted/20 transition-colors">
                     {/* Course Name */}
-                    <TableCell className="font-semibold text-foreground max-w-xs truncate">
+                    <TableCell
+                      dir="auto"
+                      className="font-semibold text-foreground max-w-xs truncate"
+                    >
                       {group.courseTitle}
                     </TableCell>
 

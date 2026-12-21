@@ -449,6 +449,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                           </div>
                           <div>
                             <Link
+                              dir="auto"
                               href={`/${locale}/dashboard/students/${student.id}`}
                               className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
                             >
@@ -475,7 +476,10 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                             </a>
                           </div>
                           {student.email && (
-                            <p className="text-xs text-muted-foreground truncate max-w-[180px] max-lg:max-w-full">
+                            <p
+                              dir="auto"
+                              className="text-xs text-muted-foreground truncate max-w-[180px] max-lg:max-w-full"
+                            >
                               {student.email}
                             </p>
                           )}

@@ -504,7 +504,10 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
                     </TableCell>
 
                     {/* Course Name */}
-                    <TableCell className="font-semibold text-foreground max-w-xs truncate max-sm:col-span-full sm:max-lg:col-span-2">
+                    <TableCell
+                      dir="auto"
+                      className="font-semibold text-foreground max-w-xs truncate max-sm:col-span-full sm:max-lg:col-span-2"
+                    >
                       {item.courseTitle}
                     </TableCell>
 

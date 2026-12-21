@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
-import { authTokens } from "./auth-token";
+import { authSession, authTokens } from "./auth-token";
 import { setServerTimeFromHeader } from "./server-time";
 import { routing } from "@/i18n/routing";
 import type { ApiResponse } from "@/types/api-contracts";
@@ -93,9 +93,7 @@ function handleSessionExpired(requestUrl: string) {
   isRedirectingToLogin = true;
 
   authTokens.clearToken("general");
-  for (const name of ["rewaa_auth", "rewaa_role"]) {
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-  }
+  authSession.clear();
   window.location.replace(`/${locale}/auth/login?session_expired=1`);
 }
 

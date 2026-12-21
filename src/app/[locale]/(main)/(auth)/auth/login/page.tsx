@@ -17,7 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { redirectQuery, sanitizeRedirectPath } from "@/lib/safe-redirect";
 import { authTokens } from "@/lib/auth-token";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, LogIn, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -40,11 +40,8 @@ export default function LoginPage() {
         .string()
         .trim()
         .min(1, tVal("identifierRequired"))
-        .refine(
-          (val) =>
-            !val || /^[0-9+\s-]{8,15}$/.test(val) || z.string().email().safeParse(val).success,
-          tVal("invalidIdentifier"),
-        ),
+        // Students sign in with their phone number (the field keeps digits only).
+        .regex(/^\d{8,15}$/, tVal("invalidIdentifier")),
       password: z.string().min(1, tVal("passwordRequired")),
     });
   }, [tVal]);
@@ -99,11 +96,20 @@ export default function LoginPage() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
-        <CardHeader className="text-center pb-4 pt-6">
-          <CardTitle className="text-3xl font-bold tracking-tight">{t("title")}</CardTitle>
-          <CardDescription>{t("subtitle")}</CardDescription>
+        <CardHeader className="items-center text-center pb-4 pt-6">
+          <span className="mx-auto mb-2 hidden size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary lg:flex">
+            <LogIn className="size-6 rtl:rotate-180" />
+          </span>
+          <CardTitle className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {t("title")}
+          </CardTitle>
+          <CardDescription className="leading-relaxed">{t("subtitle")}</CardDescription>
           {sessionExpired && (
-            <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+            <p
+              role="alert"
+              className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+            >
+              <TriangleAlert className="size-4 shrink-0" />
               {t("sessionExpired")}
             </p>
           )}
@@ -144,7 +150,9 @@ export default function LoginPage() {
               {
                 name: "identifier",
                 label: t("identifierLabel"),
-                type: "text",
+                digitsOnly: true,
+                autoComplete: "tel-national",
+                maxLength: 15,
                 placeholder: t("identifierPlaceholder"),
               },
               {

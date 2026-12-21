@@ -299,7 +299,10 @@ export function AnnouncementsSection() {
                           <ImageIcon className="size-4 text-muted-foreground/60" />
                         )}
                       </div>
-                      <p className="min-w-0 line-clamp-2 text-sm font-semibold text-foreground lg:hidden">
+                      <p
+                        dir="auto"
+                        className="min-w-0 line-clamp-2 text-sm font-semibold text-foreground lg:hidden"
+                      >
                         {item.title}
                       </p>
                     </div>
@@ -308,7 +311,9 @@ export function AnnouncementsSection() {
                   {/* Title & Preview */}
                   <TableCell className="font-medium text-sm max-w-xs max-lg:hidden!">
                     <div className="space-y-0.5">
-                      <p className="line-clamp-1 font-semibold text-foreground">{item.title}</p>
+                      <p dir="auto" className="line-clamp-1 font-semibold text-foreground">
+                        {item.title}
+                      </p>
                     </div>
                   </TableCell>
 
@@ -322,7 +327,9 @@ export function AnnouncementsSection() {
                         className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-mono max-w-45 truncate max-lg:max-w-full max-lg:min-w-0"
                         dir="ltr"
                       >
-                        <span className="truncate">{item.url}</span>
+                        <span dir="auto" className="truncate">
+                          {item.url}
+                        </span>
                         <ExternalLink className="size-3 shrink-0" />
                       </a>
                     ) : (

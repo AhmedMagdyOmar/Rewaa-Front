@@ -199,7 +199,9 @@ export function StudentWalletTransactionsTable({
                   <div className="space-y-1">
                     <div>{getReasonBadge(tx.reason, tx.reason_label)}</div>
                     {tx.notes && (
-                      <p className="text-xs text-muted-foreground line-clamp-1">{tx.notes}</p>
+                      <p dir="auto" className="text-xs text-muted-foreground line-clamp-1">
+                        {tx.notes}
+                      </p>
                     )}
                   </div>
                 </TableCell>

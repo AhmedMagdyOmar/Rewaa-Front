@@ -68,8 +68,8 @@
   "validation": {
     "invalidEmail": "Invalid email address",
     "invalidPhone": "Invalid phone number",
-    "identifierRequired": "Phone number or email is required",
-    "invalidIdentifier": "Enter a valid phone number or email address",
+    "identifierRequired": "Phone number is required",
+    "invalidIdentifier": "Enter a valid phone number (digits only)",
     "phoneRequired": "Phone number is required",
     "passwordRequired": "Password is required",
     "passwordMinLength": "Password must be at least 8 characters",
@@ -100,8 +100,8 @@
       "emailPlaceholder": "john.doe@example.com",
       "phoneLabel": "Phone Number",
       "phonePlaceholder": "01012345678",
-      "identifierLabel": "Phone or Email",
-      "identifierPlaceholder": "01012345678 or name@example.com",
+      "identifierLabel": "Phone number",
+      "identifierPlaceholder": "01012345678",
       "passwordLabel": "Password",
       "passwordPlaceholder": "••••••••",
       "or": "Or",
@@ -179,7 +179,13 @@
       "registerSuccess": "Student account created and logged in successfully! Welcome.",
       "termsNotice": "By clicking Create Account, you agree to our",
       "termsOfService": "Terms of Service",
-      "privacyPolicy": "Privacy Policy"
+      "privacyPolicy": "Privacy Policy",
+      "sections": {
+        "personal": "Personal details",
+        "contact": "Phone numbers",
+        "study": "Study details",
+        "security": "Password"
+      }
     },
     "magicLink": {
       "title": "Log in with Magic Link",
@@ -212,7 +218,12 @@
     },
     "banner": {
       "title": "Rewaa",
-      "subtitle": "You are not alone... we are by your side."
+      "subtitle": "You are not alone... we are by your side.",
+      "features": {
+        "lessons": "Lessons organized step by step",
+        "exams": "Exams that track your level",
+        "reports": "Progress reports for parents"
+      }
     }
   },
   "nav": {
@@ -410,6 +421,25 @@
       "empty": "No notifications yet",
       "openAriaLabel": "Open notifications",
       "delete": "Delete notification",
+      "push": {
+        "title": "Turn on device notifications",
+        "description": "Get every update on this device, even when the site is closed.",
+        "enable": "Turn on",
+        "enabled": "Device notifications are on",
+        "failed": "Couldn't turn on notifications, please try again",
+        "denied": "Notifications are blocked in this browser's site settings.",
+        "installTitle": "iPhone notifications",
+        "installDescription": "Add Rewaa to your Home Screen and open it from there to get notifications.",
+        "installAction": "How to add it",
+        "opening": "Opening notification...",
+        "invite": {
+          "title": "Stay in the loop",
+          "studentDescription": "Turn on notifications to get new lessons, exams and messages on your device as they happen, even when the site is closed.",
+          "providerDescription": "Turn on notifications to get updates about your students, enrollment requests and messages on your device as they happen, even when the site is closed.",
+          "enable": "Turn on notifications",
+          "later": "Not now"
+        }
+      },
       "items": {
         "item1": {
           "title": "New feature available!",
@@ -2417,7 +2447,13 @@
         "nameRequired": "Full name is required",
         "emailRequired": "Valid email address is required",
         "updateFailed": "Failed to update profile details"
-      }
+      },
+      "successToast": "Profile details updated successfully",
+      "noChanges": "No changes to save",
+      "photoPending": "New photo — save changes to apply it",
+      "photoRemovePending": "The photo will be removed when you save",
+      "changePhoto": "Change photo",
+      "contactTitle": "Contact details"
     },
     "security": {
       "title": "Password & Security",
@@ -2439,7 +2475,10 @@
         "passwordsMismatch": "New passwords do not match",
         "passwordMustBeDifferent": "New password must be different from current password",
         "updateFailed": "Failed to update password"
-      }
+      },
+      "successToast": "Password updated successfully",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "preferences": {
       "title": "System & Interface Preferences",
@@ -2572,6 +2611,21 @@
         "provider_questions:update": "Update provider questions",
         "provider_questions:delete": "Delete provider questions"
       }
+    },
+    "backToDashboard": "Back to dashboard",
+    "active": "Active",
+    "changePhotoAria": "Change photo",
+    "removePhoto": "Remove photo",
+    "roles": {
+      "owner": "Platform Owner / Center",
+      "teacher": "Teacher",
+      "assistant": "Assistant"
+    },
+    "tabsShort": {
+      "general": "Details",
+      "security": "Security",
+      "preferences": "Preferences",
+      "permissions": "Permissions"
     }
   },
   "settings": {
@@ -3598,7 +3652,19 @@
       "successToast": "Profile updated successfully!",
       "passwordMismatch": "Passwords do not match",
       "requiredFieldsError": "Please fill in all required fields",
-      "whatsappTooltip": "Direct WhatsApp chat"
+      "whatsappTooltip": "Direct WhatsApp chat",
+      "personalInfo": "Personal information",
+      "personalInfoSubtitle": "Your name as teachers see it on the platform",
+      "contactInfo": "Contact numbers",
+      "contactInfoSubtitle": "The numbers linked to your account",
+      "currentPasswordLabel": "Current password",
+      "currentPasswordRequired": "Enter your current password to set a new one",
+      "removePhoto": "Remove photo",
+      "changePhotoAria": "Change profile photo",
+      "studentCode": "Student code",
+      "studentRole": "Student",
+      "notSet": "Not set",
+      "noChanges": "No changes to save"
     },
     "wallet": {
       "pageTitle": "Student Wallet | Rewaa",

@@ -246,7 +246,10 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
                       return (
                         <TableRow key={payment.id} className="hover:bg-muted/30">
                           <TableCell className="text-xs font-medium">
-                            <div className="font-bold text-foreground truncate max-w-36 max-lg:max-w-none max-lg:whitespace-normal max-lg:line-clamp-2">
+                            <div
+                              dir="auto"
+                              className="font-bold text-foreground truncate max-w-36 max-lg:max-w-none max-lg:whitespace-normal max-lg:line-clamp-2"
+                            >
                               {studentName}
                             </div>
                           </TableCell>

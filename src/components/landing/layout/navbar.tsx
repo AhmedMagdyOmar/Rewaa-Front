@@ -110,51 +110,54 @@ export function Navbar({ logoImage, logoSvg, routes, actionSlot }: NavbarProps) 
         </nav>
 
         {/* Desktop Action Slot (e.g., Login Button) */}
-        <div className="hidden md:flex items-center space-x-4">{actionSlot}</div>
+        <div className="hidden md:flex items-center gap-4">{actionSlot}</div>
 
         {/* Mobile Navigation (Hidden on Desktop) */}
-        <div className="flex md:hidden items-center space-x-2">
+        <div className="flex md:hidden items-center gap-2">
           {actionSlot}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden text-foreground hover:bg-foreground/10! hover:text-foreground transition-colors duration-300"
+          {/* Only offer the menu when there is something to put in it (an empty sheet is confusing). */}
+          {routes.length > 0 && (
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden text-foreground hover:bg-foreground/10! hover:text-foreground transition-colors duration-300"
+                >
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-80 max-w-[85vw] p-6 bg-background/95 text-foreground border-l border-foreground/10 backdrop-blur-md"
               >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-80 max-w-[85vw] p-6 bg-background/95 text-foreground border-l border-foreground/10 backdrop-blur-md"
-            >
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <div className="mb-8">
-                <Logo logoImage={logoImage} logoSvg={logoSvg} className="text-foreground" />
-              </div>
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <div className="mb-8">
+                  <Logo logoImage={logoImage} logoSvg={logoSvg} className="text-foreground" />
+                </div>
 
-              <SheetDescription className="sr-only">Links to navigate the site.</SheetDescription>
-              <nav className="flex flex-col space-y-4 mt-8">
-                {routes.map((route) => {
-                  const isActive = pathname === route.href;
-                  return (
-                    <Link
-                      key={route.href}
-                      href={route.href}
-                      onClick={() => setIsOpen(false)} // Close menu on click
-                      className={`text-lg font-medium transition-colors ${
-                        isActive ? "text-foreground" : "text-foreground/70 hover:text-foreground"
-                      }`}
-                    >
-                      {route.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </SheetContent>
-          </Sheet>
+                <SheetDescription className="sr-only">Links to navigate the site.</SheetDescription>
+                <nav className="flex flex-col space-y-4 mt-8">
+                  {routes.map((route) => {
+                    const isActive = pathname === route.href;
+                    return (
+                      <Link
+                        key={route.href}
+                        href={route.href}
+                        onClick={() => setIsOpen(false)} // Close menu on click
+                        className={`text-lg font-medium transition-colors ${
+                          isActive ? "text-foreground" : "text-foreground/70 hover:text-foreground"
+                        }`}
+                      >
+                        {route.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </div>
     </header>

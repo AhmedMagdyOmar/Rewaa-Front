@@ -475,7 +475,10 @@ export function StudentExamTakingView({
               {currentIndex + 1} / {totalQuestionsCount}
             </div>
             <div className="max-sm:min-w-0">
-              <h2 className="text-sm font-bold text-foreground line-clamp-1 max-sm:text-[13px]">
+              <h2
+                dir="auto"
+                className="text-sm font-bold text-foreground line-clamp-1 max-sm:text-[13px]"
+              >
                 {examTitle}
               </h2>
               <p className="text-xs text-muted-foreground max-sm:text-[11px]">

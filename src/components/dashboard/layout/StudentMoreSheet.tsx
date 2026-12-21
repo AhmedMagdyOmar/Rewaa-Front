@@ -92,8 +92,11 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
             className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted-foreground/30"
           />
 
-          {/* Profile card */}
-          <div className="flex items-center gap-3 rounded-3xl bg-linear-to-br from-primary to-primary-variant p-4 text-white shadow-lg shadow-primary/25">
+          {/* Profile card: the whole card opens the profile, leaving the name the full width. */}
+          <Link
+            href="/student-dashboard/profile"
+            className="flex items-center gap-3 rounded-3xl bg-linear-to-br from-primary to-primary-variant p-4 text-white shadow-lg shadow-primary/25 outline-none transition-transform active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-primary/30"
+          >
             <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/15">
               {avatarUrl ? (
                 <Image
@@ -109,19 +112,21 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-bold">{fullName}</p>
-              <p className="truncate text-xs text-white/80">
+              <p className="line-clamp-2 text-base leading-snug font-bold break-words" dir="auto">
+                {fullName}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-white/80">
                 {phone ? t("studentWithPhone", { phone }) : t("student")}
               </p>
             </div>
-            <Link
-              href="/student-dashboard/profile"
-              className="flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition-colors active:bg-white/25"
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25"
+              aria-hidden="true"
             >
-              <span>{t("viewProfile")}</span>
-              <ChevronLeft className="size-3.5 rtl:rotate-0 ltr:rotate-180" />
-            </Link>
-          </div>
+              <ChevronLeft className="size-4 ltr:rotate-180" />
+            </span>
+            <span className="sr-only">{t("viewProfile")}</span>
+          </Link>
 
           {/* Pages */}
           <h3 className="mt-5 mb-2 px-1 text-sm font-semibold text-muted-foreground">

@@ -147,17 +147,25 @@ export function MobileMoreSheet({
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-base font-semibold">{fullName}</span>
+              <span
+                className="line-clamp-2 text-base leading-snug font-semibold break-words"
+                dir="auto"
+              >
+                {fullName}
+              </span>
               {subtitle && (
                 <span className="mt-0.5 block truncate text-xs text-white/80" dir="auto">
                   {subtitle}
                 </span>
               )}
             </span>
-            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 py-1 ps-2.5 pe-1.5 text-[0.6875rem] font-medium">
-              {t("viewProfile")}
-              <ChevronRight className="size-3.5 rtl:rotate-180" />
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25"
+              aria-hidden="true"
+            >
+              <ChevronRight className="size-4 rtl:rotate-180" />
             </span>
+            <span className="sr-only">{t("viewProfile")}</span>
           </Link>
 
           {/* Remaining pages */}

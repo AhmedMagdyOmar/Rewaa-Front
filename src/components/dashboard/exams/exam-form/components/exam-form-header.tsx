@@ -25,7 +25,10 @@ export function ExamFormHeader({ currentStep, title, mode }: ExamFormHeaderProps
           </Link>
         </Button>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug max-sm:line-clamp-3">
+          <h1
+            dir="auto"
+            className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug max-sm:line-clamp-3"
+          >
             {currentStep === 2 && title.trim()
               ? title
               : mode === "create"

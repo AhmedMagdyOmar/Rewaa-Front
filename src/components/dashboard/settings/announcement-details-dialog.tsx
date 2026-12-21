@@ -91,7 +91,9 @@ export function AnnouncementDetailsDialog({
                 asChild
               >
                 <a href={announcement.url} target="_blank" rel="noopener noreferrer">
-                  <span className="truncate">{announcement.url}</span>
+                  <span dir="auto" className="truncate">
+                    {announcement.url}
+                  </span>
                   <ExternalLink className="size-3.5 shrink-0" />
                 </a>
               </Button>

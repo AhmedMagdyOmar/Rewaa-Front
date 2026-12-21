@@ -284,7 +284,10 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                   className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/30 border border-border/40"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm text-foreground truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
+                    <p
+                      dir="auto"
+                      className="font-medium text-sm text-foreground truncate max-sm:line-clamp-2 max-sm:whitespace-normal"
+                    >
                       {resolveTranslation(item.course_title) || t("courseFallback")}
                     </p>
                   </div>
