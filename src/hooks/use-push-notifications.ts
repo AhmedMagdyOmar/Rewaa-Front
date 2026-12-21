@@ -44,12 +44,20 @@ export function usePushNotifications(role: NotificationsRole) {
   useEffect(() => {
     let cancelled = false;
     getPushAvailability()
-      .then((result) => {
+      .then(async (result) => {
         if (cancelled) return;
-        setAvailability(result);
-        if (result === "granted" && userId != null) {
-          void syncPushRegistration(role, userId, locale);
+        if (result !== "granted") {
+          setAvailability(result);
+          return;
         }
+        // Browser permission alone is not enough: until this device is actually linked to the
+        // account, keep offering "Enable" (it retries the link and shows why it failed).
+        if (userId == null) {
+          setAvailability("default");
+          return;
+        }
+        const sync = await syncPushRegistration(role, userId, locale);
+        if (!cancelled) setAvailability(sync.ok ? "granted" : "default");
       })
       .catch(() => {
         if (!cancelled) setAvailability("unavailable");
