@@ -17,6 +17,14 @@ import { useTranslations } from "next-intl";
 import * as z from "zod";
 import { $ZodTypeInternals } from "zod/v4/core";
 
+/** Turns Arabic-Indic (٠-٩) and Persian (۰-۹) digits into 0-9, as many phone keyboards type them. */
+function toLatinDigits(value: string): string {
+  return value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String(code - (code >= 0x06f0 ? 0x06f0 : 0x0660));
+  });
+}
+
 /**
  * Configuration for a single form field.
  *
@@ -33,6 +41,15 @@ export type FieldConfig<T> = {
   placeholder?: string;
   /** Optional input mode hint for virtual keyboards (e.g. "email", "tel") */
   inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+  /**
+   * Digits only (e.g. a phone number): opens the numeric keypad on phones, turns Arabic-Indic
+   * digits into 0-9 and drops anything else as it is typed or pasted. Shown left-to-right.
+   */
+  digitsOnly?: boolean;
+  /** Optional autocomplete hint (e.g. "tel-national", "username") */
+  autoComplete?: string;
+  /** Optional maximum number of characters */
+  maxLength?: number;
   /** Optional descriptive text displayed below the field */
   description?: string;
 };
@@ -216,17 +233,25 @@ export function GenericForm<T>({
                     <Input
                       id={field.name}
                       name={field.name}
-                      type={fieldConfig.type || "text"}
-                      inputMode={fieldConfig.inputMode}
+                      type={fieldConfig.digitsOnly ? "tel" : fieldConfig.type || "text"}
+                      inputMode={fieldConfig.digitsOnly ? "numeric" : fieldConfig.inputMode}
+                      pattern={fieldConfig.digitsOnly ? "[0-9]*" : undefined}
+                      dir={fieldConfig.digitsOnly ? "ltr" : undefined}
+                      autoComplete={fieldConfig.autoComplete}
+                      maxLength={fieldConfig.maxLength}
                       value={(field.state.value as string) || ""}
                       onBlur={field.handleBlur}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const value = fieldConfig.digitsOnly
+                          ? toLatinDigits(e.target.value).replace(/\D+/g, "")
+                          : e.target.value;
                         field.handleChange(
-                          e.target.value as Updater<DeepValue<T, Extract<keyof T, string>>>,
-                        )
-                      }
+                          value as Updater<DeepValue<T, Extract<keyof T, string>>>,
+                        );
+                      }}
                       placeholder={fieldConfig.placeholder}
                       aria-invalid={isInvalid}
+                      className={fieldConfig.digitsOnly ? "tabular-nums tracking-wide" : undefined}
                     />
                   )}
 

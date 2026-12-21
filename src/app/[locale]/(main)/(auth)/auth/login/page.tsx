@@ -40,11 +40,8 @@ export default function LoginPage() {
         .string()
         .trim()
         .min(1, tVal("identifierRequired"))
-        .refine(
-          (val) =>
-            !val || /^[0-9+\s-]{8,15}$/.test(val) || z.string().email().safeParse(val).success,
-          tVal("invalidIdentifier"),
-        ),
+        // Students sign in with their phone number (the field keeps digits only).
+        .regex(/^\d{8,15}$/, tVal("invalidIdentifier")),
       password: z.string().min(1, tVal("passwordRequired")),
     });
   }, [tVal]);
@@ -153,7 +150,9 @@ export default function LoginPage() {
               {
                 name: "identifier",
                 label: t("identifierLabel"),
-                type: "text",
+                digitsOnly: true,
+                autoComplete: "tel-national",
+                maxLength: 15,
                 placeholder: t("identifierPlaceholder"),
               },
               {
