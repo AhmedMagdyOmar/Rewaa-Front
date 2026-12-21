@@ -67,7 +67,7 @@ export async function getPushAvailability(): Promise<PushAvailability> {
 
 async function getPushToken(): Promise<string | null> {
   const registration = await serviceWorkerRegistration();
-  if (!registration) return null;
+  if (!registration) throw new Error("no-service-worker");
 
   const [{ getApps, initializeApp }, { getMessaging, getToken }] = await Promise.all([
     import("firebase/app"),
@@ -91,7 +91,30 @@ function readStoredRegistration(): StoredRegistration | null {
   }
 }
 
-let syncInFlight: Promise<boolean> | null = null;
+/**
+ * Outcome of linking this browser to the account. `reason` names the step that failed and
+ * the browser/Firebase/server error, so a failure on a real phone can be told apart
+ * (it is shown under the "could not enable" toast and logged to the console).
+ */
+export type PushSyncResult = { ok: true } | { ok: false; reason: string };
+
+function errorLabel(error: unknown): string {
+  if (error && typeof error === "object") {
+    const e = error as {
+      code?: unknown;
+      name?: unknown;
+      message?: unknown;
+      response?: { status?: unknown };
+    };
+    if (typeof e.response?.status === "number") return `HTTP ${e.response.status}`;
+    if (typeof e.code === "string" && e.code) return e.code;
+    if (typeof e.name === "string" && e.name && e.name !== "Error") return e.name;
+    if (typeof e.message === "string" && e.message) return e.message.slice(0, 80);
+  }
+  return String(error).slice(0, 80);
+}
+
+let syncInFlight: Promise<PushSyncResult> | null = null;
 
 /**
  * Links this browser's push token to the signed-in account. Only calls the API when the
@@ -102,13 +125,25 @@ export function syncPushRegistration(
   role: NotificationsRole,
   userId: string | number,
   locale: "ar" | "en",
-): Promise<boolean> {
-  syncInFlight ??= (async () => {
-    try {
-      if (!isPushConfigured || Notification.permission !== "granted") return false;
+): Promise<PushSyncResult> {
+  const fail = (reason: string, error?: unknown): PushSyncResult => {
+    console.warn(`[push] ${reason}`, error ?? "");
+    return { ok: false, reason };
+  };
 
-      const token = await getPushToken();
-      if (!token) return false;
+  syncInFlight ??= (async (): Promise<PushSyncResult> => {
+    try {
+      if (!isPushConfigured) return fail("not-configured");
+      if (Notification.permission !== "granted")
+        return fail(`permission-${Notification.permission}`);
+
+      let token: string | null;
+      try {
+        token = await getPushToken();
+      } catch (error) {
+        return fail(`token: ${errorLabel(error)}`, error);
+      }
+      if (!token) return fail("token: empty");
 
       const stored = readStoredRegistration();
       if (
@@ -118,15 +153,19 @@ export function syncPushRegistration(
         stored.locale === locale &&
         Date.now() - stored.syncedAt < RESYNC_AFTER_MS
       ) {
-        return true;
+        return { ok: true };
       }
 
-      await devicesService.register(role, {
-        device_id: getDeviceId(),
-        type: "web",
-        fcm_token: token,
-        locale,
-      });
+      try {
+        await devicesService.register(role, {
+          device_id: getDeviceId(),
+          type: "web",
+          fcm_token: token,
+          locale,
+        });
+      } catch (error) {
+        return fail(`server: ${errorLabel(error)}`, error);
+      }
       localStorage.setItem(
         REGISTRATION_STORAGE_KEY,
         JSON.stringify({
@@ -137,9 +176,9 @@ export function syncPushRegistration(
           syncedAt: Date.now(),
         } satisfies StoredRegistration),
       );
-      return true;
-    } catch {
-      return false;
+      return { ok: true };
+    } catch (error) {
+      return fail(`unexpected: ${errorLabel(error)}`, error);
     } finally {
       syncInFlight = null;
     }
@@ -148,15 +187,20 @@ export function syncPushRegistration(
   return syncInFlight;
 }
 
+export type EnablePushResult =
+  | { status: "granted" | "denied" | "default" }
+  | { status: "failed"; reason: string };
+
 /** Asks for permission (must run from a user tap), then registers the token. */
 export async function enablePushNotifications(
   role: NotificationsRole,
   userId: string | number,
   locale: "ar" | "en",
-): Promise<NotificationPermission | "failed"> {
+): Promise<EnablePushResult> {
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return permission;
-  return (await syncPushRegistration(role, userId, locale)) ? "granted" : "failed";
+  if (permission !== "granted") return { status: permission };
+  const result = await syncPushRegistration(role, userId, locale);
+  return result.ok ? { status: "granted" } : { status: "failed", reason: result.reason };
 }
 
 /**

@@ -5,8 +5,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import type { NotificationsRole } from "@/lib/api/notifications-service";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { useProviderProfileQuery } from "@/hooks/use-profile";
+import { useStudentProfileQuery } from "@/hooks/use-student-profile";
 import {
   enablePushNotifications,
+  type EnablePushResult,
   getPushAvailability,
   type PushAvailability,
   syncPushRegistration,
@@ -23,7 +26,17 @@ const PUSH_MESSAGE_TYPE = "rewaa:push";
  */
 export function usePushNotifications(role: NotificationsRole) {
   const locale = useLocale() === "en" ? "en" : "ar";
-  const userId = useAuthStore((state) => state.user?.id);
+  const storedUserId = useAuthStore((state) => state.user?.id);
+  // The stored user is only written at sign-in; a session that outlived it (cleared site data,
+  // an older sign-in) still has the profile the dashboard loads, so take the id from there.
+  const studentProfile = useStudentProfileQuery({
+    enabled: role === "student" && storedUserId == null,
+  });
+  const providerProfile = useProviderProfileQuery({
+    enabled: role === "provider" && storedUserId == null,
+  });
+  const userId =
+    storedUserId ?? (role === "student" ? studentProfile.data?.id : providerProfile.data?.id);
   const queryClient = useQueryClient();
   const [availability, setAvailability] = useState<PushAvailability | "loading">("loading");
   const [isEnabling, setIsEnabling] = useState(false);
@@ -58,17 +71,21 @@ export function usePushNotifications(role: NotificationsRole) {
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, [queryClient, role]);
 
-  const enable = useCallback(async () => {
-    if (userId == null) return "failed" as const;
+  const enable = useCallback(async (): Promise<EnablePushResult> => {
+    if (userId == null) return { status: "failed", reason: "no-user" };
     setIsEnabling(true);
     try {
       const result = await enablePushNotifications(role, userId, locale);
       setAvailability(
-        result === "granted" ? "granted" : result === "denied" ? "denied" : "default",
+        result.status === "granted" ? "granted" : result.status === "denied" ? "denied" : "default",
       );
       return result;
-    } catch {
-      return "failed" as const;
+    } catch (error) {
+      console.warn("[push] enable failed", error);
+      return {
+        status: "failed",
+        reason: `permission: ${error instanceof Error ? error.name : String(error)}`,
+      };
     } finally {
       setIsEnabling(false);
     }

@@ -43,8 +43,9 @@ export function PushNotificationsPrompt({
 
   const handleEnable = async () => {
     const result = await push.enable();
-    if (result === "granted") toast.success(t("enabled"));
-    else if (result === "failed") toast.error(t("failed"));
+    if (result.status === "granted") toast.success(t("enabled"));
+    else if (result.status === "failed")
+      toast.error(t("failed"), { description: t("failedReason", { reason: result.reason }) });
   };
 
   return (

@@ -427,6 +427,7 @@
         "enable": "Turn on",
         "enabled": "Device notifications are on",
         "failed": "Couldn't turn on notifications, please try again",
+        "failedReason": "Reason: {reason}",
         "denied": "Notifications are blocked in this browser's site settings.",
         "installTitle": "iPhone notifications",
         "installDescription": "Add Rewaa to your Home Screen and open it from there to get notifications.",
