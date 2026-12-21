@@ -1,5 +1,6 @@
 import "@/app/globals.css";
 import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
+import { AppUpdateWatcher } from "@/components/pwa/AppUpdateWatcher";
 import { PullToRefresh } from "@/components/pwa/PullToRefresh";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { AppToaster } from "@/components/ui/app-toaster";
@@ -73,6 +74,7 @@ export default async function MainLayout({
           <QueryProvider>
             <TooltipProvider>
               <PullToRefresh />
+              <AppUpdateWatcher />
               {children}
               <AppToaster />
             </TooltipProvider>

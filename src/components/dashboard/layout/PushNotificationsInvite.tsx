@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import type { usePushNotifications } from "@/hooks/use-push-notifications";
+import { type usePushNotifications, usePushFailureText } from "@/hooks/use-push-notifications";
 import type { NotificationsRole } from "@/lib/api/notifications-service";
 import { useIsSupportWhatsAppHidden } from "@/lib/support-whatsapp-visibility";
 
@@ -69,6 +69,7 @@ export function PushNotificationsInvite({
   role: NotificationsRole;
 }) {
   const t = useTranslations("dashboard.notifications.push");
+  const failureText = usePushFailureText();
   const examInProgress = useIsSupportWhatsAppHidden();
   const [open, setOpen] = useState(false);
 
@@ -93,7 +94,7 @@ export function PushNotificationsInvite({
     if (result.status === "granted") {
       toast.success(t("enabled"));
     } else if (result.status === "failed") {
-      toast.error(t("failed"), { description: t("failedReason", { reason: result.reason }) });
+      toast.error(t("failed"), { description: failureText(result.reason) });
     } else if (result.status === "default") {
       // The browser prompt was closed without a choice: treat it like "Later".
       snooze();
