@@ -1,12 +1,16 @@
 allowBuilds:
+  '@firebase/util': false
   '@parcel/watcher': true
   '@swc/core': true
   core-js: true
   esbuild: false
   msw: false
+  protobufjs: false
   sharp: false
   unrs-resolver: false
 ignoredBuiltDependencies:
+  - '@firebase/util'
+  - protobufjs
   - sharp
   - unrs-resolver
 
