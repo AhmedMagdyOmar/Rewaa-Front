@@ -4,7 +4,7 @@ import { BellOff, BellRing, Loader2, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { usePushNotifications } from "@/hooks/use-push-notifications";
+import { type usePushNotifications, usePushFailureText } from "@/hooks/use-push-notifications";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,7 @@ export function PushNotificationsPrompt({
   className?: string;
 }) {
   const t = useTranslations("dashboard.notifications.push");
+  const failureText = usePushFailureText();
 
   if (push.availability === "denied") {
     return (
@@ -45,7 +46,7 @@ export function PushNotificationsPrompt({
     const result = await push.enable();
     if (result.status === "granted") toast.success(t("enabled"));
     else if (result.status === "failed")
-      toast.error(t("failed"), { description: t("failedReason", { reason: result.reason }) });
+      toast.error(t("failed"), { description: failureText(result.reason) });
   };
 
   return (

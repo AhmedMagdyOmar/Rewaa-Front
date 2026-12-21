@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { isAppUpdatePending } from "@/lib/app-update";
 import { cn } from "@/lib/utils";
 
 /** Pull distance (after damping) that triggers a refresh when the finger lifts. */
@@ -114,6 +115,11 @@ export function PullToRefresh() {
       refreshingRef.current = true;
       setIsRefreshing(true);
       setPullValue(THRESHOLD);
+      // A newer deploy is out: load the page fully so the new version runs.
+      if (isAppUpdatePending()) {
+        window.location.reload();
+        return;
+      }
       const startedAt = Date.now();
       try {
         router.refresh();

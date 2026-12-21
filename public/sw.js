@@ -144,6 +144,15 @@ self.addEventListener("push", (event) => {
       self.registration.showNotification(title, {
         body: data.body || "",
         icon: "/icons/icon-192.png",
+        // Android status-bar icon: must be a white silhouette on transparency,
+        // otherwise the system draws a plain grey square.
+        badge: "/icons/badge-96.png",
+        // Sound/heads-up are decided by the phone's channel settings; asking for
+        // vibration and never marking the notification silent lets it alert as
+        // loudly as those settings allow.
+        silent: false,
+        vibrate: [200, 100, 200],
+        timestamp: Date.now(),
         dir: locale === "ar" ? "rtl" : "ltr",
         lang: locale,
         tag: data.tag || undefined,

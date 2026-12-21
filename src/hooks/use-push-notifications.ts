@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { NotificationsRole } from "@/lib/api/notifications-service";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useProviderProfileQuery } from "@/hooks/use-profile";
@@ -17,6 +17,19 @@ import {
 import { useAuthStore } from "@/lib/stores/auth-store";
 
 const PUSH_MESSAGE_TYPE = "rewaa:push";
+
+/**
+ * Text shown under the "couldn't turn on notifications" toast: a plain hint for failures the
+ * user can act on (the server's rate limit), otherwise the technical reason for support.
+ */
+export function usePushFailureText() {
+  const t = useTranslations("dashboard.notifications.push");
+  return useCallback(
+    (reason: string) =>
+      reason === "server: HTTP 429" ? t("tooManyRequests") : t("failedReason", { reason }),
+    [t],
+  );
+}
 
 /**
  * Device (push) notifications for the signed-in user:
