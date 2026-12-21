@@ -90,11 +90,11 @@ export function PushNotificationsInvite({
 
   const handleEnable = async () => {
     const result = await push.enable();
-    if (result === "granted") {
+    if (result.status === "granted") {
       toast.success(t("enabled"));
-    } else if (result === "failed") {
-      toast.error(t("failed"));
-    } else if (result === "default") {
+    } else if (result.status === "failed") {
+      toast.error(t("failed"), { description: t("failedReason", { reason: result.reason }) });
+    } else if (result.status === "default") {
       // The browser prompt was closed without a choice: treat it like "Later".
       snooze();
     }
