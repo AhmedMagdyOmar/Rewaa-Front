@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/sheet";
 import { PushNotificationsInvite } from "@/components/dashboard/layout/PushNotificationsInvite";
 import { PushNotificationsPrompt } from "@/components/dashboard/layout/PushNotificationsPrompt";
+import { SwipeToDelete } from "@/components/dashboard/layout/SwipeToDelete";
+import { AnimatePresence, motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import {
@@ -140,89 +142,90 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                   <Loader2 className="size-7 animate-spin text-muted-foreground" />
                 </div>
               ) : notifications.length > 0 ? (
-                <ul className="space-y-2">
-                  {notifications.map((notification) => {
-                    const title = getTitle(notification);
-                    const message = getMessage(notification);
-                    const isUnread = !notification.is_read;
+                <ul className="flex flex-col">
+                  <AnimatePresence initial={false}>
+                    {notifications.map((notification) => {
+                      const title = getTitle(notification);
+                      const message = getMessage(notification);
+                      const isUnread = !notification.is_read;
 
-                    return (
-                      <li key={notification.id}>
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => handleOpenNotification(notification)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleOpenNotification(notification);
-                          }}
-                          className={cn(
-                            "flex items-start gap-3 rounded-2xl border p-3.5 text-start transition-[transform,background-color] duration-150 active:scale-[0.99]",
-                            isUnread
-                              ? "border-primary/20 bg-primary/5"
-                              : "border-border/70 bg-card",
-                          )}
+                      return (
+                        <motion.li
+                          key={notification.id}
+                          layout
+                          exit={{ height: 0, opacity: 0, paddingBottom: 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          className="pb-2"
                         >
-                          <span
-                            dir="auto"
-                            className={cn(
-                              "relative flex size-10 shrink-0 items-center justify-center rounded-full",
-                              isUnread ? "bg-primary text-white" : "bg-muted text-muted-foreground",
-                            )}
-                          >
-                            <Bell className="size-[1.125rem]" />
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-2">
+                          <SwipeToDelete onDelete={() => deleteMutation.mutate(notification.id)}>
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => handleOpenNotification(notification)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleOpenNotification(notification);
+                              }}
+                              className={cn(
+                                "flex items-start gap-3 rounded-2xl border p-3.5 text-start transition-[transform,background-color] duration-150 active:scale-[0.99]",
+                                isUnread
+                                  ? "border-primary/20 bg-primary/5"
+                                  : "border-border/70 bg-card",
+                              )}
+                            >
                               <span
+                                dir="auto"
                                 className={cn(
-                                  "line-clamp-1 text-sm",
+                                  "relative flex size-10 shrink-0 items-center justify-center rounded-full",
                                   isUnread
-                                    ? "font-semibold text-foreground"
-                                    : "font-medium text-foreground/80",
+                                    ? "bg-primary text-white"
+                                    : "bg-muted text-muted-foreground",
                                 )}
                               >
-                                {title}
+                                <Bell className="size-[1.125rem]" />
                               </span>
-                              {isUnread && (
-                                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
-                              )}
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-2">
+                                  <span
+                                    className={cn(
+                                      "line-clamp-1 text-sm",
+                                      isUnread
+                                        ? "font-semibold text-foreground"
+                                        : "font-medium text-foreground/80",
+                                    )}
+                                  >
+                                    {title}
+                                  </span>
+                                  {isUnread && (
+                                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                                  )}
+                                </div>
+                                {message && (
+                                  <p
+                                    dir="auto"
+                                    className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+                                  >
+                                    {toPlainText(message)}
+                                  </p>
+                                )}
+                                {/* Phones delete by swiping the card (SwipeToDelete). */}
+                                {notification.created_at && (
+                                  <span className="mt-1.5 block text-[0.6875rem] text-muted-foreground">
+                                    {new Date(notification.created_at).toLocaleDateString(locale, {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            {message && (
-                              <p
-                                dir="auto"
-                                className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
-                              >
-                                {toPlainText(message)}
-                              </p>
-                            )}
-                            <div className="mt-2 flex items-center justify-between gap-2">
-                              {notification.created_at ? (
-                                <span className="text-[0.6875rem] text-muted-foreground">
-                                  {new Date(notification.created_at).toLocaleDateString(locale, {
-                                    month: "short",
-                                    day: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}
-                                </span>
-                              ) : (
-                                <span />
-                              )}
-                              <button
-                                type="button"
-                                onClick={(e) => handleDelete(e, notification.id)}
-                                className="-m-1.5 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors active:bg-destructive/10 active:text-destructive"
-                                aria-label={t("delete")}
-                              >
-                                <Trash2 className="size-4" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
+                          </SwipeToDelete>
+                        </motion.li>
+                      );
+                    })}
+                  </AnimatePresence>
                 </ul>
               ) : (
                 <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 text-center">

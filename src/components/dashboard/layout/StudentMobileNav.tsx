@@ -53,7 +53,9 @@ export function StudentMobileNav() {
     setMoreOpen(false);
   }
 
-  const active = moreOpen ? "more" : getActiveTab(pathname);
+  // Opening the More sheet does not move the highlight: the pill sliding over and the labels
+  // swapping resized (and so re-centred) the whole bar behind the opening sheet.
+  const active = getActiveTab(pathname);
 
   const tabs: Array<{
     key: TabKey;

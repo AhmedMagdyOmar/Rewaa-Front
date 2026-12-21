@@ -66,8 +66,10 @@ export function MobileBottomNav({
   const isMoreCurrent =
     !currentTab &&
     moreItems.some((item) => !item.isExternal && isNavItemActive(pathname, item.href));
-  const activeHref = moreOpen || createOpen ? null : currentTab;
-  const moreActive = moreOpen || (!createOpen && isMoreCurrent);
+  // Opening the More or "+" sheet does not move the highlight: the pill sliding over and the
+  // labels swapping resized (and so re-centred) the whole bar behind the opening sheet.
+  const activeHref = currentTab;
+  const moreActive = isMoreCurrent;
 
   const getNavLabel = (label: string) => {
     if (t.has(label)) return t(label);
