@@ -72,12 +72,15 @@ export function ThemeModeControl({ className, fullWidth }: ThemeModeControlProps
 }
 
 /** Keeps <meta name="theme-color"> on the theme actually shown, also when the user picked a
- *  theme different from the system one (the media-query variants only follow the system). */
+ *  theme different from the system one (the media-query variants only follow the system).
+ *  While the dark launch screen is up (data-splash-active) the bar stays dark; AppSplashDismiss
+ *  sets the theme's colour as the splash leaves. */
 export function ThemeColorSync() {
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     if (resolvedTheme !== "light" && resolvedTheme !== "dark") return;
+    if (document.documentElement.hasAttribute("data-splash-active")) return;
     const color = THEME_BAR_COLORS[resolvedTheme];
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute("content", color);

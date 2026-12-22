@@ -1,22 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
+import { THEME_BAR_COLORS } from "@/lib/theme-colors";
 import { SPLASH_SEEN_KEY } from "./AppSplash";
 
 /**
- * How long the splash stays up once the page has loaded. Counted from the load, not from the
- * navigation start: on a phone, Chrome keeps the system launch screen (icon on white) over the
- * app until the page has loaded, so a timer from the start had already run out by the time the
- * splash could be seen, and it vanished straight into the first screen.
+ * How long the writing takes, from <html data-splash-play> (the boot script in AppSplash sets it,
+ * holding the start time, once the page has loaded): the word, the line and the tagline are all
+ * in by then; the shine finishes during the fade.
  */
-const VISIBLE_AFTER_LOAD_MS = 1000;
+const WRITING_MS = 1850;
 /** `load` also waits for every image: on a slow connection the splash leaves after this anyway. */
-const LONGEST_WAIT_MS = 2500;
+const LONGEST_WAIT_MS = 4000;
 const FADE_MS = 350;
 
-/** Fades the launch screen (AppSplash) out once the app has loaded and hydrated. */
+/** Gives the status bar back to the page's theme once the dark splash leaves. */
+function restoreThemeColor() {
+  const root = document.documentElement;
+  root.removeAttribute("data-splash-active");
+  const color = THEME_BAR_COLORS[root.classList.contains("dark") ? "dark" : "light"];
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute("content", color);
+  });
+}
+
+/** Fades the launch screen (AppSplash) out once the word is written and the app has loaded. */
 export function AppSplashDismiss() {
   useEffect(() => {
+    const root = document.documentElement;
     const splash = document.getElementById("app-splash");
     if (!splash || getComputedStyle(splash).display === "none") return;
 
@@ -27,27 +38,39 @@ export function AppSplashDismiss() {
     }
 
     let leaving = false;
+    let leaveTimer: number | undefined;
     let removeTimer: number | undefined;
     const fadeOut = () => {
       if (leaving) return;
       leaving = true;
       splash.setAttribute("data-leaving", "");
+      restoreThemeColor();
       removeTimer = window.setTimeout(() => {
-        document.documentElement.setAttribute("data-splash-done", "");
+        root.setAttribute("data-splash-done", "");
       }, FADE_MS);
     };
 
-    let afterLoadTimer: number | undefined;
-    const onLoad = () => {
-      afterLoadTimer = window.setTimeout(fadeOut, VISIBLE_AFTER_LOAD_MS);
+    // Leave when both are true: the page has loaded, and the writing has played to its end.
+    const scheduleLeave = () => {
+      const startedAt = Number(root.getAttribute("data-splash-play"));
+      if (document.readyState !== "complete" || !startedAt) return;
+      window.clearTimeout(leaveTimer);
+      leaveTimer = window.setTimeout(
+        fadeOut,
+        Math.max(0, startedAt + WRITING_MS - performance.now()),
+      );
     };
-    if (document.readyState === "complete") onLoad();
-    else window.addEventListener("load", onLoad, { once: true });
+
+    const observer = new MutationObserver(scheduleLeave);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-splash-play"] });
+    window.addEventListener("load", scheduleLeave);
+    scheduleLeave();
     const capTimer = window.setTimeout(fadeOut, LONGEST_WAIT_MS);
 
     return () => {
-      window.removeEventListener("load", onLoad);
-      window.clearTimeout(afterLoadTimer);
+      observer.disconnect();
+      window.removeEventListener("load", scheduleLeave);
+      window.clearTimeout(leaveTimer);
       window.clearTimeout(capTimer);
       window.clearTimeout(removeTimer);
     };

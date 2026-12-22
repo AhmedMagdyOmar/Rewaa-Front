@@ -1,7 +1,7 @@
 /* Rewaa service worker (hand-written).
  * Caches only immutable/static, non-user-specific assets. It NEVER caches HTML/RSC
  * (authenticated, per-user) and never touches cross-origin requests (the API). */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `rewaa-static-${VERSION}`;
 const ASSET_CACHE = `rewaa-assets-${VERSION}`;
 const PRECACHE = [
