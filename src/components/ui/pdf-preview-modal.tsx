@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Download, ExternalLink, FileText, Loader2 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { PdfViewerDialog } from "@/components/ui/pdf-viewer";
 
 interface PdfPreviewModalProps {
   isOpen: boolean;
@@ -17,6 +19,8 @@ interface PdfPreviewModalProps {
 export function PdfPreviewModal({ isOpen, onClose, url, title }: PdfPreviewModalProps) {
   const locale = useLocale();
   const [isLoading, setIsLoading] = React.useState(true);
+  // Phones/tablets cannot show a PDF inside a page: draw it with pdf.js instead.
+  const isMobile = useIsMobile();
 
   React.useEffect(() => {
     if (isOpen) {
@@ -28,6 +32,10 @@ export function PdfPreviewModal({ isOpen, onClose, url, title }: PdfPreviewModal
   if (!url) return null;
 
   const displayTitle = title || (locale === "ar" ? "معاينة المستند" : "Document Preview");
+
+  if (isMobile) {
+    return <PdfViewerDialog open={isOpen} onClose={onClose} url={url} title={displayTitle} />;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>

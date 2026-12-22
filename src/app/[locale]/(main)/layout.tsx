@@ -3,6 +3,7 @@ import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
 import { ThemeColorSync } from "@/components/layout/ThemeSwitcher";
 import { AppUpdateWatcher } from "@/components/pwa/AppUpdateWatcher";
 import { PullToRefresh } from "@/components/pwa/PullToRefresh";
+import { SheetDragToDismiss } from "@/components/pwa/SheetDragToDismiss";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { StandaloneAppBehavior } from "@/components/pwa/StandaloneAppBehavior";
 import { AppToaster } from "@/components/ui/app-toaster";
@@ -90,6 +91,7 @@ export default async function MainLayout({
             <QueryProvider>
               <TooltipProvider>
                 <PullToRefresh />
+                <SheetDragToDismiss />
                 <AppUpdateWatcher />
                 {children}
                 <AppToaster />
