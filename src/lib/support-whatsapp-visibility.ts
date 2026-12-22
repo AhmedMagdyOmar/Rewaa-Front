@@ -19,15 +19,16 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useHideSupportWhatsApp() {
+export function useHideSupportWhatsApp(enabled = true) {
   React.useEffect(() => {
+    if (!enabled) return;
     hiders += 1;
     emit();
     return () => {
       hiders -= 1;
       emit();
     };
-  }, []);
+  }, [enabled]);
 }
 
 export function useIsSupportWhatsAppHidden() {

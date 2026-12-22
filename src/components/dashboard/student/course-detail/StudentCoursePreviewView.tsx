@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomVideoPlayer } from "@/components/ui/custom-video-player";
+import { MobileActionBar, useMobileActionScreen } from "@/components/ui/mobile-action-bar";
 import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -19,11 +20,16 @@ import {
   ArrowLeft,
   BookOpen,
   Calendar,
+  ChevronLeft,
   Clock,
   FileText,
+  Hourglass,
   KeyRound,
+  Layers,
   Lock,
   PlayCircle,
+  Receipt,
+  ShieldCheck,
   Sparkles,
   Tag,
   User,
@@ -32,7 +38,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ImagePreview } from "@/components/ui/image-preview";
 import * as React from "react";
-import { formatDurationDetail } from "@/lib/utils";
+import { cn, formatDurationDetail } from "@/lib/utils";
 import { StudentRedeemCodeDialog } from "../courses/StudentRedeemCodeDialog";
 import { myCoursesService } from "@/lib/api/my-courses-service";
 import type { BackendStudentLessonDetail } from "@/types/api-contracts";
@@ -55,6 +61,9 @@ export function StudentCoursePreviewView({
   const tRedeem = useTranslations("studentDashboard.activationCodeRedemption");
   const [redeemDialogOpen, setRedeemDialogOpen] = React.useState(false);
   const [imageError, setImageError] = React.useState(false);
+  const tm = useTranslations("studentDashboard.coursePreview.mobile");
+  // Phones/tablets: the price and the enroll button sit in a bar pinned at the bottom.
+  useMobileActionScreen();
 
   // Free Preview Modal State
   const [previewLessonId, setPreviewLessonId] = React.useState<number | null>(null);
@@ -106,14 +115,209 @@ export function StudentCoursePreviewView({
       return t("free");
     }
     const currencyStr = isRtl ? (currency === "EGP" ? tCourses("card.egp") : currency) : currency;
-    return `${price.toLocaleString(isRtl ? "ar-EG" : "en-US")} ${currencyStr}`;
+    // Western digits in both languages, like every other number in the app.
+    return `${price.toLocaleString("en-US")} ${currencyStr}`;
   };
 
   const showCover = Boolean(course.cover_image) && !imageError;
 
+  // ── Phones/tablets ──────────────────────────────────────────────────────────
+  const minutes = course.duration_in_minutes ?? 0;
+  const facts = [
+    { icon: PlayCircle, value: course.lessons_count, label: tm("facts.lessons") },
+    {
+      icon: Clock,
+      value:
+        minutes >= 60
+          ? minutes % 60
+            ? tm("hoursMinutes", { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+            : tm("hours", { count: minutes / 60 })
+          : tm("minutes", { count: minutes }),
+      label: tm("facts.duration"),
+    },
+    { icon: Layers, value: course.sections_count, label: tm("facts.sections") },
+    course.has_limited_access && course.access_duration_days
+      ? { icon: ShieldCheck, value: course.access_duration_days, label: tm("facts.accessDays") }
+      : { icon: ShieldCheck, value: tm("facts.unlimited"), label: tm("facts.access") },
+  ];
+  const orderBanner = course.has_pending_order
+    ? { title: tm("pendingOrderTitle"), desc: tm("pendingOrderDesc"), icon: Hourglass }
+    : course.has_unpaid_order
+      ? { title: tm("unpaidOrderTitle"), desc: tm("unpaidOrderDesc"), icon: Receipt }
+      : null;
+
+  const mobileTop = (
+    <div className="space-y-3 lg:hidden">
+      <section className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
+        {course.intro_video_url ? (
+          <div className="relative aspect-video w-full bg-black">
+            <CustomVideoPlayer
+              url={course.intro_video_url}
+              title={title || "Course Intro Video"}
+              poster={course.cover_image || undefined}
+            />
+          </div>
+        ) : null}
+        <div
+          className={cn(
+            "relative flex flex-col justify-end overflow-hidden p-4 text-white",
+            course.intro_video_url
+              ? "bg-linear-to-br from-primary to-primary-variant"
+              : "min-h-52 bg-linear-to-br from-primary to-primary-variant",
+          )}
+        >
+          {!course.intro_video_url && showCover && (
+            <Image
+              src={course.cover_image!}
+              alt={title || "Course cover"}
+              fill
+              priority
+              unoptimized
+              onError={() => setImageError(true)}
+              className="object-cover"
+              sizes="100vw"
+            />
+          )}
+          {!course.intro_video_url && (
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/5" />
+          )}
+          <div className="relative">
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {stageName && (
+                <span className="rounded-lg bg-primary px-2 py-0.5 text-[11px] font-bold">
+                  {stageName}
+                </span>
+              )}
+              {subjectName && (
+                <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold backdrop-blur-sm">
+                  {subjectName}
+                </span>
+              )}
+            </div>
+            <h1 dir="auto" className="text-lg leading-snug font-extrabold">
+              {title}
+            </h1>
+          </div>
+        </div>
+        {course.instructor?.full_name && (
+          <Link
+            href={`/student-dashboard/teachers/${course.instructor.id}`}
+            className="flex items-center gap-3 px-4 py-3 active:bg-muted/50"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <User className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] text-muted-foreground">{tm("teacher")}</span>
+              <span className="block truncate text-sm font-bold">
+                {course.instructor.full_name}
+              </span>
+            </span>
+            <ChevronLeft className="size-5 shrink-0 text-muted-foreground ltr:rotate-180" />
+          </Link>
+        )}
+      </section>
+
+      <div className="grid grid-cols-4 gap-2">
+        {facts.map(({ icon: Icon, value, label }) => (
+          <div
+            key={label}
+            className="rounded-2xl border border-border/60 bg-card px-1 py-2.5 text-center shadow-sm"
+          >
+            <Icon className="mx-auto size-4.5 text-primary" />
+            <p className="mt-1 truncate text-[15px] font-extrabold tabular-nums">{value}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      {orderBanner && (
+        <Link
+          href="/student-dashboard/orders"
+          className="flex items-center gap-3 rounded-3xl bg-amber-500/10 p-3.5 text-amber-700 dark:text-amber-300"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15">
+            <orderBanner.icon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">{orderBanner.title}</span>
+            <span className="block text-xs text-muted-foreground">{orderBanner.desc}</span>
+          </span>
+          <ChevronLeft className="size-5 shrink-0 ltr:rotate-180" />
+        </Link>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setRedeemDialogOpen(true)}
+        className="flex w-full items-center gap-3 rounded-3xl border border-border/60 bg-card p-3.5 text-start shadow-sm"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+          <KeyRound className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1 text-sm font-semibold">{tRedeem("haveCodePrompt")}</span>
+        <span className="shrink-0 text-sm font-bold text-primary">{tRedeem("redeemHere")}</span>
+      </button>
+    </div>
+  );
+
+  const mobileBar = (
+    <MobileActionBar>
+      <div className="shrink-0 leading-tight">
+        <p className="text-xl font-extrabold tabular-nums">{formatPrice(finalPrice)}</p>
+        {hasDiscount && (
+          <p className="flex items-center gap-1.5 text-xs">
+            <span className="text-muted-foreground line-through tabular-nums">
+              {formatPrice(originalPrice)}
+            </span>
+            {discountPercentage > 0 && (
+              <span
+                dir="ltr"
+                className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+              >
+                -{discountPercentage}%
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+      {course.has_pending_order ? (
+        <Button
+          disabled
+          className="h-12 flex-1 gap-2 rounded-2xl bg-amber-500/15 text-[15px] font-bold text-amber-700 disabled:opacity-100 dark:text-amber-300"
+        >
+          <Hourglass className="size-4" />
+          {tm("underReview")}
+        </Button>
+      ) : (
+        <Button
+          onClick={() => onEnroll(course.id)}
+          disabled={isEnrolling}
+          className={cn(
+            "h-12 flex-1 gap-2 rounded-2xl text-[15px] font-bold shadow-md",
+            course.has_unpaid_order
+              ? "bg-amber-600 text-white shadow-amber-600/25 hover:bg-amber-700"
+              : "shadow-primary/25",
+          )}
+        >
+          {course.has_unpaid_order ? (
+            <Receipt className="size-4" />
+          ) : (
+            <Sparkles className="size-4 fill-current" />
+          )}
+          {isEnrolling
+            ? t("enrolling")
+            : course.has_unpaid_order
+              ? t("completePayment")
+              : t("enrollInCourse")}
+        </Button>
+      )}
+    </MobileActionBar>
+  );
+
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="w-full space-y-6">
+      <div className="w-full space-y-6 max-lg:space-y-3">
         {/* Header Back Button Row */}
         <div className="flex items-center gap-3">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
@@ -121,18 +325,22 @@ export function StudentCoursePreviewView({
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </Button>
-          <span className="text-sm font-medium text-muted-foreground">{t("backToExplore")}</span>
+          <span className="text-sm font-medium text-muted-foreground max-lg:hidden">
+            {t("backToExplore")}
+          </span>
+          <span className="text-lg font-bold lg:hidden">{tm("title")}</span>
         </div>
+        {mobileTop}
 
         {/* 2-Column Responsive Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start max-lg:gap-3">
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 1: MAIN INFO & TABS (7 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
           {/* Phones/tablets: title → purchase card → details (the columns interleave). */}
           <div className="lg:col-span-7 lg:space-y-6 max-lg:contents">
             {/* 1. Header Badges, Title & Teacher info */}
-            <div className="space-y-4 bg-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs max-lg:order-1">
+            <div className="space-y-4 bg-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs max-lg:hidden">
               {/* Badges for Grade, Subject */}
               <div className="flex flex-wrap items-center gap-2">
                 {stageName && (
@@ -176,21 +384,21 @@ export function StudentCoursePreviewView({
             </div>
 
             {/* 2. Tabbed Content Container */}
-            <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden max-lg:order-3">
+            <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden max-lg:order-3 max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
               <Tabs defaultValue="description" className="w-full">
                 {/* Tabs List */}
-                <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20">
-                  <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none">
+                <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
+                  <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none max-lg:gap-2 max-lg:bg-transparent max-lg:p-0">
                     <TabsTrigger
                       value="description"
-                      className="gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                      className="gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground max-lg:h-9 max-lg:flex-none max-lg:rounded-full max-lg:border max-lg:border-border max-lg:bg-card max-lg:py-0 max-lg:aria-selected:border-primary max-lg:aria-selected:bg-primary"
                     >
                       <FileText className="size-4" />
                       <span>{t("tabs.description")}</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="sections"
-                      className="gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                      className="gap-2 px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground max-lg:h-9 max-lg:flex-none max-lg:rounded-full max-lg:border max-lg:border-border max-lg:bg-card max-lg:py-0 max-lg:aria-selected:border-primary max-lg:aria-selected:bg-primary"
                     >
                       <BookOpen className="size-4" />
                       <span>{t("tabs.sections")}</span>
@@ -198,13 +406,13 @@ export function StudentCoursePreviewView({
                   </TabsList>
                 </div>
 
-                <div className="p-5 sm:p-8">
+                <div className="p-5 sm:p-8 max-lg:p-0">
                   {/* TAB 1: MARKDOWN DESCRIPTION */}
                   <TabsContent
                     value="description"
                     className="space-y-4 mt-0 focus-visible:outline-hidden"
                   >
-                    <div className="prose prose-sm sm:prose-base max-w-none">
+                    <div className="prose prose-sm sm:prose-base max-w-none max-lg:rounded-3xl max-lg:border max-lg:border-border/60 max-lg:bg-card max-lg:p-4 max-lg:shadow-sm max-lg:[&_p:first-child]:mt-0 max-lg:[&_p:last-child]:mb-0">
                       {description ? (
                         <MarkdownViewer content={description} isRtl={isRtl} />
                       ) : (
@@ -221,7 +429,7 @@ export function StudentCoursePreviewView({
                     className="space-y-4 mt-0 focus-visible:outline-hidden"
                   >
                     {/* Header Summary */}
-                    <div className="p-4 sm:p-5 rounded-xl bg-muted/40 border border-border/70 flex items-center justify-between flex-wrap gap-3">
+                    <div className="p-4 sm:p-5 rounded-xl bg-muted/40 border border-border/70 flex items-center justify-between flex-wrap gap-3 max-lg:rounded-2xl max-lg:p-3.5">
                       <div className="font-semibold text-foreground text-sm flex items-center gap-3 flex-wrap">
                         <span>
                           {tCourses("details.totalSections", { count: course.sections_count })}
@@ -262,14 +470,18 @@ export function StudentCoursePreviewView({
                             <AccordionItem
                               key={section.id}
                               value={`section-${section.id}`}
-                              className="border border-border/80 rounded-xl overflow-hidden bg-card/60 shadow-xs px-3 sm:px-4"
+                              className="border border-border/80 rounded-xl overflow-hidden bg-card/60 shadow-xs px-3 sm:px-4 max-lg:rounded-3xl max-lg:border-border/60 max-lg:bg-card max-lg:shadow-sm"
                             >
                               <AccordionTrigger className="py-3 hover:no-underline">
                                 <div className="flex items-center gap-2.5 text-start font-bold text-sm sm:text-base">
                                   <BookOpen className="size-4 text-primary shrink-0" />
                                   <span>{sectionTitle}</span>
                                   <span className="text-xs font-normal text-muted-foreground">
-                                    ({section.lessons?.length || 0} {isRtl ? "دروس" : "lessons"})
+                                    (
+                                    {tCourses("card.lessons", {
+                                      count: section.lessons?.length || 0,
+                                    })}
+                                    )
                                   </span>
                                 </div>
                               </AccordionTrigger>
@@ -353,7 +565,7 @@ export function StudentCoursePreviewView({
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 2: PURCHASE & COURSE CONTENTS SIDEBAR (5 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:order-2">
+          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:hidden">
             <div className="rounded-2xl sm:rounded-3xl bg-card border border-border/80 shadow-md overflow-hidden p-5 sm:p-6 space-y-6">
               {/* 1. Video Preview or Cover Image */}
               <ImagePreview
@@ -472,8 +684,6 @@ export function StudentCoursePreviewView({
                 </button>
               </div>
 
-              <StudentRedeemCodeDialog open={redeemDialogOpen} onOpenChange={setRedeemDialogOpen} />
-
               {/* 4. "Course Contents" Feature List */}
               <div className="space-y-3 pt-3 border-t border-border/60">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -535,6 +745,9 @@ export function StudentCoursePreviewView({
           </div>
         </div>
       </div>
+
+      {mobileBar}
+      <StudentRedeemCodeDialog open={redeemDialogOpen} onOpenChange={setRedeemDialogOpen} />
 
       {/* Free Preview Video & Content Modal */}
       <Dialog

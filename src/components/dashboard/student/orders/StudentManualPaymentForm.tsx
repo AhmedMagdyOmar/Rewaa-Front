@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { MobileActionBar } from "@/components/ui/mobile-action-bar";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -144,6 +146,8 @@ export function StudentManualPaymentForm({
 
   const router = useRouter();
   const submitMutation = useSubmitManualPayment(order.id);
+  // The phone action bar sits outside the form and submits it through this id.
+  const formId = React.useId();
 
   const idempotency = useIdempotencyKey();
 
@@ -205,9 +209,55 @@ export function StudentManualPaymentForm({
     );
   };
 
+  // Phones/tablets: where the student is in the transfer, and the accounts as chips.
+  const steps = [t("mobile.steps.transfer"), t("mobile.steps.upload"), t("mobile.steps.review")];
+  const activeStep = proofFile ? 2 : 0;
+  const accountChipLabel = (account: BackendPaymentAccount) => {
+    const typeLabel = accountTypeLabel(account);
+    const sameType = paymentAccounts.filter((a) => a.type === account.type).length > 1;
+    const name = resolveTranslation(account.account_name);
+    return sameType && name ? `${typeLabel} · ${name}` : typeLabel || name;
+  };
+
   return (
-    <Card className="border-border/60">
+    <Card className="border-border/60 max-lg:rounded-3xl max-lg:py-0 max-lg:shadow-sm max-lg:ring-0">
       <CardContent className="p-4 space-y-5 sm:p-6 sm:space-y-6">
+        <ol className="flex items-center gap-2 lg:hidden">
+          {steps.map((label, i) => {
+            const done = i < activeStep;
+            const active = i === activeStep;
+            return (
+              <React.Fragment key={label}>
+                {i > 0 && <li aria-hidden className="h-0.5 flex-1 rounded-full bg-border" />}
+                <li
+                  className={cn(
+                    "flex shrink-0 items-center gap-1.5 text-xs font-bold",
+                    done
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : active
+                        ? "text-primary"
+                        : "text-muted-foreground",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-6 items-center justify-center rounded-full text-[11px]",
+                      done
+                        ? "bg-emerald-500 text-white"
+                        : active
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted",
+                    )}
+                  >
+                    {done ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  {label}
+                </li>
+              </React.Fragment>
+            );
+          })}
+        </ol>
+
         {/* Phones: the selected tile above already names the method. */}
         <div className="flex items-center gap-3 max-sm:hidden">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -226,7 +276,33 @@ export function StudentManualPaymentForm({
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="space-y-2">
+            {paymentAccounts.length > 0 && (
+              <div className="space-y-2 lg:hidden">
+                <Label className="text-sm font-medium">{t("mobile.accountsLabel")}</Label>
+                <div className="flex flex-wrap gap-2">
+                  {paymentAccounts.map((account) => {
+                    const selected = String(account.id) === selectedAccountId;
+                    return (
+                      <button
+                        key={account.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setSelectedAccountId(String(account.id))}
+                        className={cn(
+                          "h-10 rounded-full border px-4 text-[13px] font-semibold transition-colors",
+                          selected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground",
+                        )}
+                      >
+                        {accountChipLabel(account)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            <div className="space-y-2 max-lg:hidden">
               <Label className="text-sm font-medium">{t("selectAccount")}</Label>
               <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
                 <SelectTrigger className="w-full h-11">
@@ -248,7 +324,12 @@ export function StudentManualPaymentForm({
 
             {/* Selected Account Details Card */}
             {activeAccount && (
-              <div className="rounded-xl bg-muted/40 border border-border/60 p-4 space-y-3 text-sm">
+              <div className="rounded-xl bg-muted/40 border border-border/60 p-4 space-y-3 text-sm max-lg:rounded-2xl">
+                <p className="text-[13px] text-muted-foreground lg:hidden">
+                  {t("mobile.transferTo", {
+                    amount: `${remainingAmount.toFixed(2)} ${currency}`,
+                  })}
+                </p>
                 <div className="font-semibold text-foreground flex items-center justify-between">
                   <span>{resolveTranslation(activeAccount.account_name)}</span>
                   <span className="text-xs font-normal text-muted-foreground">
@@ -265,7 +346,7 @@ export function StudentManualPaymentForm({
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         dir={row.ltr ? "ltr" : undefined}
-                        className={`font-medium text-foreground break-all ${row.ltr ? "font-mono" : ""}`}
+                        className={`font-medium text-foreground break-all max-lg:text-[15px] max-lg:font-bold ${row.ltr ? "font-mono" : ""}`}
                       >
                         {row.value}
                       </span>
@@ -275,7 +356,7 @@ export function StudentManualPaymentForm({
                           variant="ghost"
                           size="icon"
                           aria-label={t("copy")}
-                          className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+                          className="size-6 shrink-0 text-muted-foreground hover:text-foreground max-lg:size-9 max-lg:rounded-xl max-lg:bg-primary/10 max-lg:text-primary"
                           onClick={() => handleCopy(row.value, row.key)}
                         >
                           {copiedKey === row.key ? (
@@ -312,7 +393,7 @@ export function StudentManualPaymentForm({
         )}
 
         {/* Payment Submission Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+        <form id={formId} onSubmit={handleSubmit} className="space-y-4 pt-2">
           {/* Amount */}
           <div className="space-y-2">
             <Label htmlFor="amount" className="text-sm font-medium">
@@ -404,11 +485,28 @@ export function StudentManualPaymentForm({
             </div>
           </div>
 
+          {/* Phones/tablets: the send button sits in the bar pinned at the bottom. */}
+          <MobileActionBar spacer={false}>
+            <Button
+              type="submit"
+              form={formId}
+              disabled={submitMutation.isPending || !proofFile || !selectedAccountId}
+              className="h-12 flex-1 gap-2 rounded-2xl text-[15px] font-bold shadow-md shadow-primary/25"
+            >
+              {submitMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="size-4" />
+              )}
+              {submitMutation.isPending ? t("submitting") : t("submitButton")}
+            </Button>
+          </MobileActionBar>
+
           {/* Submit Button */}
           <Button
             type="submit"
             disabled={submitMutation.isPending || !proofFile || !selectedAccountId}
-            className="w-full h-11 text-base font-semibold gap-2 shadow-xs mt-2"
+            className="w-full h-11 text-base font-semibold gap-2 shadow-xs mt-2 max-lg:hidden"
           >
             {submitMutation.isPending ? (
               <>

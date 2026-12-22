@@ -3399,7 +3399,7 @@
         "passed": "Congratulations, you passed!",
         "failed": "You did not reach the pass mark",
         "pending": "Waiting for the teacher to grade",
-        "passingLine": "Pass mark {percent}%",
+        "passingLine": "Pass mark <n>{percent}%</n>",
         "correct": "Correct",
         "wrong": "Wrong",
         "questions": "Questions",
@@ -3719,6 +3719,27 @@
         "outOfFive": "out of 5 stars",
         "basedOnRatings": "Based on {count} student reviews",
         "noRatings": "No student reviews added yet for this course."
+      },
+      "mobile": {
+        "title": "Course details",
+        "teacher": "Teacher",
+        "facts": {
+          "lessons": "Lessons",
+          "duration": "Duration",
+          "sections": "Sections",
+          "accessDays": "Days of access",
+          "access": "Access",
+          "unlimited": "Open"
+        },
+        "hours": "{count} h",
+        "hoursMinutes": "{hours}h {minutes}m",
+        "minutes": "{count} min",
+        "pendingOrderTitle": "Your enrollment is under review",
+        "pendingOrderDesc": "The course is activated as soon as the payment is confirmed.",
+        "unpaidOrderTitle": "You have an unpaid order for this course",
+        "unpaidOrderDesc": "Complete the payment to activate the course.",
+        "underReview": "Under review",
+        "introVideo": "Intro video"
       }
     },
     "profilePage": {
@@ -3846,6 +3867,78 @@
       "genericError": "Failed to redeem activation code. Please verify the code and try again.",
       "haveCodePrompt": "Have an activation code for this course?",
       "redeemHere": "Redeem it here"
+    },
+    "examDetailsPage": {
+      "title": "Exam details",
+      "status": {
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "pending": "Under review",
+        "passed": "Passed",
+        "failed": "Not passed",
+        "locked": "Locked",
+        "notEnrolled": "Not enrolled"
+      },
+      "facts": {
+        "questions": "Questions",
+        "minutes": "Minutes",
+        "passing": "To pass",
+        "attempts": "Attempts",
+        "duration": "Duration"
+      },
+      "bestResult": "Best result · attempt {number}",
+      "passingLine": "Passing score <n>{percent}%</n>",
+      "pendingTitle": "Waiting for the teacher's grading",
+      "pendingDesc": "Your score shows as soon as the teacher finishes grading your answers.",
+      "minutesShort": "{count} min",
+      "history": {
+        "title": "Attempt history",
+        "hint": "Tap an attempt to see its answers",
+        "attempt": "Attempt {number}",
+        "adopted": "Counted",
+        "pending": "Under review",
+        "minutes": "{count, plural, =0 {under a minute} one {1 minute} other {{count} minutes}}",
+        "error": "Couldn't load the attempt history"
+      },
+      "linked": {
+        "title": "Linked to",
+        "lesson": "Exam on a lesson in the course",
+        "section": "Exam on a section in the course",
+        "course": "Course exam"
+      },
+      "about": "About the exam",
+      "beforeStart": "Before you start",
+      "availableUntil": "Open until {date}",
+      "lock": {
+        "lockedTitle": "This exam is locked",
+        "reason": {
+          "previous_exam_not_passed": "Pass the previous lesson's exam first; this exam then opens by itself.",
+          "lesson_not_completed": "Finish the linked lesson first; the exam then opens by itself.",
+          "section_lessons_not_completed": "Finish every lesson in the section first; the exam then opens by itself.",
+          "default": "Complete the course requirements first; the exam then opens by itself."
+        },
+        "notEnrolledTitle": "This exam is for students enrolled in the course",
+        "notEnrolledDesc": "Enroll in the course to take this exam.",
+        "exhaustedTitle": "No attempts left",
+        "exhaustedDesc": "You used {used} of {max}; the exam can't be taken again.",
+        "endedTitle": "This exam has ended",
+        "endedDesc": "The exam is no longer open.",
+        "noQuestionsTitle": "This exam isn't ready yet",
+        "noQuestionsDesc": "No questions have been added to it yet."
+      },
+      "actions": {
+        "start": "Start exam",
+        "resume": "Resume exam",
+        "retake": "Retake",
+        "viewAnswers": "View answers",
+        "goToLesson": "Go to lesson",
+        "openCourse": "Open course",
+        "enroll": "Enroll in course",
+        "unavailable": "Unavailable"
+      },
+      "remaining": "Attempts left",
+      "remainingValue": "{remaining} of {max}",
+      "backToDetails": "Back to exam details"
     }
   },
   "publicStudentReport": {
@@ -3967,7 +4060,29 @@
       "createdAt": "Created at:",
       "orderStatus": "Order Status:",
       "notFoundTitle": "Order Not Found",
-      "notFoundDesc": "The requested order does not exist or you do not have permission to view it."
+      "notFoundDesc": "The requested order does not exist or you do not have permission to view it.",
+      "mobile": {
+        "copyOrderNumber": "Copy order number",
+        "copied": "Order number copied",
+        "amountDue": "Amount due",
+        "amountPaid": "Amount paid",
+        "subtotal": "Courses price",
+        "discount": "Discount",
+        "paid": "Paid",
+        "orderDate": "Order date",
+        "reviewTitle": "Your receipt arrived and is being reviewed",
+        "reviewDesc": "The course is activated as soon as the payment is confirmed, and you'll get a notification.",
+        "timeline": {
+          "created": "Order created",
+          "sent": "Transfer receipt sent",
+          "activation": "Course activation",
+          "inProgress": "In progress"
+        },
+        "support": "Contact support",
+        "invoice": "Invoice",
+        "startCourse": "Start the course",
+        "supportMessage": "Hello, I have a question about order {orderNumber}"
+      }
     },
     "status": {
       "paid": "Paid",
@@ -3989,7 +4104,14 @@
       "vodafone_cash": "Vodafone Cash",
       "fawry": "Fawry",
       "manual_transfer": "Vodafone Cash / InstaPay Transfer",
-      "student_wallet": "Student Wallet"
+      "student_wallet": "Student Wallet",
+      "mobile": {
+        "balance": "Balance {amount}",
+        "enough": "enough",
+        "notEnough": "not enough",
+        "manualTitle": "Manual transfer",
+        "manualHint": "Vodafone Cash · InstaPay · bank transfer"
+      }
     },
     "walletPay": {
       "title": "Instant Rewaa Wallet Payment",
@@ -4003,7 +4125,11 @@
       "processing": "Processing Payment...",
       "successToast": "Payment successful! Your course is now active.",
       "errorToast": "Failed to pay with wallet",
-      "insufficientToast": "Insufficient wallet balance to complete payment."
+      "insufficientToast": "Insufficient wallet balance to complete payment.",
+      "mobile": {
+        "mobilePay": "Pay {amount} {currency} from wallet",
+        "mobileInsufficient": "Not enough balance"
+      }
     },
     "manualPay": {
       "title": "Vodafone Cash / InstaPay Transfer & Receipt",
@@ -4044,7 +4170,16 @@
       "amountInvalidError": "Please enter a valid amount > 0",
       "receiptRequiredError": "Please upload your transfer receipt",
       "successToast": "Payment receipt submitted successfully! It will be reviewed shortly.",
-      "errorToast": "Failed to submit receipt"
+      "errorToast": "Failed to submit receipt",
+      "mobile": {
+        "steps": {
+          "transfer": "Transfer",
+          "upload": "Upload receipt",
+          "review": "Review"
+        },
+        "transferTo": "Transfer {amount} to this account",
+        "accountsLabel": "Choose how to transfer"
+      }
     },
     "paymentSuccess": {
       "pageTitle": "Payment Successful | Rewaa",

@@ -444,7 +444,7 @@ export function StudentExamsClient() {
           key={exam.id}
           className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm"
         >
-          <div className="flex items-start gap-3">
+          <Link href={`/student-dashboard/exams/${exam.id}`} className="flex items-start gap-3">
             <span
               className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${toneBg} ${toneText}`}
             >
@@ -468,7 +468,7 @@ export function StudentExamsClient() {
                 )}
               </div>
             )}
-          </div>
+          </Link>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${toneBg} ${toneText}`}
@@ -538,7 +538,10 @@ export function StudentExamsClient() {
           isResume ? "border-amber-500/50" : "border-border/60"
         }`}
       >
-        <div className={`flex items-start gap-3 ${isMuted ? "opacity-70" : ""}`}>
+        <Link
+          href={`/student-dashboard/exams/${exam.id}`}
+          className={`flex items-start gap-3 ${isMuted ? "opacity-70" : ""}`}
+        >
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${
               isMuted
@@ -561,7 +564,7 @@ export function StudentExamsClient() {
               {category}
             </span>
           )}
-        </div>
+        </Link>
 
         <div
           className={`mt-3.5 grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-muted/50 py-2.5 text-center ${isMuted ? "opacity-70" : ""}`}
