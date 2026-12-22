@@ -256,6 +256,11 @@
     "profile": "الملف الشخصي",
     "logout": "تسجيل الخروج",
     "loggingOut": "جاري تسجيل الخروج...",
+    "logoutConfirm": {
+      "title": "هل تريد تسجيل الخروج؟",
+      "description": "ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى حسابك.",
+      "cancel": "إلغاء"
+    },
     "teachers": "المعلمون",
     "courses": "الدورات",
     "exploreCourses": "استكشف الدورات",
@@ -3298,6 +3303,18 @@
       },
       "pagination": {
         "showing": "عرض {start} إلى {end} من إجمالي {total, plural, =0 {لا امتحانات} zero {لا امتحانات} one {امتحان واحد} two {امتحانين} few {{total} امتحانات} many {{total} امتحاناً} other {{total} امتحان}}"
+      },
+      "mobile": {
+        "all": "الكل",
+        "filterButton": "فلترة",
+        "sheetTitle": "فلترة وترتيب",
+        "sortLabel": "الترتيب",
+        "close": "إغلاق",
+        "showResults": "{count, plural, =0 {لا توجد نتائج} zero {لا توجد نتائج} one {عرض امتحان واحد} two {عرض امتحانين} few {عرض {count} امتحانات} many {عرض {count} امتحاناً} other {عرض {count} امتحان}}",
+        "showResultsPlain": "عرض النتائج",
+        "statQuestions": "الأسئلة",
+        "statMinutes": "الدقائق",
+        "statPassing": "للنجاح"
       }
     },
     "examResultPage": {
@@ -3395,7 +3412,13 @@
         "maxAttemptsReachedNotice": "لقد استنفدت جميع المحاولات المسموح بها لهذا الامتحان ({maxAttemptsText}). لا يمكنك إعادة أداء الامتحان مرة أخرى.",
         "maxAttemptsAllowedText": "{count, plural, =1 {مسموح لك بمحاولة واحدة فقط} =2 {مسموح لك بمحاولتين فقط} few {مسموح لك بـ {count} محاولات فقط} many {مسموح لك بـ {count} محاولة فقط} other {مسموح لك بـ {count} محاولة فقط}}",
         "viewResultButton": "عرض نتيجة الامتحان",
-        "teacher": "المعلم"
+        "teacher": "المعلم",
+        "facts": {
+          "questions": "الأسئلة",
+          "minutes": "الدقائق",
+          "passing": "للنجاح",
+          "attempt": "المحاولة"
+        }
       },
       "submitError": {
         "message": "تعذر إرسال الامتحان. إجاباتك ما زالت محفوظة على هذه الشاشة.",
@@ -3404,7 +3427,8 @@
       },
       "saveStatus": {
         "saving": "جارٍ الحفظ...",
-        "saved": "تم حفظ جميع التغييرات"
+        "saved": "تم حفظ جميع التغييرات",
+        "answerSaved": "تم حفظ إجابتك"
       },
       "saveError": {
         "toast": "تعذر حفظ آخر إجابة. سنواصل المحاولة.",
@@ -3460,9 +3484,36 @@
         "allAnswered": "لقد قمت بالإجابة على جميع الأسئلة. أنت جاهز للتسليم الآن.",
         "cancel": "الرجوع للامتحان",
         "confirmSubmit": "نعم، تسليم الآن",
-        "submitting": "جاري التسليم..."
+        "submitting": "جاري التسليم...",
+        "descriptionShort": "بعد التسليم لن تتمكن من تعديل إجاباتك.",
+        "unansweredShort": "{count, plural, one {سؤال واحد} two {سؤالان} few {{count} أسئلة} many {{count} سؤالاً} other {{count} سؤال}} بدون إجابة",
+        "goToUnanswered": "الانتقال إليها"
       },
-      "autoSubmitToast": "انتهى الوقت المحدد! تم تسليم محاولة الامتحان تلقائياً."
+      "autoSubmitToast": "انتهى الوقت المحدد! تم تسليم محاولة الامتحان تلقائياً.",
+      "index": {
+        "open": "الفهرس",
+        "close": "إغلاق",
+        "done": "منجز",
+        "answered": "مُجاب",
+        "remaining": "متبقي",
+        "flagged": "للمراجعة",
+        "current": "الحالي",
+        "filterAll": "الكل",
+        "filterUnanswered": "لم تُجب",
+        "filterFlagged": "للمراجعة",
+        "noneUnanswered": "أجبت عن كل الأسئلة",
+        "noneFlagged": "لا توجد أسئلة معلَّمة للمراجعة",
+        "lowTime": "متبقي أقل من دقيقتين، و{count, plural, one {سؤال واحد} two {سؤالان} few {{count} أسئلة} many {{count} سؤالاً} other {{count} سؤال}} بدون إجابة.",
+        "goToFirstUnanswered": "الانتقال لأول سؤال بدون إجابة ({number})",
+        "reviewAndSubmit": "مراجعة وتسليم الامتحان"
+      },
+      "leave": {
+        "button": "الخروج من الامتحان",
+        "title": "الخروج من الامتحان؟",
+        "description": "إجاباتك محفوظة، لكن الوقت سيستمر في العد حتى تعود وتسلّم الامتحان.",
+        "confirm": "خروج",
+        "cancel": "متابعة الامتحان"
+      }
     },
     "exploreCoursesPage": {
       "title": "استكشاف الدورات",
@@ -3480,7 +3531,14 @@
         "classificationLabel": "التصنيف",
         "workshopsClassification": "ورش وتدريبات",
         "revisionClassification": "مراجعات",
-        "importantTopicsClassification": "موضوعات هامة"
+        "importantTopicsClassification": "موضوعات هامة",
+        "all": "الكل",
+        "filterButton": "فلترة",
+        "sheetTitle": "فلترة وترتيب",
+        "sortLabel": "الترتيب",
+        "close": "إغلاق",
+        "showResults": "{count, plural, =0 {لا توجد نتائج} zero {لا توجد نتائج} one {عرض دورة واحدة} two {عرض دورتين} few {عرض {count} دورات} many {عرض {count} دورة} other {عرض {count} دورة}}",
+        "showResultsPlain": "عرض النتائج"
       },
       "enrollButton": "اشترك الآن",
       "lessonCount": "{count, plural, =0 {لا دروس} zero {لا دروس} one {درس واحد} two {درسان} few {{count} دروس} many {{count} درساً} other {{count} درس}}",
@@ -3997,15 +4055,13 @@
     "dialogTitle": "ثبّت تطبيق رواء",
     "dialogDescription": "افتح رواء مباشرة من شاشتك الرئيسية مثل أي تطبيق.",
     "installButton": "تثبيت الآن",
-    "apkLink": "تحميل نسخة APK",
-    "apkHint": "لهواتف أندرويد فقط.",
     "androidTitle": "أندرويد",
     "iphoneTitle": "آيفون (Safari)",
     "iosStep1": "اضغط على زر المشاركة",
     "iosStep2": "اختر «إضافة إلى الشاشة الرئيسية»",
     "iosStep3": "اضغط «إضافة» في أعلى الشاشة",
     "iosOpenInSafari": "افتح هذه الصفحة في متصفح Safari لتتمكن من إضافة التطبيق إلى الشاشة الرئيسية.",
-    "androidManual": "من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، أو حمّل نسخة APK.",
+    "androidManual": "من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
     "desktopHint": "افتح هذه الصفحة من هاتفك لتثبيت التطبيق.",
     "installed": "التطبيق مثبت بالفعل على جهازك.",
     "pageTitle": "حمّل تطبيق رواء",

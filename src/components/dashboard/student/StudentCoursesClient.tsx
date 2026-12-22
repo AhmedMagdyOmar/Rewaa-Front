@@ -110,21 +110,38 @@ export function StudentCoursesClient() {
   return (
     <div className="space-y-6 w-full max-sm:space-y-5">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-sm:gap-3">
-        <div>
-          <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-4 max-lg:gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3 max-lg:gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
               {t("title")}
             </h1>
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
               {t("totalEnrolled", { count: totalItems })}
             </span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground mt-1 max-lg:hidden">{t("subtitle")}</p>
         </div>
 
-        {/* Phones: side by side when both labels fit, otherwise each button takes a full row. */}
-        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:gap-2">
+        {/* Phones/tablets: compact round actions, like the app bar's icon buttons. */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setRedeemDialogOpen(true)}
+            aria-label={tRedeem("button")}
+            className="size-10 rounded-full border-border/60 bg-card text-primary shadow-sm"
+          >
+            <KeyRound className="size-[18px]" />
+          </Button>
+          <Button asChild size="icon" className="size-10 rounded-full shadow-sm shadow-primary/25">
+            <Link href="/student-dashboard/courses/explore" aria-label={t("exploreAll")}>
+              <Compass className="size-[18px]" />
+            </Link>
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0 flex-wrap max-lg:hidden">
           <Button
             variant="outline"
             size="default"
@@ -159,6 +176,7 @@ export function StudentCoursesClient() {
         onSearchChange={handleSearchChange}
         onSortChange={handleSortChange}
         onResetFilters={handleResetFilters}
+        resultCount={totalItems}
       />
 
       {/* Courses List */}

@@ -5,23 +5,39 @@ import { REWAA_LOGO_PATHS as P, REWAA_LOGO_VIEWBOX } from "./rewaa-logo-paths";
 export const SPLASH_SEEN_KEY = "rewaa_splash_seen";
 
 /**
+ * If the page has not loaded by then, the writing starts anyway, so a very slow connection is
+ * not left on the still icon. Kept well past a normal load: started earlier, the writing would
+ * play under Chrome's own launch screen, which stays up until the page has loaded.
+ */
+const PLAY_FALLBACK_MS = 3000;
+
+/**
  * Runs while the HTML is parsed, before the splash paints:
  * - a reload inside the same launch (auto-update, pull to refresh, login redirect) skips the
  *   splash entirely (data-splash-done);
  * - otherwise, in the installed app, the status bar goes dark with the splash
  *   (data-splash-active; AppSplashDismiss restores the theme's colour as it leaves);
- * - the writing starts (data-splash-play, holding the start time) once the page has loaded,
- *   because Chrome keeps its own launch screen over the app until then, or after 900 ms if the
- *   load drags on, so the word is never written unseen nor left waiting on a blank screen.
+ * - the writing starts (data-splash-play, holding the start time) once the page has loaded.
  */
-const bootScript = `(function(){var h=document.documentElement;try{if(sessionStorage.getItem("${SPLASH_SEEN_KEY}")){h.setAttribute("data-splash-done","");return}}catch(e){}if(!matchMedia("(display-mode: standalone)").matches)return;h.setAttribute("data-splash-active","");document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content","${THEME_BAR_COLORS.dark}")});var play=function(){if(!h.hasAttribute("data-splash-play"))h.setAttribute("data-splash-play",String(Math.round(performance.now())))};if(document.readyState==="complete")play();else{addEventListener("load",play,{once:true});setTimeout(play,900)}})()`;
+const bootScript = `(function(){var h=document.documentElement;try{if(sessionStorage.getItem("${SPLASH_SEEN_KEY}")){h.setAttribute("data-splash-done","");return}}catch(e){}if(!matchMedia("(display-mode: standalone)").matches)return;h.setAttribute("data-splash-active","");document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content","${THEME_BAR_COLORS.dark}")});var play=function(){if(!h.hasAttribute("data-splash-play"))h.setAttribute("data-splash-play",String(Math.round(performance.now())))};if(document.readyState==="complete")play();else{addEventListener("load",play,{once:true});setTimeout(play,${PLAY_FALLBACK_MS})}})()`;
+
+const PARTS = [
+  ["ra", P.RA],
+  ["waw", P.WAW],
+  ["alif", P.ALIF],
+  ["ain", P.AIN],
+  ["page-left", P.PAGE_LEFT],
+  ["page-middle", P.PAGE_MIDDLE],
+] as const;
+const partId = (name: string) => `app-splash-${name}`;
 
 /**
  * Launch screen of the installed app (display-mode: standalone only; CSS in globals.css).
  * Server-rendered so it shows with the very first paint, on the same dark navy as Chrome's own
- * launch screen (manifest background_color), so the hand-over between them is invisible.
- * «رواء» is then written right to left, letter by letter, as a hand writes it, and a shine
- * crosses the word. AppSplashDismiss fades it out once the writing is done and the page is ready.
+ * launch screen (manifest background_color). It opens on the very icon Chrome shows there, so
+ * the two read as one: once the page has loaded the icon steps back and «رواء» is written right
+ * to left, letter by letter, as a hand writes it, then a shine crosses the word.
+ * AppSplashDismiss fades it out once the writing is done.
  */
 export function AppSplash({ locale }: { locale: string }) {
   return (
@@ -29,11 +45,15 @@ export function AppSplash({ locale }: { locale: string }) {
       {/* Before the splash markup: a reload in the same launch must skip it before it paints. */}
       <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       <div id="app-splash" className="app-splash" aria-hidden="true">
-        <svg className="app-splash__logo" viewBox={REWAA_LOGO_VIEWBOX} focusable="false">
+        {/* The logo's letters, drawn once and reused by the icon, the word and its clip. */}
+        <svg className="app-splash__defs" width="0" height="0" focusable="false">
           <defs>
+            {PARTS.map(([name, d]) => (
+              <path key={name} id={partId(name)} d={d} />
+            ))}
             <clipPath id="app-splash-word">
-              {Object.values(P).map((d) => (
-                <path key={d} d={d} />
+              {PARTS.map(([name]) => (
+                <use key={name} href={`#${partId(name)}`} />
               ))}
             </clipPath>
             <linearGradient id="app-splash-shine" x1="0" x2="1" y1="0" y2="0">
@@ -42,20 +62,30 @@ export function AppSplash({ locale }: { locale: string }) {
               <stop offset="1" stopColor="#9cc6ff" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path className="app-splash__stroke app-splash__stroke--ra" d={P.RA} />
-          <path className="app-splash__stroke app-splash__stroke--waw" d={P.WAW} />
-          <path className="app-splash__stroke app-splash__stroke--alif" d={P.ALIF} />
-          <path className="app-splash__stroke app-splash__stroke--ain" d={P.AIN} />
-          <path className="app-splash__stroke app-splash__stroke--page" d={P.PAGE_LEFT} />
-          <path
-            className="app-splash__stroke app-splash__stroke--page app-splash__stroke--accent"
-            d={P.PAGE_MIDDLE}
-          />
+        </svg>
+
+        {/* Chrome's launch-screen icon (manifest "any" icon), until the writing starts. */}
+        <span className="app-splash__tile">
+          <svg viewBox={REWAA_LOGO_VIEWBOX} focusable="false">
+            {PARTS.map(([name]) => (
+              <use key={name} href={`#${partId(name)}`} />
+            ))}
+          </svg>
+        </span>
+
+        <svg className="app-splash__logo" viewBox={REWAA_LOGO_VIEWBOX} focusable="false">
+          {PARTS.map(([name]) => (
+            <use
+              key={name}
+              href={`#${partId(name)}`}
+              className={`app-splash__stroke app-splash__stroke--${name}`}
+            />
+          ))}
           <g clipPath="url(#app-splash-word)">
             <g transform="skewX(-18)">
               <rect
                 className="app-splash__shine"
-                x="900"
+                x="1100"
                 y="0"
                 width="200"
                 height="700"

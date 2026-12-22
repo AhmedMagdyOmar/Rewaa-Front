@@ -185,9 +185,9 @@ export function StudentExploreCoursesClient() {
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-sm:gap-3">
-        <div>
-          <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-4 max-lg:gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3 max-lg:gap-2">
             <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
               <Link href="/student-dashboard/courses">
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -197,15 +197,26 @@ export function StudentExploreCoursesClient() {
               {t("title")}
             </h1>
             {!isLoading && (
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                 {t("totalAvailable", { count: totalItems })}
               </span>
             )}
           </div>
-          <p className="text-sm text-muted-foreground mt-1 ps-12">{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground mt-1 ps-12 max-lg:hidden">{t("subtitle")}</p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
+        {/* Phones/tablets: one round "redeem code" action; "My courses" is the back button. */}
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setRedeemDialogOpen(true)}
+          aria-label={tRedeem("button")}
+          className="size-10 shrink-0 rounded-full border-border/60 bg-card text-primary shadow-sm lg:hidden"
+        >
+          <KeyRound className="size-[18px]" />
+        </Button>
+
+        <div className="flex items-center gap-3 shrink-0 flex-wrap max-lg:hidden">
           <Button
             variant="outline"
             size="default"
@@ -252,6 +263,7 @@ export function StudentExploreCoursesClient() {
         onSubjectChange={handleSubjectChange}
         onCategoryChange={handleCategoryChange}
         onResetFilters={handleResetFilters}
+        resultCount={isLoading ? undefined : totalItems}
       />
 
       {/* ──────────────────────────────────────────────────────────────────────────────

@@ -10,15 +10,19 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useState, useSyncExternalStore } from "react";
 
-const DISMISSED_KEY = "rewaa_install_prompt_dismissed_at";
-const DISMISS_FOR_MS = 14 * 24 * 60 * 60 * 1000; // ask again after two weeks
+/**
+ * Closing the banner hides it for this visit only (sessionStorage): every new visit in the
+ * browser offers the app again until it is installed. The old two-week key is cleared.
+ */
+const DISMISSED_KEY = "rewaa_install_prompt_dismissed";
+const LEGACY_DISMISSED_KEY = "rewaa_install_prompt_dismissed_at";
 /** Only phones/tablets get the banner; desktop keeps the browser's own install icon. */
 const HANDHELD_QUERY = "(max-width: 1023.98px), (pointer: coarse)";
 
-function wasRecentlyDismissed() {
+function wasDismissedThisVisit() {
   try {
-    const at = Number(localStorage.getItem(DISMISSED_KEY));
-    return Number.isFinite(at) && at > 0 && Date.now() - at < DISMISS_FOR_MS;
+    localStorage.removeItem(LEGACY_DISMISSED_KEY);
+    return sessionStorage.getItem(DISMISSED_KEY) !== null;
   } catch {
     return false;
   }
@@ -36,40 +40,29 @@ const getHandheld = () => window.matchMedia(HANDHELD_QUERY).matches;
  * - Chromium with a native prompt: the button triggers it.
  * - iOS Safari: shows the Share -> "Add to Home Screen" steps (no prompt API exists).
  * - Anything else on a handheld (Android in-app browsers, Samsung, iOS non-Safari): the button
- *   opens InstallAppDialog, which also offers the APK.
- * Hidden when installed, on desktop, during a live exam attempt, or for 14 days after dismissal.
+ *   opens InstallAppDialog with the steps for that browser.
+ * Hidden when installed (also when the browser knows the app is installed on this device), on
+ * desktop, during a live exam attempt, and for the rest of the visit once closed.
  *
  * @param liftForWhatsApp reserve room for the floating support WhatsApp button (bottom-left).
  */
 export function InstallAppPrompt({ liftForWhatsApp = false }: { liftForWhatsApp?: boolean }) {
   const t = useTranslations("pwa");
-  const { isStandalone, isIos, isIosSafari, isAndroid, canPrompt, wasUninstalled, prompt } =
+  const { isStandalone, isIos, isIosSafari, isAndroid, canPrompt, isInstalledElsewhere, prompt } =
     useInstallPrompt();
   const examHidden = useIsSupportWhatsAppHidden();
   const handheld = useSyncExternalStore(subscribeHandheld, getHandheld, () => false);
   const [dismissed, setDismissed] = useState(() =>
-    typeof window === "undefined" ? true : wasRecentlyDismissed(),
+    typeof window === "undefined" ? true : wasDismissedThisVisit(),
   );
   const [dialogOpen, setDialogOpen] = useState(false);
-
-  // Uninstalling the app brings the banner back, even within the two weeks after a dismissal.
-  const [handledUninstall, setHandledUninstall] = useState(false);
-  if (wasUninstalled && !handledUninstall) {
-    setHandledUninstall(true);
-    setDismissed(false);
-    try {
-      localStorage.removeItem(DISMISSED_KEY);
-    } catch {
-      // storage unavailable
-    }
-  }
 
   const dismiss = useCallback(() => {
     setDismissed(true);
     try {
-      localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+      sessionStorage.setItem(DISMISSED_KEY, "1");
     } catch {
-      // storage unavailable (private mode): just hide for this visit
+      // storage unavailable: the state above still hides it until the page reloads
     }
   }, []);
 
@@ -84,7 +77,8 @@ export function InstallAppPrompt({ liftForWhatsApp = false }: { liftForWhatsApp?
 
   const showIosSteps = isIosSafari;
   const installable = isIos || isAndroid || canPrompt;
-  const visible = handheld && installable && !isStandalone && !dismissed && !examHidden;
+  const visible =
+    handheld && installable && !isStandalone && !isInstalledElsewhere && !dismissed && !examHidden;
 
   return (
     <>
