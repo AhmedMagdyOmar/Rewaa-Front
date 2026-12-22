@@ -880,7 +880,12 @@ html {
 /* ---------------------------------------------------------------------------
  * Launch screen of the installed app (AppSplash). Hidden in the browser; in the installed app
  * it covers the first paint until AppSplashDismiss fades it out (data-leaving), then
- * <html data-splash-done> removes it. Same colours as the page, so no flash between them.
+ * <html data-splash-done> removes it. Always dark: the same navy as Chrome's own launch screen
+ * (manifest background_color), so there is no flash between the two, whatever the theme.
+ * «رواء» is written right to left, letter by letter (a clip that opens from the right; the alif
+ * from the top), then a shine crosses the word. Everything waits for <html data-splash-play>
+ * (set by AppSplash's boot script once the page has loaded), so it is never played unseen
+ * under Chrome's launch screen. Unlayered, like the rest of this file's app-shell rules.
  * ------------------------------------------------------------------------- */
 .app-splash {
   display: none;
@@ -897,7 +902,7 @@ html {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--background);
+  background: #0b1120;
   transition:
     opacity 350ms ease,
     visibility 350ms ease;
@@ -907,26 +912,69 @@ html {
   visibility: hidden;
 }
 .app-splash__logo {
-  width: 9.5rem;
+  width: min(13.75rem, 56vw);
   height: auto;
-  animation: app-splash-logo 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  overflow: visible;
+  transition: transform 350ms ease;
 }
-.app-splash__logo--dark,
-.dark .app-splash__logo--light {
-  display: none;
+.app-splash[data-leaving] .app-splash__logo {
+  transform: scale(1.04);
 }
-.dark .app-splash__logo--dark {
+.app-splash__stroke {
+  fill: #ffffff;
+  animation: app-splash-write 450ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.app-splash__stroke--accent {
+  fill: #73a4ec;
+}
+.app-splash__stroke--ra {
+  animation-delay: 100ms;
+}
+.app-splash__stroke--waw {
+  animation-delay: 350ms;
+}
+.app-splash__stroke--alif {
+  animation-name: app-splash-write-down;
+  animation-duration: 360ms;
+  animation-delay: 580ms;
+}
+.app-splash__stroke--ain {
+  animation-delay: 780ms;
+}
+.app-splash__stroke--page {
+  animation-delay: 1000ms;
+}
+.app-splash__shine {
+  transform: translateX(-1000px);
+  animation: app-splash-shine 800ms 1350ms ease-in-out both;
+}
+.app-splash__line {
   display: block;
+  margin-top: 0.75rem;
+  width: 6.25rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: #2b8cff;
+  transform-origin: right center;
+  animation: app-splash-line 450ms 1200ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
+.app-splash__tagline {
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  animation: app-splash-fade 500ms 1300ms ease both;
+}
+/* Only shows when loading drags on past the writing. */
 .app-splash__bar {
-  position: relative;
-  margin-top: 1.5rem;
-  width: 4.5rem;
+  position: absolute;
+  bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  width: 5.5rem;
   height: 3px;
   overflow: hidden;
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--primary) 18%, transparent);
-  animation: app-splash-fade 400ms 250ms ease both;
+  background: rgb(43 140 255 / 0.18);
+  animation: app-splash-fade 400ms 2400ms ease both;
 }
 .app-splash__bar::after {
   content: "";
@@ -934,33 +982,42 @@ html {
   inset-block: 0;
   width: 40%;
   border-radius: inherit;
-  background: var(--primary);
+  background: #2b8cff;
   animation: app-splash-bar 1.1s ease-in-out infinite;
 }
-.app-splash__tagline {
-  position: absolute;
-  bottom: calc(2.25rem + env(safe-area-inset-bottom));
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted-foreground);
-  animation: app-splash-fade 500ms 300ms ease both;
+html:not([data-splash-play]) .app-splash *,
+html:not([data-splash-play]) .app-splash *::after {
+  animation-play-state: paused;
 }
-@keyframes app-splash-logo {
+@keyframes app-splash-write {
   from {
-    opacity: 0;
-    transform: scale(0.88);
+    clip-path: inset(0 0 0 100%);
   }
   to {
-    opacity: 1;
-    transform: scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes app-splash-write-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes app-splash-shine {
+  from {
+    transform: translateX(0);
+  }
+}
+@keyframes app-splash-line {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes app-splash-fade {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 @keyframes app-splash-bar {
@@ -972,11 +1029,12 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-splash__logo,
-  .app-splash__bar,
-  .app-splash__bar::after,
-  .app-splash__tagline {
-    animation: none;
+  .app-splash *,
+  .app-splash *::after {
+    animation: none !important;
+  }
+  .app-splash__bar {
+    display: none;
   }
 }
 

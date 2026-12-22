@@ -22,10 +22,11 @@ export default function manifest(): MetadataRoute.Manifest {
     // Android takes the navigation bar colour (the system buttons at the bottom) from here, once,
     // when the app is installed, and the manifest holds a single colour: dark, so the bar sits
     // well under both themes. The status bar on top follows the page's theme-color meta instead.
-    // The system launch screen is the icon on white (the icon's own background); the in-app
-    // splash (AppSplash) then takes over in the page's colours.
+    // The system launch screen (shown before the page loads) is the "any" icon, a rounded blue
+    // tile with transparent corners, centred on background_color: dark, the same navy as the
+    // in-app splash (AppSplash), so the hand-over between them is invisible.
     theme_color: THEME_BAR_COLORS.dark,
-    background_color: "#ffffff",
+    background_color: THEME_BAR_COLORS.dark,
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
