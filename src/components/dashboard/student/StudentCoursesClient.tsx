@@ -10,7 +10,8 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { StudentCourseFilters, SortOptionItem } from "./StudentCourseFilters";
-import { StudentEnrolledCourseCard } from "./StudentEnrolledCourseCard";
+import { cn } from "@/lib/utils";
+import { CompactCourseSkeleton, StudentEnrolledCourseCard } from "./StudentEnrolledCourseCard";
 import { StudentRedeemCodeDialog } from "./courses/StudentRedeemCodeDialog";
 
 export function StudentCoursesClient() {
@@ -181,25 +182,32 @@ export function StudentCoursesClient() {
 
       {/* Courses List */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-sm:gap-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="flex flex-col bg-card rounded-xl border border-border/60 overflow-hidden shadow-xs"
-            >
-              <Skeleton className="aspect-video w-full rounded-none" />
-              <div className="flex flex-col flex-1 p-4 space-y-3">
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-3 w-1/3" />
-                <div className="pt-2 space-y-1.5 mt-auto">
-                  <Skeleton className="h-2 w-full" />
+        <>
+          <div className="space-y-3 lg:hidden">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <CompactCourseSkeleton key={index} />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-sm:gap-4 max-lg:hidden">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex flex-col bg-card rounded-xl border border-border/60 overflow-hidden shadow-xs"
+              >
+                <Skeleton className="aspect-video w-full rounded-none" />
+                <div className="flex flex-col flex-1 p-4 space-y-3">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <div className="pt-2 space-y-1.5 mt-auto">
+                    <Skeleton className="h-2 w-full" />
+                  </div>
+                  <Skeleton className="h-9 w-full rounded-lg mt-3" />
                 </div>
-                <Skeleton className="h-9 w-full rounded-lg mt-3" />
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
       ) : isInitialEmpty ? (
         <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
@@ -213,7 +221,7 @@ export function StudentCoursesClient() {
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{t("empty.description")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-lg:gap-3">
           {courses.map((course, idx) => (
             <StudentEnrolledCourseCard
               key={course.course_id ?? course.enrollment_id ?? course.id ?? `course-${idx}`}
@@ -233,6 +241,7 @@ export function StudentCoursesClient() {
         itemsPerPage={itemsPerPage}
         showingText={showingText}
         onPageChange={handlePageChange}
+        className={cn(totalPages <= 1 && "max-lg:hidden")}
       />
     </div>
   );

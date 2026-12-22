@@ -14,6 +14,8 @@ import { Link } from "@/i18n/routing";
 import { ArrowLeft, BookOpen, KeyRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { CompactCourseSkeleton } from "./StudentEnrolledCourseCard";
 import * as React from "react";
 import { StudentRedeemCodeDialog } from "./courses/StudentRedeemCodeDialog";
 
@@ -270,34 +272,41 @@ export function StudentExploreCoursesClient() {
           3. COURSES GRID / SKELETON / EMPTY STATE
       ────────────────────────────────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs overflow-hidden text-right h-full"
-            >
-              <div className="aspect-[16/9] w-full bg-muted animate-pulse" />
-              <div className="p-4 pb-3 space-y-2.5">
-                <Skeleton className="h-5 w-3/4 rounded-md" />
-                <Skeleton className="h-3.5 w-full rounded" />
-                <Skeleton className="h-3.5 w-2/3 rounded" />
-              </div>
-              <div className="p-4 pt-0 mt-auto">
-                <div className="pt-3 border-t border-border/50 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <Skeleton className="size-8 rounded-full" />
-                    <div className="space-y-1">
-                      <Skeleton className="h-3 w-16" />
-                      <Skeleton className="h-2.5 w-12" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-5 w-14" />
+        <>
+          <div className="space-y-3 lg:hidden">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <CompactCourseSkeleton key={index} />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4 max-lg:hidden">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs overflow-hidden text-right h-full"
+              >
+                <div className="aspect-[16/9] w-full bg-muted animate-pulse" />
+                <div className="p-4 pb-3 space-y-2.5">
+                  <Skeleton className="h-5 w-3/4 rounded-md" />
+                  <Skeleton className="h-3.5 w-full rounded" />
+                  <Skeleton className="h-3.5 w-2/3 rounded" />
                 </div>
-                <Skeleton className="mt-3.5 h-9 w-full rounded-xl" />
+                <div className="p-4 pt-0 mt-auto">
+                  <div className="pt-3 border-t border-border/50 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Skeleton className="size-8 rounded-full" />
+                      <div className="space-y-1">
+                        <Skeleton className="h-3 w-16" />
+                        <Skeleton className="h-2.5 w-12" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-5 w-14" />
+                  </div>
+                  <Skeleton className="mt-3.5 h-9 w-full rounded-xl" />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
       ) : isInitialEmpty ? (
         <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/40 mb-3" />
@@ -319,9 +328,9 @@ export function StudentExploreCoursesClient() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-lg:gap-3">
           {courses.map((course) => (
-            <StudentAvailableCourseCard key={course.id} course={course} />
+            <StudentAvailableCourseCard key={course.id} course={course} compactOnMobile />
           ))}
         </div>
       )}
@@ -337,6 +346,7 @@ export function StudentExploreCoursesClient() {
         itemsPerPage={itemsPerPage}
         showingText={showingText}
         onPageChange={handlePageChange}
+        className={cn(totalPages <= 1 && "max-lg:hidden")}
       />
     </div>
   );

@@ -9,6 +9,7 @@ import { BookOpen, Calendar, Clock, Play, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import * as React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn, formatDuration } from "@/lib/utils";
 
 export interface StudentEnrolledCourseCardProps {
@@ -124,7 +125,7 @@ export function StudentEnrolledCourseCard({
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return dateStr;
-      return new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", {
+      return new Intl.DateTimeFormat(isAr ? "ar-EG-u-nu-latn" : "en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -529,5 +530,20 @@ export function StudentEnrolledCourseCard({
         </div>
       </div>
     </>
+  );
+}
+
+/** Placeholder for a compact course row while the list loads (phones/tablets). */
+export function CompactCourseSkeleton() {
+  return (
+    <div className="flex gap-3 rounded-3xl border border-border/60 bg-card p-3 shadow-sm">
+      <Skeleton className="h-24 w-24 shrink-0 rounded-2xl" />
+      <div className="flex-1 space-y-2 py-1">
+        <Skeleton className="h-4 w-16 rounded-full" />
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="mt-3 h-1.5 w-full rounded-full" />
+      </div>
+    </div>
   );
 }

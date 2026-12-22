@@ -3585,7 +3585,8 @@
       },
       "pagination": {
         "showing": "عرض {start} إلى {end} من إجمالي {total, plural, =0 {لا دورات} zero {لا دورات} one {دورة واحدة} two {دورتين} few {{total} دورات} many {{total} دورة} other {{total} دورة}}"
-      }
+      },
+      "searchPlaceholderShort": "ابحث عن دورة أو معلم"
     },
     "latestCourses": {
       "title": "أحدث الدورات",
@@ -3594,7 +3595,9 @@
       "completePayment": "استكمال الدفع",
       "goToCourse": "الذهاب إلى الدورة",
       "underReview": "قيد المراجعة",
-      "empty": "لا توجد دورات جديدة متاحة حالياً."
+      "empty": "لا توجد دورات جديدة متاحة حالياً.",
+      "enrolled": "مشترك",
+      "openCourse": "افتح الدورة"
     },
     "courseDetails": {
       "backToCourses": "العودة إلى الدورات",
@@ -3956,7 +3959,14 @@
       },
       "remaining": "المحاولات المتبقية",
       "remainingValue": "{remaining} من {max}",
-      "backToDetails": "العودة إلى تفاصيل الامتحان"
+      "backToDetails": "العودة إلى تفاصيل الامتحان",
+      "retakeSheet": {
+        "title": "بدء محاولة جديدة؟",
+        "desc": "هذه المحاولة {attempt} من {max}، ونتيجتك الحالية محفوظة.",
+        "descTimed": "هذه المحاولة {attempt} من {max}، ومدتها {minutes, plural, one {دقيقة واحدة} two {دقيقتان} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}. يبدأ احتساب الوقت فور البدء.",
+        "confirm": "ابدأ المحاولة",
+        "cancel": "إلغاء"
+      }
     }
   },
   "publicStudentReport": {
@@ -4219,7 +4229,23 @@
       "viewOrderDetail": "عرض تفاصيل الطلب",
       "viewAllOrders": "قائمة طلباتي",
       "viewOrdersPrefix": "يمكنك أيضاً الاطلاع على سجل طلباتك من",
-      "viewOrdersLink": "طلباتي"
+      "viewOrdersLink": "طلباتي",
+      "mobile": {
+        "title": "تم الدفع بنجاح",
+        "subtitle": "تم تفعيل اشتراكك، ويمكنك البدء في التعلم الآن.",
+        "pendingTitle": "استلمنا إيصال الدفع",
+        "pendingSubtitle": "سنراجع التحويل ونفعّل اشتراكك فور التأكد منه، وسيصلك إشعار بذلك.",
+        "order": "طلب {number}",
+        "totalPaid": "المبلغ المدفوع",
+        "totalPending": "إجمالي الطلب",
+        "startLearning": "ابدأ التعلم",
+        "steps": {
+          "sent": "تم إرسال الإيصال",
+          "review": "مراجعة التحويل",
+          "reviewHint": "يراجع فريقنا بيانات التحويل وصورة الإيصال.",
+          "activate": "تفعيل الاشتراك وإشعارك"
+        }
+      }
     }
   },
   "mobileNav": {
