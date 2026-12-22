@@ -10,15 +10,17 @@ interface BeforeInstallPromptEvent extends Event {
 
 /**
  * Set (in localStorage, which the installed app shares with the browser on Android) whenever
- * the app runs installed or gets installed. Chrome only offers the install prompt when the app
- * is not installed, so a prompt arriving while it is set means the app has been uninstalled.
+ * the app runs installed or gets installed, so the browser knows not to offer it again. Chrome
+ * only offers the install prompt when the app is not installed, so a prompt arriving while it is
+ * set means the app has been uninstalled: the mark is cleared.
  */
 const INSTALLED_KEY = "rewaa_app_installed";
 
 // Module-level store: the event fires once, possibly before any component mounts.
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let installed = false;
-let uninstalled = false;
+/** Installed on this device, seen from the browser (the mark above, or Chrome confirming it). */
+let installedElsewhere = false;
 let listening = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -31,21 +33,51 @@ function rememberInstalled() {
   }
 }
 
+function forgetInstalled() {
+  try {
+    localStorage.removeItem(INSTALLED_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+type RelatedAppsNavigator = Navigator & {
+  getInstalledRelatedApps?: () => Promise<Array<{ platform: string; url?: string }>>;
+};
+
 function ensureListening() {
   if (listening || typeof window === "undefined") return;
   listening = true;
-  if (isStandaloneDisplay()) rememberInstalled();
+  if (isStandaloneDisplay()) {
+    rememberInstalled();
+  } else {
+    try {
+      installedElsewhere = localStorage.getItem(INSTALLED_KEY) !== null;
+    } catch {
+      // storage unavailable: treat as not installed
+    }
+    // Chrome on Android can also say so itself (the manifest lists the app under
+    // related_applications). Only a "yes" is trusted: an empty answer may just mean the check is
+    // unsupported here, and an uninstall is caught by the install prompt arriving instead.
+    const nav = navigator as RelatedAppsNavigator;
+    nav
+      .getInstalledRelatedApps?.()
+      .then((apps) => {
+        if (!apps.some((app) => app.platform === "webapp") || deferredPrompt) return;
+        rememberInstalled();
+        installedElsewhere = true;
+        emit();
+      })
+      .catch(() => {
+        // not allowed here (e.g. a cross-origin frame): keep the mark's answer
+      });
+  }
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e as BeforeInstallPromptEvent;
-    try {
-      if (localStorage.getItem(INSTALLED_KEY)) {
-        localStorage.removeItem(INSTALLED_KEY);
-        uninstalled = true;
-      }
-    } catch {
-      // storage unavailable
-    }
+    // Offered again, so it is not installed (any more): drop the mark.
+    forgetInstalled();
+    installedElsewhere = false;
     emit();
   });
   window.addEventListener("appinstalled", () => {
@@ -71,7 +103,7 @@ function getSnapshot(): string {
   const android = /Android/i.test(ua);
   const safari = ios && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/i.test(ua);
   const standalone = installed || isStandaloneDisplay();
-  return [standalone, ios, safari, android, deferredPrompt !== null, uninstalled]
+  return [standalone, ios, safari, android, deferredPrompt !== null, installedElsewhere]
     .map((b) => (b ? 1 : 0))
     .join("");
 }
@@ -85,8 +117,11 @@ export interface InstallPromptState {
   isAndroid: boolean;
   /** A native install prompt is available (Chromium). */
   canPrompt: boolean;
-  /** The app was installed on this device before and has been uninstalled since. */
-  wasUninstalled: boolean;
+  /**
+   * Seen from the browser, the app is installed on this device (so there is nothing to offer).
+   * Android/Chrome only; iOS cannot tell.
+   */
+  isInstalledElsewhere: boolean;
   /** Triggers the native install prompt. Resolves to the user's choice. */
   prompt: () => Promise<"accepted" | "dismissed" | "unavailable">;
 }
@@ -109,7 +144,7 @@ export function useInstallPrompt(): InstallPromptState {
     isIosSafari: snap[2] === "1",
     isAndroid: snap[3] === "1",
     canPrompt: snap[4] === "1",
-    wasUninstalled: snap[5] === "1",
+    isInstalledElsewhere: snap[5] === "1",
     prompt,
   };
 }

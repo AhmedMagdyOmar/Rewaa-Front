@@ -9,9 +9,9 @@ import { SPLASH_SEEN_KEY } from "./AppSplash";
  * holding the start time, once the page has loaded): the word, the line and the tagline are all
  * in by then; the shine finishes during the fade.
  */
-const WRITING_MS = 1850;
+const WRITING_MS = 2050;
 /** `load` also waits for every image: on a slow connection the splash leaves after this anyway. */
-const LONGEST_WAIT_MS = 4000;
+const LONGEST_WAIT_MS = 6000;
 const FADE_MS = 350;
 
 /** Gives the status bar back to the page's theme once the dark splash leaves. */

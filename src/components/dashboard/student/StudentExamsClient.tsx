@@ -3,6 +3,7 @@
 
 import { ContentPagination } from "@/components/dashboard/common/content-pagination";
 import { Badge } from "@/components/ui/badge";
+import { BottomSheet, SheetChipGroup, SheetRadioList } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -47,6 +48,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
+import { ChipScroller, MobileSearchFilterBar } from "./MobileFilterBar";
 
 export type StudentExamScope = "general" | "course";
 export type StudentExamTab = "required" | "completed";
@@ -372,6 +374,292 @@ export function StudentExamsClient() {
     total: totalItems,
   });
 
+  // ── Phones/tablets: filter sheet + exam cards (desktop keeps the bar and the tables) ──
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = React.useState(false);
+  const activeSheetFilters =
+    Number(Boolean(selectedSubjectId)) +
+    Number(Boolean(selectedCourseId)) +
+    Number(Boolean(selectedInstructorId)) +
+    Number(sortBy !== "latest");
+  const isFiltered = Boolean(searchQuery.trim() || selectedSubjectId || selectedCourseId);
+  const emptyTitle = isFiltered
+    ? t("empty.filteredTitle")
+    : isRequiredTab
+      ? isGeneralScope
+        ? tGeneral("empty.title")
+        : t("empty.requiredTitle")
+      : isGeneralScope
+        ? tGeneral("empty.completedTitle")
+        : t("empty.completedTitle");
+  const emptyDescription = isFiltered
+    ? t("empty.filteredDescription")
+    : isRequiredTab
+      ? isGeneralScope
+        ? tGeneral("empty.description")
+        : t("empty.requiredDescription")
+      : isGeneralScope
+        ? tGeneral("empty.completedDescription")
+        : t("empty.completedDescription");
+  const courseChipOptions = availableCourses.flatMap((c) => {
+    const courseId = c.course_id ?? c.id ?? c.enrollment_id;
+    if (!courseId) return [];
+    return [{ value: String(courseId), label: getLocalizedString(c.title) || String(courseId) }];
+  });
+
+  const renderMobileCard = (exam: BackendStudentExam) => {
+    const titleStr = getLocalizedString(exam.title);
+    const subjectStr = getLocalizedString(exam.subject?.name);
+    const stageStr = getLocalizedString(exam.educational_stage?.name);
+    const accessCourse = exam.access?.course ?? null;
+    const courseTitleStr =
+      getLocalizedString(exam.course?.title) || getLocalizedString(accessCourse?.title);
+    const meta = [
+      subjectStr,
+      isGeneralScope ? stageStr : courseTitleStr || stageStr,
+      exam.instructor?.full_name,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const maxAttempts = exam.max_attempts || 1;
+
+    if (!isRequiredTab) {
+      const adopted = exam.adopted_result;
+      const percentage = adopted?.percentage ?? 0;
+      const passed = adopted?.is_passed ?? exam.result_status === "passed";
+      const isPendingReview = exam.result_status === "pending_review";
+      const tone = isPendingReview ? "amber" : passed ? "emerald" : "rose";
+      const toneText = {
+        amber: "text-amber-600 dark:text-amber-400",
+        emerald: "text-emerald-600 dark:text-emerald-400",
+        rose: "text-rose-600 dark:text-rose-400",
+      }[tone];
+      const toneBg = {
+        amber: "bg-amber-500/10",
+        emerald: "bg-emerald-500/10",
+        rose: "bg-rose-500/10",
+      }[tone];
+      const StatusIcon = isPendingReview ? Clock : passed ? CheckCircle2 : XCircle;
+      return (
+        <article
+          key={exam.id}
+          className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm"
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${toneBg} ${toneText}`}
+            >
+              <StatusIcon className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 dir="auto" className="line-clamp-2 text-[15px] leading-snug font-bold">
+                {titleStr}
+              </h3>
+              {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
+            </div>
+            {!isPendingReview && (
+              <div className="shrink-0 text-end">
+                <div className={`text-xl leading-none font-extrabold tabular-nums ${toneText}`}>
+                  {percentage}%
+                </div>
+                {adopted && (
+                  <div className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+                    {adopted.score ?? 0}/{adopted.max_score ?? 0}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${toneBg} ${toneText}`}
+            >
+              {isPendingReview
+                ? t("table.statusPendingReview")
+                : passed
+                  ? t("table.statusPassed")
+                  : t("table.statusFailed")}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <RotateCcw className="size-3.5" />
+              {t("table.attemptProgress", { used: exam.attempts_used || 1, max: maxAttempts })}
+            </span>
+            {adopted?.completed_at && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5" />
+                {formatDate(adopted.completed_at, locale)}
+              </span>
+            )}
+          </div>
+          <div className="mt-3.5 flex gap-2">
+            {exam.action === "retry" && (
+              <Button asChild className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-bold">
+                <Link href={`/student-dashboard/exams/${exam.id}`}>
+                  <RotateCcw className="size-4" />
+                  {t("table.actions.retakeExam")}
+                </Link>
+              </Button>
+            )}
+            <Button
+              asChild
+              variant="outline"
+              className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-semibold"
+            >
+              <Link href={`/student-dashboard/exams/${exam.id}`}>
+                <FileCheck2 className="size-4" />
+                {t("table.actions.viewResult")}
+              </Link>
+            </Button>
+          </div>
+        </article>
+      );
+    }
+
+    const accessState = isGeneralScope ? "available" : exam.access?.state;
+    const isLocked = accessState === "locked";
+    const isNotEnrolled = accessState === "not_enrolled";
+    const isMuted = isLocked || isNotEnrolled;
+    const courseId = exam.course?.id ?? accessCourse?.id;
+    const playerHref = courseId
+      ? exam.access?.lesson_id
+        ? `/student-dashboard/courses/${courseId}?lesson=${exam.access.lesson_id}`
+        : `/student-dashboard/courses/${courseId}`
+      : null;
+    const courseHref = courseId ? `/student-dashboard/courses/${courseId}` : null;
+    const isLinkedExam = exam.scope === "lesson" || exam.scope === "section";
+    const isResume = exam.action === "resume";
+    const lockReasonKey = exam.access?.lock_reason;
+    const used = Math.min(exam.attempts_used || 0, maxAttempts);
+    const category = formatCategory(exam.classification, exam.classification_label);
+
+    return (
+      <article
+        key={exam.id}
+        className={`rounded-3xl border bg-card p-4 shadow-sm ${
+          isResume ? "border-amber-500/50" : "border-border/60"
+        }`}
+      >
+        <div className={`flex items-start gap-3 ${isMuted ? "opacity-70" : ""}`}>
+          <span
+            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${
+              isMuted
+                ? "bg-muted text-muted-foreground"
+                : isResume
+                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  : "bg-primary/10 text-primary"
+            }`}
+          >
+            {isLocked ? <Lock className="size-5" /> : <FileQuestion className="size-5" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 dir="auto" className="line-clamp-2 text-[15px] leading-snug font-bold">
+              {titleStr}
+            </h3>
+            {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
+          </div>
+          {category && (
+            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70">
+              {category}
+            </span>
+          )}
+        </div>
+
+        <div
+          className={`mt-3.5 grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-muted/50 py-2.5 text-center ${isMuted ? "opacity-70" : ""}`}
+        >
+          <div>
+            <div className="text-base font-extrabold tabular-nums">{exam.questions_count}</div>
+            <div className="text-[11px] text-muted-foreground">{t("mobile.statQuestions")}</div>
+          </div>
+          <div>
+            <div className="text-base font-extrabold tabular-nums">{exam.duration_minutes}</div>
+            <div className="text-[11px] text-muted-foreground">{t("mobile.statMinutes")}</div>
+          </div>
+          <div>
+            <div className="text-base font-extrabold text-amber-600 tabular-nums dark:text-amber-400">
+              {exam.passing_percentage}%
+            </div>
+            <div className="text-[11px] text-muted-foreground">{t("mobile.statPassing")}</div>
+          </div>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <RotateCcw className="size-3.5 shrink-0" />
+          <span>
+            {used > 0
+              ? t("table.attemptProgress", { used, max: maxAttempts })
+              : t("table.maxAttemptsCount", { count: maxAttempts })}
+          </span>
+          {maxAttempts <= 6 && (
+            <span className="ms-auto flex gap-1" aria-hidden>
+              {Array.from({ length: maxAttempts }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`size-2 rounded-full ${i < used ? "bg-primary" : "bg-muted-foreground/25"}`}
+                />
+              ))}
+            </span>
+          )}
+        </div>
+
+        {isLocked && (
+          <p className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <Lock className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {lockReasonKey
+                ? t(`table.actions.lockReason.${lockReasonKey}`)
+                : t("table.actions.locked")}
+            </span>
+          </p>
+        )}
+
+        <div className="mt-3.5">
+          {isNotEnrolled ? (
+            courseHref ? (
+              <Button asChild className="h-11 w-full gap-1.5 rounded-2xl text-sm font-bold">
+                <Link href={courseHref}>
+                  {t("table.actions.enrollInCourse")}
+                  <ArrowRight className="size-4 rtl:rotate-180" />
+                </Link>
+              </Button>
+            ) : null
+          ) : isLocked ? (
+            playerHref ? (
+              <Button
+                asChild
+                variant="outline"
+                className="h-11 w-full rounded-2xl text-sm font-semibold"
+              >
+                <Link href={playerHref}>{t("table.actions.goToCourse")}</Link>
+              </Button>
+            ) : null
+          ) : (
+            <Button
+              asChild
+              className={`h-11 w-full gap-1.5 rounded-2xl text-sm font-bold shadow-sm ${
+                isResume ? "bg-amber-500 text-white hover:bg-amber-500/90" : "shadow-primary/25"
+              }`}
+            >
+              <Link
+                href={
+                  isLinkedExam && playerHref ? playerHref : `/student-dashboard/exams/${exam.id}`
+                }
+              >
+                {isLinkedExam && playerHref
+                  ? t("table.actions.openLessonExam")
+                  : isResume
+                    ? tExams("actions.resume")
+                    : exam.action === "retry"
+                      ? t("table.actions.retakeExam")
+                      : t("table.actions.takeExam")}
+                <ArrowRight className="size-4 rtl:rotate-180" />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </article>
+    );
+  };
+
   return (
     <div className="space-y-6 w-full max-sm:space-y-5">
       {/* ── Top Header with 2 Primary Scope Tabs ───────────────────────────── */}
@@ -387,7 +675,7 @@ export function StudentExamsClient() {
                 : t("totalCompleted", { count: tabCounts.completed })}
             </span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-1 max-lg:hidden">
             {isGeneralScope ? tGeneral("subtitle") : t("subtitle")}
           </p>
         </div>
@@ -425,8 +713,105 @@ export function StudentExamsClient() {
         </div>
       </div>
 
-      {/* ── Filter Bar & Sub-Tabs ────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
+      {/* ── Phones/tablets: search + filter sheet, status chips ─────────────── */}
+      <div className="space-y-3 lg:hidden">
+        <MobileSearchFilterBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          onClear={() => {
+            setSearchTerm("");
+            updateUrlParams({ search: null, page: 1 });
+          }}
+          placeholder={t("searchPlaceholder")}
+          clearLabel={t("clearFilters")}
+          filterLabel={t("mobile.filterButton")}
+          activeCount={activeSheetFilters}
+          onOpenFilters={() => setIsFilterSheetOpen(true)}
+        />
+        <ChipScroller
+          options={[
+            {
+              value: "required",
+              label: isGeneralScope ? t("tabs.available") : t("tabs.required"),
+              count: tabCounts.required,
+            },
+            { value: "completed", label: t("tabs.completed"), count: tabCounts.completed },
+          ]}
+          value={activeTab}
+          onChange={(tab) => handleTabChange(tab as StudentExamTab)}
+        />
+        <BottomSheet
+          open={isFilterSheetOpen}
+          onOpenChange={setIsFilterSheetOpen}
+          title={t("mobile.sheetTitle")}
+          closeLabel={t("mobile.close")}
+          className="lg:hidden"
+          headerAction={
+            isFilterActive ? (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="cursor-pointer text-sm font-semibold text-primary"
+              >
+                {t("clearFilters")}
+              </button>
+            ) : undefined
+          }
+          footer={
+            <Button
+              type="button"
+              onClick={() => setIsFilterSheetOpen(false)}
+              className="h-12 w-full rounded-2xl text-base font-bold shadow-md shadow-primary/25"
+            >
+              {isLoading
+                ? t("mobile.showResultsPlain")
+                : t("mobile.showResults", { count: totalItems })}
+            </Button>
+          }
+        >
+          <div className="space-y-6 pb-4">
+            {subjectOptions.length > 0 && (
+              <SheetChipGroup
+                label={t("filters.subject")}
+                options={[
+                  { value: "all", label: t("mobile.all") },
+                  ...subjectOptions.map((s) => ({ value: String(s.id), label: s.name })),
+                ]}
+                value={selectedSubjectId || "all"}
+                onChange={handleSubjectChange}
+              />
+            )}
+            {!isGeneralScope && courseChipOptions.length > 0 && (
+              <SheetChipGroup
+                label={t("filters.course")}
+                options={[{ value: "all", label: t("mobile.all") }, ...courseChipOptions]}
+                value={selectedCourseId || "all"}
+                onChange={handleCourseChange}
+              />
+            )}
+            {teacherOptions.length > 0 && (
+              <SheetChipGroup
+                label={t("filters.teacher")}
+                options={[
+                  { value: "all", label: t("mobile.all") },
+                  ...teacherOptions.map((tc) => ({ value: String(tc.id), label: tc.name })),
+                ]}
+                value={selectedInstructorId || "all"}
+                onChange={handleTeacherChange}
+              />
+            )}
+            <SheetRadioList
+              label={t("mobile.sortLabel")}
+              options={sortOptions}
+              value={sortBy}
+              onChange={handleSortChange}
+            />
+          </div>
+        </BottomSheet>
+      </div>
+
+      {/* ── Filter Bar & Sub-Tabs (desktop) ─────────────────────────────────── */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs max-lg:hidden">
         {/* Search Box, Dropdown Filters & Status Tabs */}
         <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
           {/* Search Box */}
@@ -581,8 +966,29 @@ export function StudentExamsClient() {
       </div>
 
       {/* ── Table Container ─────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+      <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
+        {/* Phones/tablets: one card per exam with its state-based action */}
+        <div className="space-y-3 lg:hidden">
+          {isLoading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-52 w-full rounded-3xl" />
+            ))
+          ) : exams.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 px-4 py-14 text-center">
+              {isRequiredTab ? (
+                <FileQuestion className="mb-3 size-12 text-muted-foreground/40" />
+              ) : (
+                <CheckCircle2 className="mb-3 size-12 text-muted-foreground/40" />
+              )}
+              <h3 className="text-base font-semibold text-foreground">{emptyTitle}</h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">{emptyDescription}</p>
+            </div>
+          ) : (
+            exams.map(renderMobileCard)
+          )}
+        </div>
+
+        <div className="overflow-x-auto max-lg:hidden">
           {isLoading ? (
             <div className="p-6 space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -1093,7 +1499,7 @@ export function StudentExamsClient() {
         </div>
 
         {/* ── Table Footer & Pagination ─────────────────────────────────────── */}
-        <div className="px-4 py-3 border-t border-border/60 bg-muted/20">
+        <div className="px-4 py-3 border-t border-border/60 bg-muted/20 max-lg:mt-2 max-lg:border-0 max-lg:bg-transparent max-lg:px-0">
           <ContentPagination
             currentPage={pagination.current_page}
             totalPages={totalPages}

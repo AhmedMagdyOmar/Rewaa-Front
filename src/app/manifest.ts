@@ -1,8 +1,25 @@
 import { THEME_BAR_COLORS } from "@/lib/theme-colors";
 import type { MetadataRoute } from "next";
 
+/**
+ * Lets the site ask Chrome whether this very app is installed (navigator.getInstalledRelatedApps),
+ * so the browser does not offer it again. Needs the manifest's absolute URL.
+ */
+function relatedApps(): Pick<
+  MetadataRoute.Manifest,
+  "related_applications" | "prefer_related_applications"
+> {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
+  if (!appUrl) return {};
+  return {
+    related_applications: [{ platform: "webapp", url: `${appUrl}/manifest.webmanifest` }],
+    prefer_related_applications: false,
+  };
+}
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    ...relatedApps(),
     id: "/",
     name: "رواء",
     short_name: "رواء",

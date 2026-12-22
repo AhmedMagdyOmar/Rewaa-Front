@@ -256,6 +256,11 @@
     "profile": "Profile",
     "logout": "Log out",
     "loggingOut": "Logging out...",
+    "logoutConfirm": {
+      "title": "Log out?",
+      "description": "You will need to sign in again to access your account.",
+      "cancel": "Cancel"
+    },
     "teachers": "Teachers",
     "courses": "Courses",
     "exploreCourses": "Explore Courses",
@@ -3297,6 +3302,18 @@
       },
       "pagination": {
         "showing": "Showing {start} to {end} of {total, plural, =0 {no exams} one {1 exam} other {{total} exams}}"
+      },
+      "mobile": {
+        "all": "All",
+        "filterButton": "Filter",
+        "sheetTitle": "Filter & sort",
+        "sortLabel": "Sort by",
+        "close": "Close",
+        "showResults": "{count, plural, =0 {No results} one {Show # exam} other {Show # exams}}",
+        "showResultsPlain": "Show results",
+        "statQuestions": "Questions",
+        "statMinutes": "Minutes",
+        "statPassing": "To pass"
       }
     },
     "examResultPage": {
@@ -3394,7 +3411,13 @@
         "maxAttemptsReachedNotice": "You have exhausted all allowed attempts for this exam ({maxAttemptsText}). You cannot retake this exam.",
         "maxAttemptsAllowedText": "{count, plural, =1 {Allowed: 1 attempt only} other {Allowed: {count} attempts only}}",
         "viewResultButton": "View Exam Result",
-        "teacher": "Instructor"
+        "teacher": "Instructor",
+        "facts": {
+          "questions": "Questions",
+          "minutes": "Minutes",
+          "passing": "To pass",
+          "attempt": "Attempt"
+        }
       },
       "submitError": {
         "message": "We couldn't submit your exam. Your answers are still saved on this screen.",
@@ -3403,7 +3426,8 @@
       },
       "saveStatus": {
         "saving": "Saving...",
-        "saved": "All changes saved"
+        "saved": "All changes saved",
+        "answerSaved": "Your answer is saved"
       },
       "saveError": {
         "toast": "Your last answer could not be saved. We will keep retrying.",
@@ -3459,9 +3483,36 @@
         "allAnswered": "All questions have been answered. You are ready to submit.",
         "cancel": "Return to Exam",
         "confirmSubmit": "Yes, Submit Now",
-        "submitting": "Submitting..."
+        "submitting": "Submitting...",
+        "descriptionShort": "You can't change your answers after submitting.",
+        "unansweredShort": "{count, plural, one {# question} other {# questions}} unanswered",
+        "goToUnanswered": "Go to them"
       },
-      "autoSubmitToast": "Time's up! Your exam attempt has been automatically submitted."
+      "autoSubmitToast": "Time's up! Your exam attempt has been automatically submitted.",
+      "index": {
+        "open": "Index",
+        "close": "Close",
+        "done": "done",
+        "answered": "Answered",
+        "remaining": "Left",
+        "flagged": "To review",
+        "current": "Current",
+        "filterAll": "All",
+        "filterUnanswered": "Unanswered",
+        "filterFlagged": "To review",
+        "noneUnanswered": "You answered every question",
+        "noneFlagged": "No questions flagged for review",
+        "lowTime": "Less than two minutes left and {count, plural, one {# question is} other {# questions are}} still unanswered.",
+        "goToFirstUnanswered": "Go to the first unanswered question ({number})",
+        "reviewAndSubmit": "Review and submit the exam"
+      },
+      "leave": {
+        "button": "Leave the exam",
+        "title": "Leave the exam?",
+        "description": "Your answers are saved, but the timer keeps running until you come back and submit.",
+        "confirm": "Leave",
+        "cancel": "Keep going"
+      }
     },
     "exploreCoursesPage": {
       "title": "Explore Courses",
@@ -3479,7 +3530,14 @@
         "classificationLabel": "Classification",
         "workshopsClassification": "Workshops & Training",
         "revisionClassification": "Revisions",
-        "importantTopicsClassification": "Important Topics"
+        "importantTopicsClassification": "Important Topics",
+        "all": "All",
+        "filterButton": "Filter",
+        "sheetTitle": "Filter & sort",
+        "sortLabel": "Sort by",
+        "close": "Close",
+        "showResults": "{count, plural, =0 {No results} one {Show # course} other {Show # courses}}",
+        "showResultsPlain": "Show results"
       },
       "enrollButton": "Enroll Now",
       "lessonCount": "{count, plural, =0 {No lessons} one {1 lesson} other {{count} lessons}}",
@@ -3996,15 +4054,13 @@
     "dialogTitle": "Install the Rewaa app",
     "dialogDescription": "Open Rewaa straight from your home screen like any other app.",
     "installButton": "Install now",
-    "apkLink": "Download APK",
-    "apkHint": "Android phones only.",
     "androidTitle": "Android",
     "iphoneTitle": "iPhone (Safari)",
     "iosStep1": "Tap the Share button",
     "iosStep2": "Choose \"Add to Home Screen\"",
     "iosStep3": "Tap \"Add\" at the top of the screen",
     "iosOpenInSafari": "Open this page in Safari to add the app to your home screen.",
-    "androidManual": "From the browser menu (⋮) choose \"Install app\" or \"Add to Home screen\", or download the APK.",
+    "androidManual": "From the browser menu (⋮) choose \"Install app\" or \"Add to Home screen\".",
     "desktopHint": "Open this page on your phone to install the app.",
     "installed": "The app is already installed on your device.",
     "pageTitle": "Get the Rewaa app",

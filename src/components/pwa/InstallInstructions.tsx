@@ -2,11 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
-import { Download, Plus, Share, Smartphone } from "lucide-react";
+import { Download, Plus, Share } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-export const APK_PATH = "/downloads/rewaa.apk";
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return (
@@ -49,13 +47,6 @@ function AndroidActions() {
       ) : (
         <p className="text-sm text-muted-foreground">{t("androidManual")}</p>
       )}
-      <Button asChild variant="outline" className="w-full">
-        {/* Plain anchor: a file download, not a Next route. */}
-        <a href={APK_PATH} download>
-          <Smartphone />
-          {t("apkLink")}
-        </a>
-      </Button>
     </div>
   );
 }
@@ -95,12 +86,7 @@ export function InstallInstructions({ mode = "auto" }: { mode?: "auto" | "all" }
     );
   }
   if (isAndroid || canPrompt) {
-    return (
-      <div className="space-y-3">
-        <AndroidActions />
-        {isAndroid && <p className="text-xs text-muted-foreground">{t("apkHint")}</p>}
-      </div>
-    );
+    return <AndroidActions />;
   }
   return <p className="text-sm text-muted-foreground">{t("desktopHint")}</p>;
 }
