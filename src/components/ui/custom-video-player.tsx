@@ -30,6 +30,7 @@ import {
   RotateCcw as SeekBackward,
   RotateCw as SeekForward,
   Settings,
+  Volume1,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -132,12 +133,12 @@ export function CustomVideoPlayer({
 
 function PlayerControls() {
   const isPaused = useMediaState("paused");
-  const isMuted = useMediaState("muted");
   const isFullscreen = useMediaState("fullscreen");
   const controlsVisible = useMediaState("controlsVisible");
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const [volumeOpen, setVolumeOpen] = useState(false);
 
-  const visible = controlsVisible || isPaused || speedMenuOpen;
+  const visible = controlsVisible || isPaused || speedMenuOpen || volumeOpen;
 
   // The gradient itself never takes taps: on a phone-sized player it reaches the middle, where
   // it would swallow taps meant for the center play button. Only the slider and buttons do.
@@ -194,26 +195,7 @@ function PlayerControls() {
           </SeekButton>
 
           {/* Volume & Mute */}
-          <div className="flex items-center group/volume">
-            <MuteButton
-              className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
-              aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
-            >
-              {isMuted ? (
-                <VolumeX className="w-4 h-4 text-red-400" />
-              ) : (
-                <Volume2 className="w-4 h-4" />
-              )}
-            </MuteButton>
-            <div className="hidden sm:flex w-0 group-hover/volume:w-16 overflow-hidden transition-all duration-200 items-center">
-              <VolumeSlider.Root className="relative flex h-6 w-14 cursor-pointer items-center touch-none outline-none">
-                <VolumeSlider.Track className="relative h-1 w-full rounded-full bg-white/20">
-                  <VolumeSlider.TrackFill className="absolute h-full w-(--slider-fill) rounded-full bg-primary" />
-                </VolumeSlider.Track>
-                <VolumeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-white shadow" />
-              </VolumeSlider.Root>
-            </div>
-          </div>
+          <VolumeControl onOpenChange={setVolumeOpen} />
 
           {/* Time Display */}
           <div className="flex items-center text-xs font-mono font-medium tracking-tight text-white/80 gap-1 ml-1">
@@ -317,6 +299,105 @@ function CenterPlayButton({
         <Pause className="h-6 w-6 fill-current pointer-events-none" />
       )}
     </button>
+  );
+}
+
+/**
+ * Volume. With a mouse: the mute button, and a slider that slides out on hover. A touch screen
+ * has no hover, so a tap on the speaker opens a small panel above it with mute and a larger
+ * slider. Where a page cannot set the volume (iPhone: only the device buttons can), only mute.
+ */
+function VolumeControl({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
+  const isMuted = useMediaState("muted");
+  const volume = useMediaState("volume");
+  const pointer = useMediaState("pointer");
+  const canSetVolume = useMediaState("canSetVolume");
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isTouch = pointer === "coarse";
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const silent = isMuted || volume === 0;
+  const icon = silent ? (
+    <VolumeX className="w-4 h-4 text-red-400" />
+  ) : volume < 0.5 ? (
+    <Volume1 className="w-4 h-4" />
+  ) : (
+    <Volume2 className="w-4 h-4" />
+  );
+  const muteLabel = isMuted ? "إلغاء كتم الصوت" : "كتم الصوت";
+  const buttonClass =
+    "flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition";
+
+  if (!isTouch || !canSetVolume) {
+    return (
+      <div className="flex items-center group/volume">
+        <MuteButton className={buttonClass} aria-label={muteLabel}>
+          {icon}
+        </MuteButton>
+        {canSetVolume && (
+          <div className="flex w-0 group-hover/volume:w-16 overflow-hidden transition-all duration-200 items-center">
+            <VolumeSlider.Root className="relative flex h-6 w-14 cursor-pointer items-center touch-none outline-none">
+              <VolumeSlider.Track className="relative h-1 w-full rounded-full bg-white/20">
+                <VolumeSlider.TrackFill className="absolute h-full w-(--slider-fill) rounded-full bg-primary" />
+              </VolumeSlider.Track>
+              <VolumeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-white shadow" />
+            </VolumeSlider.Root>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label="مستوى الصوت"
+        className={cn(buttonClass, open && "bg-white/15")}
+      >
+        {icon}
+      </button>
+
+      {open && (
+        <div className="absolute bottom-full left-0 mb-2 z-50 flex items-center gap-1.5 rounded-2xl bg-slate-900/95 backdrop-blur-md p-1.5 pe-3 shadow-2xl border border-slate-700/80">
+          <MuteButton
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:bg-white/10 active:scale-95 transition"
+            aria-label={muteLabel}
+          >
+            {icon}
+          </MuteButton>
+          <VolumeSlider.Root className="relative flex h-9 w-36 cursor-pointer items-center touch-none outline-none">
+            <VolumeSlider.Track className="relative h-1.5 w-full rounded-full bg-white/20">
+              <VolumeSlider.TrackFill className="absolute h-full w-(--slider-fill) rounded-full bg-primary" />
+            </VolumeSlider.Track>
+            <VolumeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-white shadow" />
+          </VolumeSlider.Root>
+          <span className="w-7 shrink-0 text-end text-xs font-semibold tabular-nums text-white/80">
+            {silent ? 0 : Math.round(volume * 100)}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 

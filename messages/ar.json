@@ -4249,6 +4249,50 @@
           "activate": "تفعيل الاشتراك وإشعارك"
         }
       }
+    },
+    "invoice": {
+      "brand": "رواء",
+      "platform": "منصة رواء التعليمية",
+      "title": "فاتورة",
+      "billTo": "فاتورة إلى",
+      "details": "بيانات الفاتورة",
+      "invoiceNumber": "رقم الفاتورة",
+      "orderNumber": "رقم الطلب",
+      "issueDate": "تاريخ الإصدار",
+      "orderDate": "تاريخ الطلب",
+      "paymentMethod": "طريقة الدفع",
+      "items": "الدورات",
+      "course": "الدورة",
+      "price": "السعر",
+      "discount": "الخصم",
+      "lineTotal": "الإجمالي",
+      "subtotal": "المجموع الفرعي",
+      "grandTotal": "الإجمالي المستحق",
+      "paid": "المدفوع",
+      "remaining": "المتبقي",
+      "payments": "سجل المدفوعات",
+      "reference": "رقم العملية",
+      "method": "الطريقة",
+      "date": "التاريخ",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "thanks": "شكراً لثقتك في رواء",
+      "note": "هذه فاتورة إلكترونية صادرة من منصة رواء ولا تحتاج إلى توقيع أو ختم.",
+      "printedAt": "تاريخ الطباعة",
+      "download": "تحميل PDF",
+      "downloading": "جارٍ التحميل...",
+      "close": "إغلاق",
+      "downloadError": "تعذّر تحميل الفاتورة، حاول مرة أخرى.",
+      "courseFallback": "دورة",
+      "student": "طالب",
+      "states": {
+        "paid": "مدفوعة",
+        "partial": "مدفوعة جزئياً",
+        "review": "قيد المراجعة",
+        "unpaid": "غير مدفوعة",
+        "cancelled": "ملغاة",
+        "refunded": "مستردة"
+      }
     }
   },
   "mobileNav": {

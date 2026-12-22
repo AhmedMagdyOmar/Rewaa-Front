@@ -1,6 +1,5 @@
 "use client";
 
-import { StudentInvoiceModal } from "@/components/dashboard/students/student-invoice-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,11 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useStudentOrder, useStudentPaymentAccounts } from "@/hooks/use-student-orders";
 import { useStudentWebsiteWallet } from "@/hooks/use-student-wallet";
 import { Link } from "@/i18n/routing";
-import { useAuthStore } from "@/lib/stores/auth-store";
 import { buildSupportWhatsAppUrl } from "@/lib/support-whatsapp";
 import { cn } from "@/lib/utils";
 import type { BackendOrderStatus, BackendPayment } from "@/types/api-contracts";
-import type { Student, StudentTransaction } from "@/types/student";
 import {
   AlertCircle,
   ArrowLeft,
@@ -43,6 +40,8 @@ import {
   PaymentTab,
   StudentCheckoutPaymentMethodSelector,
 } from "./StudentCheckoutPaymentMethodSelector";
+import { OrderInvoiceDialog } from "./OrderInvoiceDialog";
+import { useOrderInvoice } from "./order-invoice";
 import { StudentManualPaymentForm } from "./StudentManualPaymentForm";
 import { StudentWalletPayConfirm } from "./StudentWalletPayConfirm";
 
@@ -54,7 +53,6 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
   const locale = useLocale();
   const isAr = locale === "ar";
   const BackArrow = isAr ? ArrowRight : ArrowLeft;
-  const authUser = useAuthStore((s) => s.user);
 
   const t = useTranslations("studentOrders.detail");
   const tStatus = useTranslations("studentOrders.status");
@@ -65,10 +63,6 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
   const [selectedTab, setSelectedTab] = React.useState<PaymentTab>("wallet");
   const [invoiceModalOpen, setInvoiceModalOpen] = React.useState(false);
-  const [invoiceData, setInvoiceData] = React.useState<{
-    student: Student;
-    transaction: StudentTransaction;
-  } | null>(null);
 
   // Fetch live order details
   const {
@@ -77,6 +71,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
     isError: isOrderError,
     refetch: refetchOrder,
   } = useStudentOrder(orderId);
+  const invoice = useOrderInvoice(order);
 
   // Fetch the payment accounts of this order's provider (only once the order is known and payable)
   const { data: paymentAccounts = [] } = useStudentPaymentAccounts(
@@ -209,42 +204,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
         )[0]
       : undefined;
 
-  const handleOpenInvoice = (paymentToInvoice?: BackendPayment) => {
-    const p =
-      paymentToInvoice ||
-      order.payments?.find((pay) => pay.status === "approved") ||
-      order.payments?.[0];
-    const courseTitles =
-      order.items
-        ?.map((item) => resolveTranslation(item.course_title))
-        .filter(Boolean)
-        .join(", ") || t("courseFallback");
-
-    const studentObj: Student = {
-      id: String(order.student_id || authUser?.id || "0"),
-      firstName: order.student?.full_name || authUser?.full_name || "Student",
-      lastName: "",
-      phoneNumber: order.student?.phone || "",
-      parentPhoneNumber: order.student?.phone || "",
-      gender: "male",
-      email: order.student?.email || authUser?.email || "student@example.com",
-      country: locale === "ar" ? "مصر" : "Egypt",
-      state: locale === "ar" ? "القاهرة" : "Cairo",
-      grade: "",
-    };
-
-    const transactionObj: StudentTransaction = {
-      id: String(p?.id || order.invoice_number || order.order_number || order.id),
-      studentId: String(order.student_id || authUser?.id || "0"),
-      type: "deposit",
-      amount: Number(p?.amount || order.paid_amount || order.total_amount || 0),
-      notes: `${locale === "ar" ? "طلب رقم" : "Order"} ${order.order_number || `#${order.id}`} - ${courseTitles}`,
-      createdAt: p?.created_at || order.paid_at || order.created_at || new Date().toISOString(),
-    };
-
-    setInvoiceData({ student: studentObj, transaction: transactionObj });
-    setInvoiceModalOpen(true);
-  };
+  const handleOpenInvoice = () => setInvoiceModalOpen(true);
 
   // ── Phones/tablets ──────────────────────────────────────────────────────────
   // Western digits and the currency after the amount, in both languages.
@@ -506,7 +466,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleOpenInvoice(payment)}
+                    onClick={() => handleOpenInvoice()}
                     className="h-8 gap-1.5 rounded-xl text-xs"
                   >
                     <Printer className="size-3.5" />
@@ -796,7 +756,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleOpenInvoice(payment)}
+                          onClick={() => handleOpenInvoice()}
                           className="h-8 text-xs gap-1.5"
                         >
                           <Printer className="size-3.5" />
@@ -959,13 +919,11 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
         </MobileActionBar>
       )}
       {(isPending || isUnderReview || isPaid) && <MobileActionBarSpacer />}
-      {/* Printable / Downloadable Student Invoice Modal */}
-      {invoiceData && (
-        <StudentInvoiceModal
-          student={invoiceData.student}
-          transaction={invoiceData.transaction}
-          isOpen={invoiceModalOpen}
-          onClose={() => setInvoiceModalOpen(false)}
+      {invoice && (
+        <OrderInvoiceDialog
+          invoice={invoice}
+          open={invoiceModalOpen}
+          onOpenChange={setInvoiceModalOpen}
         />
       )}
     </div>

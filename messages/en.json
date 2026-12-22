@@ -4248,6 +4248,50 @@
           "activate": "Enrollment activated and you're notified"
         }
       }
+    },
+    "invoice": {
+      "brand": "Rewaa",
+      "platform": "Rewaa Learning Platform",
+      "title": "Invoice",
+      "billTo": "Billed to",
+      "details": "Invoice details",
+      "invoiceNumber": "Invoice no.",
+      "orderNumber": "Order no.",
+      "issueDate": "Issue date",
+      "orderDate": "Order date",
+      "paymentMethod": "Payment method",
+      "items": "Courses",
+      "course": "Course",
+      "price": "Price",
+      "discount": "Discount",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal",
+      "grandTotal": "Total due",
+      "paid": "Paid",
+      "remaining": "Remaining",
+      "payments": "Payment history",
+      "reference": "Reference",
+      "method": "Method",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "thanks": "Thank you for choosing Rewaa",
+      "note": "This is an electronic invoice issued by Rewaa and is valid without a signature or stamp.",
+      "printedAt": "Printed on",
+      "download": "Download PDF",
+      "downloading": "Downloading...",
+      "close": "Close",
+      "downloadError": "Couldn't download the invoice. Please try again.",
+      "courseFallback": "Course",
+      "student": "Student",
+      "states": {
+        "paid": "Paid",
+        "partial": "Partially paid",
+        "review": "Under review",
+        "unpaid": "Unpaid",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      }
     }
   },
   "mobileNav": {
