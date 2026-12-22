@@ -49,7 +49,7 @@ export function StudentWalletPayConfirm({
       {
         onSuccess: () => {
           idempotency.reset();
-          router.push("/student-dashboard/orders/payment-success");
+          router.push(`/student-dashboard/orders/payment-success?order_id=${order.id}`);
         },
         onError: (err: unknown) => {
           const message = getErrorMessage(err) || t("errorToast");

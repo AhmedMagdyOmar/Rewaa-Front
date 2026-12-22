@@ -3584,7 +3584,8 @@
       },
       "pagination": {
         "showing": "Showing {start} to {end} of {total, plural, =0 {no courses} one {1 course} other {{total} courses}}"
-      }
+      },
+      "searchPlaceholderShort": "Search courses or teachers"
     },
     "latestCourses": {
       "title": "Latest Courses",
@@ -3593,7 +3594,9 @@
       "completePayment": "Complete Payment",
       "goToCourse": "Go to Course",
       "underReview": "Under Review",
-      "empty": "No new courses available at the moment."
+      "empty": "No new courses available at the moment.",
+      "enrolled": "Enrolled",
+      "openCourse": "Open course"
     },
     "courseDetails": {
       "backToCourses": "Back to Courses",
@@ -3955,7 +3958,14 @@
       },
       "remaining": "Attempts left",
       "remainingValue": "{remaining} of {max}",
-      "backToDetails": "Back to exam details"
+      "backToDetails": "Back to exam details",
+      "retakeSheet": {
+        "title": "Start a new attempt?",
+        "desc": "This is attempt {attempt} of {max}. Your current result is kept.",
+        "descTimed": "This is attempt {attempt} of {max} and it lasts {minutes, plural, one {# minute} other {# minutes}}. The timer starts as soon as you begin.",
+        "confirm": "Start attempt",
+        "cancel": "Not now"
+      }
     }
   },
   "publicStudentReport": {
@@ -4218,7 +4228,23 @@
       "viewOrderDetail": "View Order Details",
       "viewAllOrders": "My Orders List",
       "viewOrdersPrefix": "You can also check your order history in",
-      "viewOrdersLink": "My Orders"
+      "viewOrdersLink": "My Orders",
+      "mobile": {
+        "title": "Payment successful",
+        "subtitle": "Your enrollment is active and you can start learning now.",
+        "pendingTitle": "We received your receipt",
+        "pendingSubtitle": "We'll review the transfer and activate your enrollment once it's confirmed. You'll get a notification.",
+        "order": "Order {number}",
+        "totalPaid": "Amount paid",
+        "totalPending": "Order total",
+        "startLearning": "Start learning",
+        "steps": {
+          "sent": "Receipt sent",
+          "review": "Transfer review",
+          "reviewHint": "Our team checks the transfer details and the receipt.",
+          "activate": "Enrollment activated and you're notified"
+        }
+      }
     }
   },
   "mobileNav": {

@@ -493,7 +493,7 @@ export function StudentExamsClient() {
           <div className="mt-3.5 flex gap-2">
             {exam.action === "retry" && (
               <Button asChild className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-bold">
-                <Link href={`/student-dashboard/exams/${exam.id}`}>
+                <Link href={`/student-dashboard/exams/${exam.id}?show=retake`}>
                   <RotateCcw className="size-4" />
                   {t("table.actions.retakeExam")}
                 </Link>
@@ -504,7 +504,7 @@ export function StudentExamsClient() {
               variant="outline"
               className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-semibold"
             >
-              <Link href={`/student-dashboard/exams/${exam.id}`}>
+              <Link href={`/student-dashboard/exams/${exam.id}?show=answers`}>
                 <FileCheck2 className="size-4" />
                 {t("table.actions.viewResult")}
               </Link>
@@ -1473,7 +1473,7 @@ export function StudentExamsClient() {
                                 size="sm"
                                 className="rounded-lg text-xs font-semibold gap-1.5 h-8 max-lg:h-11 max-lg:flex-1 max-lg:rounded-[0.875rem] max-lg:text-sm"
                               >
-                                <Link href={`/student-dashboard/exams/${exam.id}`}>
+                                <Link href={`/student-dashboard/exams/${exam.id}?show=retake`}>
                                   <RotateCcw className="size-3.5" />
                                   <span>{t("table.actions.retakeExam")}</span>
                                 </Link>
@@ -1485,7 +1485,7 @@ export function StudentExamsClient() {
                               size="sm"
                               className="rounded-lg text-xs font-semibold gap-1.5 h-8 max-lg:h-11 max-lg:flex-1 max-lg:rounded-[0.875rem] max-lg:text-sm"
                             >
-                              <Link href={`/student-dashboard/exams/${exam.id}`}>
+                              <Link href={`/student-dashboard/exams/${exam.id}?show=answers`}>
                                 <FileCheck2 className="size-3.5" />
                                 <span>{t("table.actions.viewResult")}</span>
                               </Link>

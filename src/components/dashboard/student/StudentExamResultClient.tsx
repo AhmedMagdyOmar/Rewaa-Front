@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { toOptionIdArray } from "@/lib/question-types";
 import { getOptionLetter } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import {
   Dialog,
   DialogContent,
@@ -50,6 +51,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 import { DashboardCard } from "../overview/dashboard-card";
@@ -100,12 +102,26 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   const submitAttemptMutation = useSubmitExamAttempt();
   const submitComplaintMutation = useSubmitExamComplaint();
 
+  // What the exams list asked for: "answers" (its view result button) or "retake".
+  const searchParams = useSearchParams();
+  const [requested] = React.useState(() => searchParams.get("show"));
+
   // Local UI State
   const [filterType, setFilterType] = React.useState<QuestionFilterType>("all");
   const [activeMode, setActiveMode] = React.useState<"intro" | "taking" | "review" | null>(null);
   // Phones/tablets open a finished exam on its details (best result, attempts); the answers
-  // come one tap later, or straight away right after submitting.
-  const [mobileAnswers, setMobileAnswers] = React.useState(false);
+  // come one tap later, or straight away after submitting or from the list's view result.
+  const [mobileAnswers, setMobileAnswers] = React.useState(requested === "answers");
+  // The list's retake button asks before a new attempt starts its timer.
+  const [retakeAsk, setRetakeAsk] = React.useState(requested === "retake");
+
+  // Asked once: a refresh or a way back opens the exam as usual.
+  React.useEffect(() => {
+    if (!requested) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("show");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [requested]);
 
   // Complaint Dialog State
   const [complaintOpen, setComplaintOpen] = React.useState(false);
@@ -1676,6 +1692,31 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     </div>
   );
 
+  const retakeSheet = (
+    <ConfirmSheet
+      open={retakeAsk && canRetry}
+      onOpenChange={setRetakeAsk}
+      icon={<RotateCcw />}
+      title={tDetailsPage("retakeSheet.title")}
+      description={
+        exam.duration_minutes
+          ? tDetailsPage("retakeSheet.descTimed", {
+              attempt: attemptsUsed + 1,
+              max: maxAttempts,
+              minutes: exam.duration_minutes,
+            })
+          : tDetailsPage("retakeSheet.desc", { attempt: attemptsUsed + 1, max: maxAttempts })
+      }
+      confirmLabel={tDetailsPage("retakeSheet.confirm")}
+      cancelLabel={tDetailsPage("retakeSheet.cancel")}
+      pending={startAttemptMutation.isPending}
+      onConfirm={async () => {
+        await handleStartExam();
+        setRetakeAsk(false);
+      }}
+    />
+  );
+
   if (mobileAnswers) return reviewView;
   return (
     <>
@@ -1686,6 +1727,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         onViewAnswers={openMobileAnswers}
       />
       <div className="max-lg:hidden">{reviewView}</div>
+      {retakeSheet}
     </>
   );
 }

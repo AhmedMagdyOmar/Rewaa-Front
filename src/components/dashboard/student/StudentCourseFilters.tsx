@@ -130,7 +130,7 @@ export function StudentCourseFilters({
           setLocalSearch("");
           onSearchChange("");
         }}
-        placeholder={t("searchPlaceholder")}
+        placeholder={t("searchPlaceholderShort")}
         clearLabel={t("clearFilters")}
         filterLabel={t("filters.filterButton")}
         activeCount={activeSheetFilters}
