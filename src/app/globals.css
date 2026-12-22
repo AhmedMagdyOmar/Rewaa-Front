@@ -969,6 +969,17 @@ html {
   height: auto;
   fill: #ffffff;
 }
+/* Chrome prints the app's name near the bottom of its launch screen; it leaves with the tile. */
+.app-splash__name {
+  position: absolute;
+  bottom: 3.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: #ffffff;
+  opacity: 0;
+  animation: app-splash-name-out 320ms ease both;
+}
 .app-splash__logo {
   width: min(13.75rem, 56vw);
   height: auto;
@@ -1057,6 +1068,14 @@ html:not([data-splash-play]) .app-splash *::after {
   to {
     opacity: 0;
     transform: scale(0.86);
+  }
+}
+@keyframes app-splash-name-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 @keyframes app-splash-write {

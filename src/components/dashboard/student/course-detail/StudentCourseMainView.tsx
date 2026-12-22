@@ -55,13 +55,119 @@ export function StudentCourseMainView({
 
   // First unlocked lesson or next lesson to start
   const firstLessonId = content?.next_lesson?.id || content?.sections?.[0]?.lessons?.[0]?.id;
+  const progress = Math.round(content?.progress?.percentage ?? 0);
+  const hasStarted = Boolean(content?.progress?.completed_lessons);
+
+  // ── Phones/tablets: one course card (cover, teacher, expiry, progress, continue) ──
+  const mobileHero = (
+    <div className="space-y-3 lg:hidden">
+      <div className="flex items-center gap-3">
+        <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
+          <Link href="/student-dashboard/courses">
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          </Link>
+        </Button>
+        <h1 dir="auto" className="min-w-0 flex-1 truncate text-lg font-bold text-foreground">
+          {title}
+        </h1>
+      </div>
+
+      <div className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
+        <div className="relative aspect-video w-full bg-muted">
+          {course.cover_image ? (
+            <Image
+              src={course.cover_image}
+              alt={title}
+              fill
+              priority
+              className="object-cover"
+              sizes="100vw"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-primary/10 text-primary">
+              <BookOpen className="size-10" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
+          <div className="absolute inset-x-4 bottom-3 space-y-1.5 text-white">
+            <div className="flex flex-wrap gap-1.5">
+              {subjectName && (
+                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-sm">
+                  {subjectName}
+                </span>
+              )}
+              {stageName && (
+                <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold">
+                  {stageName}
+                </span>
+              )}
+            </div>
+            <h2 dir="auto" className="line-clamp-2 text-lg leading-snug font-extrabold">
+              {title}
+            </h2>
+          </div>
+        </div>
+
+        <div className="space-y-4 p-4">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <User className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-bold text-foreground">
+                {instructorName || "—"}
+              </div>
+              <div className="flex items-center gap-1 text-muted-foreground">
+                <Calendar className="size-3.5 shrink-0" />
+                <span className="truncate">
+                  {t("overview.accessExpiry")}: {formatExpiryDate(accessEndDate)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {content?.progress && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">
+                  {t("mobile.lessonsDone", {
+                    done: content.progress.completed_lessons,
+                    total: content.progress.total_lessons,
+                  })}
+                </span>
+                <span className="font-extrabold text-primary tabular-nums">{progress}%</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-primary/15">
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {firstLessonId && (
+            <Button
+              type="button"
+              onClick={() => onSelectLesson(firstLessonId)}
+              className="h-12 w-full gap-2 rounded-2xl text-base font-bold shadow-md shadow-primary/25"
+            >
+              <Play className="size-4 fill-current rtl:rotate-180" />
+              {hasStarted ? t("overview.continueLearning") : t("overview.startFirstLesson")}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <TooltipProvider delayDuration={200}>
-      {/* Phones/tablets: header → cover → meta → content list (sidebar) → description. */}
+      {/* Phones/tablets: course card → content list (sidebar) → description. */}
       <div className="lg:space-y-6 max-lg:contents">
+        {mobileHero}
         {/* Header Navigation Bar */}
-        <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
+        <div className="flex items-center justify-between gap-3 max-lg:hidden">
           <div className="flex items-center gap-3 min-w-0 max-sm:flex-1">
             <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
               <Link href="/student-dashboard/courses">
@@ -105,7 +211,7 @@ export function StudentCourseMainView({
 
         {/* Cover Hero Banner */}
         <ImagePreview images={{ src: course.cover_image || "", alt: title }}>
-          <div className="relative aspect-video sm:aspect-21/9 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-muted border border-border/80 shadow-xs">
+          <div className="max-lg:hidden relative aspect-video sm:aspect-21/9 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-muted border border-border/80 shadow-xs">
             {course.cover_image ? (
               <Image
                 src={course.cover_image}
@@ -158,7 +264,7 @@ export function StudentCourseMainView({
         </ImagePreview>
 
         {/* Meta Info Bar: Teacher, Expiration Date */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs max-lg:hidden">
           {/* Instructor */}
           <div className="flex items-center gap-3">
             <div className="relative size-11 rounded-full overflow-hidden bg-muted border border-border shrink-0 flex items-center justify-center">
@@ -186,7 +292,7 @@ export function StudentCourseMainView({
 
         {/* Markdown Course Description Overview */}
         {description && (
-          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs max-sm:p-5 max-lg:order-3">
+          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs max-lg:order-3 max-lg:rounded-3xl max-lg:p-5">
             <div className="flex items-center gap-2 border-b border-border/60 pb-3">
               <BookOpen className="size-5 text-primary" />
               <h3 className="text-base sm:text-lg font-bold text-foreground">

@@ -117,9 +117,45 @@ export function StudentCourseLessonView({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="space-y-6">
+      <div className="space-y-6 max-lg:space-y-3">
+        {/* Phones/tablets: back + lesson title above the player, like a native video app */}
+        <div className="flex items-start gap-3 lg:hidden">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => onSelectLesson(null)}
+            aria-label={t("mobile.backToCourse")}
+            className="h-9 w-9 rounded-full shrink-0"
+          >
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <h1
+              dir="auto"
+              className="line-clamp-2 text-base leading-snug font-bold text-foreground"
+            >
+              {title}
+            </h1>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+              {isVideoLesson ? (
+                <Video className="size-3.5 shrink-0" />
+              ) : (
+                <FileText className="size-3.5 shrink-0" />
+              )}
+              <span>{isVideoLesson ? t("itemTypes.video") : t("itemTypes.reading")}</span>
+              {Boolean(lesson.duration_in_minutes && lesson.duration_in_minutes > 0) && (
+                <>
+                  <span>·</span>
+                  <span>{t("mobile.minutes", { count: lesson.duration_in_minutes ?? 0 })}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
         {/* Top Header: Back to Overview & Completion Status */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs max-lg:hidden">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <Button
               type="button"
@@ -175,7 +211,7 @@ export function StudentCourseLessonView({
         {/* Video Player (if video lesson) */}
         {isVideoLesson && (
           <div className="space-y-3">
-            <div className="relative aspect-video w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-black/95 flex items-center justify-center border border-border/80 shadow-md">
+            <div className="relative aspect-video w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-black/95 flex items-center justify-center border border-border/80 shadow-md max-sm:-mx-4 max-sm:w-auto max-sm:rounded-none max-sm:border-x-0">
               {lesson.video_url ? (
                 <CustomVideoPlayer
                   url={lesson.video_url}
@@ -195,7 +231,7 @@ export function StudentCourseLessonView({
             </div>
 
             {/* Completion Action Bar below Video */}
-            <div className="flex items-center justify-between gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/80 shadow-xs">
+            <div className="flex items-center justify-between gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/80 shadow-xs max-lg:hidden">
               <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
                 {isCompleted ? (
                   <span className="text-emerald-600 font-medium flex items-center gap-1.5">
@@ -232,7 +268,7 @@ export function StudentCourseLessonView({
 
         {/* Completion Action Bar for Non-Video Lessons */}
         {!isVideoLesson && (
-          <div className="flex items-center justify-between gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/80 shadow-xs">
+          <div className="flex items-center justify-between gap-4 p-3 sm:p-4 rounded-2xl bg-card border border-border/80 shadow-xs max-lg:hidden">
             <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
               {isCompleted ? (
                 <span className="text-emerald-600 font-medium flex items-center gap-1.5">
@@ -265,6 +301,23 @@ export function StudentCourseLessonView({
             </div>
           </div>
         )}
+
+        {/* Phones/tablets: one clear completion toggle under the player */}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onToggleCompletion(lesson.id)}
+          disabled={isTogglingCompletion}
+          aria-pressed={isCompleted}
+          className={`h-11 w-full gap-2 rounded-2xl text-sm font-bold lg:hidden ${
+            isCompleted
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400"
+              : ""
+          }`}
+        >
+          <CheckCircle2 className={`size-4 ${isCompleted ? "" : "text-muted-foreground"}`} />
+          {isCompleted ? t("mobile.lessonDone") : t("lesson.markAsCompleted")}
+        </Button>
 
         {/* Tabs: Description / Files / Images / Linked Exam */}
         <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden">

@@ -72,6 +72,8 @@ export function AppSplash({ locale }: { locale: string }) {
             ))}
           </svg>
         </span>
+        {/* The app's name, where Chrome's launch screen prints it (manifest name). */}
+        <span className="app-splash__name">رواء</span>
 
         <svg className="app-splash__logo" viewBox={REWAA_LOGO_VIEWBOX} focusable="false">
           {PARTS.map(([name]) => (

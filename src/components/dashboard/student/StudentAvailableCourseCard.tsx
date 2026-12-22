@@ -96,11 +96,11 @@ export function StudentAvailableCourseCard({
       : instructorName.slice(0, 2);
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 overflow-hidden text-right h-full">
+    <article className="group relative flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 overflow-hidden text-right h-full max-lg:rounded-3xl max-lg:shadow-sm max-lg:hover:translate-y-0">
       {/* ────────────────────────────────────────────────────────────────────────
           Top Half: Cover Image & Floating Badges (Landing style)
       ──────────────────────────────────────────────────────────────────────── */}
-      <div className="group flex flex-col bg-card rounded-xl border border-border/60 overflow-hidden shadow-xs hover:shadow-md transition-all duration-200">
+      <div className="group flex flex-col bg-card rounded-xl border border-border/60 overflow-hidden shadow-xs hover:shadow-md transition-all duration-200 max-lg:rounded-none max-lg:border-0 max-lg:shadow-none">
         <div className="relative aspect-video w-full overflow-hidden bg-muted flex items-center justify-center">
           {showImage ? (
             <Image
