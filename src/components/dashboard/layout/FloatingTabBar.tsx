@@ -30,11 +30,15 @@ export const floatingNavClass =
 export const floatingCapsuleClass =
   "flex h-16 min-w-0 flex-1 items-center gap-1 rounded-full bg-card/90 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_53_107/0.42),0_4px_12px_-6px_rgb(15_23_42/0.12)] ring-1 ring-slate-900/6 backdrop-blur-xl supports-backdrop-filter:bg-card/80";
 
-/** The <li> around a tab: same base width for all, the current one takes the spare room. */
-export const floatingTabItemClass = (isActive: boolean) =>
+/**
+ * The <li> around a tab: same base width for all, the current one takes the spare room. On a
+ * page that belongs to no tab (`hasActive` false) the tabs share the room evenly, instead of
+ * bunching up at one end of the bar.
+ */
+export const floatingTabItemClass = (isActive: boolean, hasActive: boolean) =>
   cn(
     "flex min-w-0 shrink-0 basis-12 justify-center transition-[flex-grow] duration-300 ease-out",
-    isActive ? "grow" : "grow-0",
+    isActive || !hasActive ? "grow" : "grow-0",
   );
 
 export const floatingTabClass = (isActive: boolean) =>

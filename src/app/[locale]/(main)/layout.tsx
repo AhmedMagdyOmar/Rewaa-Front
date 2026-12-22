@@ -6,6 +6,7 @@ import { AppSplashDismiss } from "@/components/pwa/AppSplashDismiss";
 import { AppUpdateWatcher } from "@/components/pwa/AppUpdateWatcher";
 import { PullToRefresh } from "@/components/pwa/PullToRefresh";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { StandaloneAppBehavior } from "@/components/pwa/StandaloneAppBehavior";
 import { AppToaster } from "@/components/ui/app-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
@@ -78,6 +79,7 @@ export default async function MainLayout({
     >
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegister />
+        <StandaloneAppBehavior />
         <ResponsiveTables />
         <ThemeProvider
           attribute="class"

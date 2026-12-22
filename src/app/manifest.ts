@@ -14,11 +14,17 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
+    // Opening the app while it is already running brings that window back where the user left
+    // it, as a native app does, instead of a second window or a reload of the start page.
+    launch_handler: { client_mode: ["focus-existing", "auto"] },
+    categories: ["education"],
     orientation: "portrait",
-    // Status/navigation bars while the app starts: the page background, not brand blue, so the
-    // app looks edge to edge. The system launch screen is the icon on white (the icon's own
-    // background); the in-app splash (AppSplash) then takes over in the page's colours.
-    theme_color: THEME_BAR_COLORS.light,
+    // Android takes the navigation bar colour (the system buttons at the bottom) from here, once,
+    // when the app is installed, and the manifest holds a single colour: dark, so the bar sits
+    // well under both themes. The status bar on top follows the page's theme-color meta instead.
+    // The system launch screen is the icon on white (the icon's own background); the in-app
+    // splash (AppSplash) then takes over in the page's colours.
+    theme_color: THEME_BAR_COLORS.dark,
     background_color: "#ffffff",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
