@@ -3666,7 +3666,10 @@
         "pageTitle": "دورتي",
         "accessUntil": "متاحة حتى {date}",
         "nextLesson": "التالي: {title}",
-        "sectionDone": "{done}/{total} مكتملة"
+        "sectionDone": "{done}/{total} مكتملة",
+        "about": "عن الدورة",
+        "readMore": "اقرأ المزيد",
+        "showLess": "عرض أقل"
       }
     },
     "coursePreview": {
