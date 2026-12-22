@@ -16,14 +16,15 @@ export const useMobileNavStore = create<MobileNavStore>((set) => ({
   releaseHide: () => set((s) => ({ hideRequests: Math.max(0, s.hideRequests - 1) })),
 }));
 
-/** Hides the student mobile bottom nav while the calling component is mounted. */
-export function useHideMobileNav() {
+/** Hides the student mobile bottom nav while the calling component is mounted (and `enabled`). */
+export function useHideMobileNav(enabled = true) {
   const requestHide = useMobileNavStore((s) => s.requestHide);
   const releaseHide = useMobileNavStore((s) => s.releaseHide);
   React.useEffect(() => {
+    if (!enabled) return;
     requestHide();
     return releaseHide;
-  }, [requestHide, releaseHide]);
+  }, [enabled, requestHide, releaseHide]);
 }
 
 /**

@@ -53,6 +53,7 @@ import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { toast } from "sonner";
 import { DashboardCard } from "../overview/dashboard-card";
+import { StudentExamDetailsMobile } from "./StudentExamDetailsMobile";
 import { StudentExamIntroView } from "./StudentExamIntroView";
 import { StudentExamTakingView } from "./StudentExamTakingView";
 
@@ -69,6 +70,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   const t = useTranslations("studentDashboard.examResultPage");
   const tExams = useTranslations("exams");
   const tDetails = useTranslations("exams.details");
+  const tDetailsPage = useTranslations("studentDashboard.examDetailsPage");
 
   // React Query Hooks
   const { data: exam, isLoading: isExamLoading, error: examError } = useStudentExam(examId);
@@ -101,6 +103,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   // Local UI State
   const [filterType, setFilterType] = React.useState<QuestionFilterType>("all");
   const [activeMode, setActiveMode] = React.useState<"intro" | "taking" | "review" | null>(null);
+  // Phones/tablets open a finished exam on its details (best result, attempts); the answers
+  // come one tap later, or straight away right after submitting.
+  const [mobileAnswers, setMobileAnswers] = React.useState(false);
 
   // Complaint Dialog State
   const [complaintOpen, setComplaintOpen] = React.useState(false);
@@ -132,6 +137,19 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     (activeAttempt?.status !== "in_progress" ? activeAttempt : null) ??
     resultAttempt ??
     activeAttempt;
+
+  // Phones/tablets: from the exam details to the answers (of one attempt, or the counted
+  // result) and back.
+  const openMobileAnswers = (attemptId?: number) => {
+    setActiveAttemptId(attemptId ?? null);
+    setMobileAnswers(true);
+    window.scrollTo({ top: 0 });
+  };
+  const closeMobileAnswers = () => {
+    setMobileAnswers(false);
+    setActiveAttemptId(null);
+    window.scrollTo({ top: 0 });
+  };
 
   // Start exam handler
   const handleStartExam = async () => {
@@ -195,6 +213,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       });
       setActiveAttemptId(resp.id);
       setActiveMode("review");
+      setMobileAnswers(true);
 
       // Invalidate course queries immediately so if the student navigates back to course, it is unlocked
       if (exam?.course?.id) {
@@ -218,6 +237,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           invalidateRelated();
           setActiveAttemptId(attemptIdToSubmit);
           setActiveMode("review");
+          setMobileAnswers(true);
           toast.info(t("examEndedAutoSubmitted"));
           return true;
         }
@@ -318,11 +338,20 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     (exam.result_status === "not_started" && activeMode !== "taking" && activeMode !== "review")
   ) {
     return (
-      <StudentExamIntroView
-        exam={exam}
-        onStartExam={handleStartExam}
-        isStarting={startAttemptMutation.isPending}
-      />
+      <>
+        <StudentExamDetailsMobile
+          exam={exam}
+          onStartExam={handleStartExam}
+          isStarting={startAttemptMutation.isPending}
+        />
+        <div className="max-lg:hidden">
+          <StudentExamIntroView
+            exam={exam}
+            onStartExam={handleStartExam}
+            isStarting={startAttemptMutation.isPending}
+          />
+        </div>
+      </>
     );
   }
 
@@ -380,17 +409,20 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       (percentage !== null ? percentage >= passingPercentage : false));
 
   const completedDateStr = displayAttempt?.submitted_at
-    ? new Date(displayAttempt.submitted_at).toLocaleDateString(isAr ? "ar-EG" : "en-GB", {
+    ? new Date(displayAttempt.submitted_at).toLocaleDateString(isAr ? "ar-EG-u-nu-latn" : "en-GB", {
         year: "numeric",
         month: "short",
         day: "numeric",
       })
     : exam.adopted_result?.completed_at
-      ? new Date(exam.adopted_result.completed_at).toLocaleDateString(isAr ? "ar-EG" : "en-GB", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })
+      ? new Date(exam.adopted_result.completed_at).toLocaleDateString(
+          isAr ? "ar-EG-u-nu-latn" : "en-GB",
+          {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          },
+        )
       : "-";
 
   // Filtered Questions by Correct / Incorrect
@@ -415,15 +447,30 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     (displayAttempt?.can_retry ?? true),
   );
 
-  return (
+  const reviewView = (
     <div className="space-y-6 pb-12 w-full max-sm:space-y-5">
       {/* ── 1. Top Header Row with Back Button & Actions ─────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3 max-sm:items-start">
-          <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 rounded-full shrink-0 max-lg:hidden"
+          >
             <Link href="/student-dashboard/exams?tab=completed">
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={closeMobileAnswers}
+            aria-label={tDetailsPage("backToDetails")}
+            className="h-9 w-9 rounded-full shrink-0 lg:hidden"
+          >
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           </Button>
 
           <div className="space-y-1 max-sm:min-w-0">
@@ -637,7 +684,10 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                     : t("mobile.failed")}
               </p>
               <p className="mt-0.5 text-xs text-white/80">
-                {t("mobile.passingLine", { percent: passingPercentage })}
+                {t.rich("mobile.passingLine", {
+                  percent: passingPercentage,
+                  n: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
+                })}
               </p>
             </div>
             {!isUnderReview && (
@@ -1624,5 +1674,18 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
       </div>
     </div>
+  );
+
+  if (mobileAnswers) return reviewView;
+  return (
+    <>
+      <StudentExamDetailsMobile
+        exam={exam}
+        onStartExam={handleRetakeExam}
+        isStarting={startAttemptMutation.isPending}
+        onViewAnswers={openMobileAnswers}
+      />
+      <div className="max-lg:hidden">{reviewView}</div>
+    </>
   );
 }

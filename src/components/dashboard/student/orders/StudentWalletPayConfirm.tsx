@@ -7,6 +7,7 @@ import { useRouter } from "@/i18n/routing";
 import { Wallet, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { MobileActionBar } from "@/components/ui/mobile-action-bar";
 import { toast } from "sonner";
 import { usePayWithWallet } from "@/hooks/use-student-orders";
 import { getErrorMessage } from "@/lib/api-utils";
@@ -59,7 +60,7 @@ export function StudentWalletPayConfirm({
   };
 
   return (
-    <Card className="border-border/60">
+    <Card className="border-border/60 max-lg:rounded-3xl max-lg:py-0 max-lg:shadow-sm max-lg:ring-0">
       <CardContent className="p-4 space-y-5 sm:p-6 sm:space-y-6">
         {/* Phones: the selected tile above already names the method. */}
         <div className="flex items-center gap-3 max-sm:hidden">
@@ -116,11 +117,34 @@ export function StudentWalletPayConfirm({
           </div>
         )}
 
+        {/* Phones/tablets: the pay button sits in the bar pinned at the bottom. */}
+        <MobileActionBar spacer={false}>
+          <Button
+            onClick={handlePay}
+            disabled={!hasSufficient || payMutation.isPending}
+            className="h-12 flex-1 gap-2 rounded-2xl text-[15px] font-bold shadow-md shadow-primary/25"
+          >
+            {payMutation.isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                {t("processing")}
+              </>
+            ) : hasSufficient ? (
+              <>
+                <Wallet className="size-4" />
+                {t("mobile.mobilePay", { amount: remainingAmount.toFixed(2), currency })}
+              </>
+            ) : (
+              t("mobile.mobileInsufficient")
+            )}
+          </Button>
+        </MobileActionBar>
+
         {/* Action Button */}
         <Button
           onClick={handlePay}
           disabled={!hasSufficient || payMutation.isPending}
-          className="w-full h-11 text-base font-semibold gap-2 shadow-xs"
+          className="w-full h-11 text-base font-semibold gap-2 shadow-xs max-lg:hidden"
         >
           {payMutation.isPending ? (
             <>

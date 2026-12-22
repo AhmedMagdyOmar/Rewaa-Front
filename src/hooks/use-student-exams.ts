@@ -65,6 +65,23 @@ export function useStudentExamResult(examId?: number | string) {
 }
 
 /**
+ * Hook to list the student's attempts on a course exam (the server offers this for course exams
+ * only). Keyed under the exam detail, so refreshing the exam after a submit refreshes it too.
+ */
+export function useCourseExamAttempts(
+  courseId?: number | string | null,
+  examId?: number | string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [...queryKeys.student.examDetail(examId || ""), "attempts", courseId ?? ""] as const,
+    queryFn: () => studentExamsService.getCourseExamAttempts(courseId!, examId!),
+    enabled: enabled && Boolean(courseId) && Boolean(examId),
+    staleTime: 30 * 1000,
+  });
+}
+
+/**
  * Hook to fetch full attempt details (in_progress or graded)
  */
 export function useStudentAttempt(attemptId?: number | string) {

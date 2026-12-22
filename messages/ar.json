@@ -3400,7 +3400,7 @@
         "passed": "تهانينا، لقد نجحت!",
         "failed": "لم تصل إلى نسبة النجاح",
         "pending": "بانتظار تصحيح المعلم",
-        "passingLine": "نسبة النجاح المطلوبة {percent}%",
+        "passingLine": "نسبة النجاح المطلوبة <n>{percent}%</n>",
         "correct": "صحيحة",
         "wrong": "خاطئة",
         "questions": "الأسئلة",
@@ -3720,6 +3720,27 @@
         "outOfFive": "من 5 نجوم",
         "basedOnRatings": "بناءً على {count} تقييم",
         "noRatings": "لا توجد تقييمات مضافة بعد لهذه الدورة."
+      },
+      "mobile": {
+        "title": "تفاصيل الدورة",
+        "teacher": "المعلم",
+        "facts": {
+          "lessons": "الدروس",
+          "duration": "المدة",
+          "sections": "الأقسام",
+          "accessDays": "أيام الصلاحية",
+          "access": "الصلاحية",
+          "unlimited": "مفتوحة"
+        },
+        "hours": "{count} س",
+        "hoursMinutes": "{hours} س {minutes} د",
+        "minutes": "{count} د",
+        "pendingOrderTitle": "طلب اشتراكك قيد المراجعة",
+        "pendingOrderDesc": "سيتم تفعيل الدورة فور تأكيد الدفع.",
+        "unpaidOrderTitle": "لديك طلب بانتظار الدفع لهذه الدورة",
+        "unpaidOrderDesc": "أكمل الدفع لتفعيل الدورة.",
+        "underReview": "قيد المراجعة",
+        "introVideo": "فيديو تعريفي"
       }
     },
     "profilePage": {
@@ -3847,6 +3868,78 @@
       "genericError": "تعذر تفعيل الكود. يرجى التأكد من صحة الكود والمحاولة مرة أخرى.",
       "haveCodePrompt": "لديك كود تفعيل لهذه الدورة؟",
       "redeemHere": "فعّله من هنا"
+    },
+    "examDetailsPage": {
+      "title": "تفاصيل الامتحان",
+      "status": {
+        "notStarted": "لم يبدأ",
+        "inProgress": "قيد التقدم",
+        "pending": "قيد المراجعة",
+        "passed": "ناجح",
+        "failed": "لم ينجح",
+        "locked": "مقفل",
+        "notEnrolled": "غير مشترك"
+      },
+      "facts": {
+        "questions": "الأسئلة",
+        "minutes": "دقيقة",
+        "passing": "للنجاح",
+        "attempts": "المحاولات",
+        "duration": "المدة"
+      },
+      "bestResult": "أفضل نتيجة · المحاولة {number}",
+      "passingLine": "نسبة النجاح المطلوبة <n>{percent}%</n>",
+      "pendingTitle": "بانتظار تصحيح المعلم",
+      "pendingDesc": "ستظهر درجتك فور انتهاء المعلم من تصحيح إجاباتك.",
+      "minutesShort": "{count} د",
+      "history": {
+        "title": "سجل المحاولات",
+        "hint": "اضغط على محاولة لعرض إجاباتها",
+        "attempt": "المحاولة {number}",
+        "adopted": "معتمدة",
+        "pending": "قيد المراجعة",
+        "minutes": "{count, plural, =0 {أقل من دقيقة} zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}",
+        "error": "تعذّر تحميل سجل المحاولات"
+      },
+      "linked": {
+        "title": "مرتبط بـ",
+        "lesson": "امتحان على درس في الدورة",
+        "section": "امتحان على قسم في الدورة",
+        "course": "امتحان الدورة"
+      },
+      "about": "عن الامتحان",
+      "beforeStart": "قبل البدء",
+      "availableUntil": "الامتحان متاح حتى {date}",
+      "lock": {
+        "lockedTitle": "الامتحان مقفل حالياً",
+        "reason": {
+          "previous_exam_not_passed": "يجب اجتياز امتحان الدرس السابق أولاً، وبعدها يُفتح هذا الامتحان تلقائياً.",
+          "lesson_not_completed": "أكمل مشاهدة الدرس المرتبط أولاً، وبعدها يُفتح الامتحان تلقائياً.",
+          "section_lessons_not_completed": "أكمل جميع دروس القسم أولاً، وبعدها يُفتح الامتحان تلقائياً.",
+          "default": "أكمل المتطلبات المطلوبة في الدورة أولاً، وبعدها يُفتح الامتحان تلقائياً."
+        },
+        "notEnrolledTitle": "الامتحان متاح للمشتركين في الدورة",
+        "notEnrolledDesc": "اشترك في الدورة لتتمكن من دخول هذا الامتحان.",
+        "exhaustedTitle": "استنفدت جميع المحاولات",
+        "exhaustedDesc": "استخدمت {used} من {max} ولا يمكن إعادة الامتحان مرة أخرى.",
+        "endedTitle": "انتهت فترة الامتحان",
+        "endedDesc": "لم يعد الامتحان متاحاً للدخول.",
+        "noQuestionsTitle": "الامتحان غير جاهز بعد",
+        "noQuestionsDesc": "لم تُضف أسئلة لهذا الامتحان حتى الآن."
+      },
+      "actions": {
+        "start": "ابدأ الامتحان",
+        "resume": "متابعة الامتحان",
+        "retake": "إعادة المحاولة",
+        "viewAnswers": "عرض الإجابات",
+        "goToLesson": "الذهاب إلى الدرس",
+        "openCourse": "افتح الدورة",
+        "enroll": "اشترك في الدورة",
+        "unavailable": "غير متاح"
+      },
+      "remaining": "المحاولات المتبقية",
+      "remainingValue": "{remaining} من {max}",
+      "backToDetails": "العودة إلى تفاصيل الامتحان"
     }
   },
   "publicStudentReport": {
@@ -3968,7 +4061,29 @@
       "createdAt": "تاريخ الإنشاء:",
       "orderStatus": "حالة الطلب:",
       "notFoundTitle": "تعذر العثور على الطلب",
-      "notFoundDesc": "الطلب المطلوب غير موجود أو ليس لديك صلاحية الوصول إليه."
+      "notFoundDesc": "الطلب المطلوب غير موجود أو ليس لديك صلاحية الوصول إليه.",
+      "mobile": {
+        "copyOrderNumber": "نسخ رقم الطلب",
+        "copied": "تم نسخ رقم الطلب",
+        "amountDue": "المطلوب دفعه",
+        "amountPaid": "المبلغ المدفوع",
+        "subtotal": "سعر الدورات",
+        "discount": "الخصم",
+        "paid": "المدفوع",
+        "orderDate": "تاريخ الطلب",
+        "reviewTitle": "إشعارك وصل وجاري مراجعته",
+        "reviewDesc": "سيتم تفعيل الدورة فور تأكيد الدفع، وسيصلك إشعار بذلك.",
+        "timeline": {
+          "created": "تم إنشاء الطلب",
+          "sent": "تم إرسال إشعار التحويل",
+          "activation": "تفعيل الدورة",
+          "inProgress": "جارٍ"
+        },
+        "support": "تواصل مع الدعم",
+        "invoice": "الفاتورة",
+        "startCourse": "ابدأ الدورة",
+        "supportMessage": "مرحباً، أستفسر عن الطلب رقم {orderNumber}"
+      }
     },
     "status": {
       "paid": "مدفوع",
@@ -3990,7 +4105,14 @@
       "vodafone_cash": "فودافون كاش",
       "fawry": "فوري",
       "manual_transfer": "تحويل فودافون كاش / إنستاباي",
-      "student_wallet": "محفظة الطالب"
+      "student_wallet": "محفظة الطالب",
+      "mobile": {
+        "balance": "رصيدك {amount}",
+        "enough": "كافٍ",
+        "notEnough": "غير كافٍ",
+        "manualTitle": "تحويل يدوي",
+        "manualHint": "فودافون كاش · إنستاباي · تحويل بنكي"
+      }
     },
     "walletPay": {
       "title": "الدفع الفوري بمحفظة رواء",
@@ -4004,7 +4126,11 @@
       "processing": "جاري معالجة الدفع...",
       "successToast": "تم الدفع بنجاح من المحفظة وتفعيل الدورة!",
       "errorToast": "فشلت عملية الدفع بالمحفظة",
-      "insufficientToast": "رصيد المحفظة غير كافٍ لإتمام الدفع."
+      "insufficientToast": "رصيد المحفظة غير كافٍ لإتمام الدفع.",
+      "mobile": {
+        "mobilePay": "ادفع {amount} {currency} من المحفظة",
+        "mobileInsufficient": "الرصيد غير كافٍ"
+      }
     },
     "manualPay": {
       "title": "التحويل عبر فودافون كاش / إنستاباي وإرفاق الإشعار",
@@ -4045,7 +4171,16 @@
       "amountInvalidError": "يرجى إدخال مبلغ صحيح أكبر من 0",
       "receiptRequiredError": "يرجى رفع صورة إشعار التحويل",
       "successToast": "تم إرسال إشعار الدفع بنجاح! سيتم مراجعته وتفعيل الدورة خلال وقت قصير.",
-      "errorToast": "حدث خطأ أثناء إرسال إشعار الدفع"
+      "errorToast": "حدث خطأ أثناء إرسال إشعار الدفع",
+      "mobile": {
+        "steps": {
+          "transfer": "حوّل المبلغ",
+          "upload": "ارفع الإشعار",
+          "review": "المراجعة"
+        },
+        "transferTo": "حوّل {amount} على الحساب التالي",
+        "accountsLabel": "اختر وسيلة التحويل"
+      }
     },
     "paymentSuccess": {
       "pageTitle": "تم الدفع بنجاح | رواء",
