@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -139,20 +140,22 @@ export function ProviderProfileClient() {
         />
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
-            <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-4 ring-white/25 sm:size-24">
-              {shownAvatar ? (
-                <Image
-                  src={shownAvatar}
-                  alt={profile.full_name}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : (
-                <span className="text-2xl font-bold">{initials}</span>
-              )}
-            </div>
+            <ImagePreview images={{ src: shownAvatar || "", alt: profile.full_name }}>
+              <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-4 ring-white/25 sm:size-24">
+                {shownAvatar ? (
+                  <Image
+                    src={shownAvatar}
+                    alt={profile.full_name}
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                ) : (
+                  <span className="text-2xl font-bold">{initials}</span>
+                )}
+              </div>
+            </ImagePreview>
             {canEditAvatar && (
               <button
                 type="button"

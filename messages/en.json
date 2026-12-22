@@ -53,6 +53,23 @@
     "permissionDenied": {
       "title": "You don't have permission to view this page",
       "description": "Your account role doesn't include access to this content. Ask the account owner to update your permissions."
+    },
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "theme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Auto"
+    },
+    "imageViewer": {
+      "open": "View full-size photo",
+      "label": "Photo viewer",
+      "close": "Close",
+      "previous": "Previous",
+      "next": "Next",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
     }
   },
   "notFound": {
@@ -3996,5 +4013,8 @@
     "share": "Share button",
     "bannerIosTitle": "Add Rewaa to your Home Screen",
     "dismiss": "Dismiss"
+  },
+  "videoPlayer": {
+    "replay": "Watch again"
   }
 }

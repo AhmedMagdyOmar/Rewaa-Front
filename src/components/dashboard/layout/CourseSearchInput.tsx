@@ -68,7 +68,7 @@ export function CourseSearchInput({ className }: { className?: string }) {
         className={cn(
           // Phones/tablets: a white search pill (on phones it fills the header next to the logo);
           // desktop keeps the original search field.
-          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-white max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72 lg:max-w-full",
+          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-card max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72 lg:max-w-full",
           className,
         )}
         aria-label={tCommon("search")}

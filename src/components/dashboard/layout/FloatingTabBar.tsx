@@ -25,7 +25,7 @@ export const floatingNavClass =
 
 /** The capsule itself (a <ul> of tabs): 4rem tall, matching --mobile-bottom-nav-height. */
 export const floatingCapsuleClass =
-  "flex h-16 min-w-0 items-center gap-1 rounded-full bg-white/90 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_53_107/0.42),0_4px_12px_-6px_rgb(15_23_42/0.12)] ring-1 ring-slate-900/6 backdrop-blur-xl supports-backdrop-filter:bg-white/80";
+  "flex h-16 min-w-0 items-center gap-1 rounded-full bg-card/90 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_53_107/0.42),0_4px_12px_-6px_rgb(15_23_42/0.12)] ring-1 ring-slate-900/6 backdrop-blur-xl supports-backdrop-filter:bg-card/80";
 
 export const floatingTabClass = (isActive: boolean) =>
   cn(

@@ -6,6 +6,7 @@ import { useAuthStore } from "@/lib/stores/auth-store";
 import { KeyRound, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { Button } from "@/components/ui/button";
 import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/StudentRedeemCodeDialog";
 
@@ -42,24 +43,26 @@ export function StudentHeroProfile({ studentName: initialStudentName }: StudentH
           {/* Right / Start (in RTL): Profile Picture + Welcome Info */}
           <div className="flex items-center gap-3.5 sm:gap-4">
             {/* Student Profile Picture / Placeholder */}
-            <div className="relative shrink-0 size-12 sm:size-14 rounded-full border-2 border-white/20 bg-white/10 shadow-inner flex items-center justify-center overflow-hidden">
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={studentName}
-                  fill
-                  sizes="56px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : initials ? (
-                <span className="text-base sm:text-lg font-bold uppercase text-white tracking-wide">
-                  {initials}
-                </span>
-              ) : (
-                <User className="size-6 sm:size-7 text-white/80" />
-              )}
-            </div>
+            <ImagePreview images={{ src: avatarUrl || "", alt: studentName }}>
+              <div className="relative shrink-0 size-12 sm:size-14 rounded-full border-2 border-white/20 bg-white/10 shadow-inner flex items-center justify-center overflow-hidden">
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt={studentName}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                ) : initials ? (
+                  <span className="text-base sm:text-lg font-bold uppercase text-white tracking-wide">
+                    {initials}
+                  </span>
+                ) : (
+                  <User className="size-6 sm:size-7 text-white/80" />
+                )}
+              </div>
+            </ImagePreview>
 
             {/* Texts: Welcome & Description */}
             <div className="space-y-0.5 text-right rtl:text-right ltr:text-left">

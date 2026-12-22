@@ -15,12 +15,14 @@ import {
   LogOut,
   MessageCircle,
   ShoppingBag,
+  SunMoon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
 import { InstallAppTile } from "@/components/pwa/InstallAppTile";
+import { ThemeModeControl } from "@/components/layout/ThemeSwitcher";
 
 interface StudentMoreSheetProps {
   open: boolean;
@@ -36,6 +38,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
   const t = useTranslations("mobileNav");
   const tNav = useTranslations("nav");
   const tSupport = useTranslations("supportWhatsApp");
+  const tTheme = useTranslations("common.theme");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -185,13 +188,22 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
                     onClick={() => switchLocale(l)}
                     className={cn(
                       "rounded-full px-3.5 py-1.5 transition-colors",
-                      locale === l ? "bg-white text-primary shadow-sm" : "text-muted-foreground",
+                      locale === l ? "bg-card text-primary shadow-sm" : "text-muted-foreground",
                     )}
                   >
                     {l === "ar" ? "العربية" : "English"}
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-foreground">
+                  <SunMoon className="size-5" />
+                </span>
+                <span className="text-sm font-semibold">{tTheme("label")}</span>
+              </div>
+              <ThemeModeControl />
             </div>
             <button
               type="button"

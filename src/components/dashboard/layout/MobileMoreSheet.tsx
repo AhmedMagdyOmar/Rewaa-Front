@@ -8,7 +8,8 @@ import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { cn, formatEgyptianPhone } from "@/lib/utils";
 import type { UserProfile } from "@/types/auth";
-import { ChevronRight, Globe, Loader2, LogOut, User } from "lucide-react";
+import { ChevronRight, Globe, Loader2, LogOut, SunMoon, User } from "lucide-react";
+import { ThemeModeControl } from "@/components/layout/ThemeSwitcher";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
@@ -250,6 +251,14 @@ export function MobileMoreSheet({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                  <SunMoon className="size-[1.125rem]" />
+                </span>
+                <span className="flex-1 text-sm font-medium">{tCommon("theme.label")}</span>
+                <ThemeModeControl />
               </div>
 
               <button

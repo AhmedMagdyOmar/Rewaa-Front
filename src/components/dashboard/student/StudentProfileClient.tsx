@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
@@ -374,22 +375,24 @@ export function StudentProfileClient() {
         />
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
-            <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-4 ring-white/25 sm:size-24">
-              {formData.image ? (
-                <Image
-                  src={formData.image}
-                  alt={displayName}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : initials ? (
-                <span className="text-2xl font-bold uppercase">{initials}</span>
-              ) : (
-                <UserRound className="size-9" />
-              )}
-            </div>
+            <ImagePreview images={{ src: formData.image || "", alt: displayName }}>
+              <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-4 ring-white/25 sm:size-24">
+                {formData.image ? (
+                  <Image
+                    src={formData.image}
+                    alt={displayName}
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                ) : initials ? (
+                  <span className="text-2xl font-bold uppercase">{initials}</span>
+                ) : (
+                  <UserRound className="size-9" />
+                )}
+              </div>
+            </ImagePreview>
             <button
               type="button"
               onClick={() => avatarInputRef.current?.click()}

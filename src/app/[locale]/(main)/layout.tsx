@@ -1,12 +1,17 @@
 import "@/app/globals.css";
 import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
+import { ThemeColorSync } from "@/components/layout/ThemeSwitcher";
+import { AppSplash } from "@/components/pwa/AppSplash";
+import { AppSplashDismiss } from "@/components/pwa/AppSplashDismiss";
 import { AppUpdateWatcher } from "@/components/pwa/AppUpdateWatcher";
 import { PullToRefresh } from "@/components/pwa/PullToRefresh";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { AppToaster } from "@/components/ui/app-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
+import { THEME_BAR_COLORS } from "@/lib/theme-colors";
 import { QueryProvider } from "@/providers/query-provider";
+import { ThemeProvider } from "@/providers/theme-provider";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -30,11 +35,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Brand primary (--primary in globals.css). viewportFit "cover" lets the app-style bottom nav
+// The status/navigation bars take the page background of the system theme (ThemeColorSync
+// follows a theme picked in the app). viewportFit "cover" lets the app-style bottom nav
 // extend under the home indicator and pad with env(safe-area-inset-bottom).
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#007fff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_BAR_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_BAR_COLORS.dark },
+  ],
 };
 
 export function generateStaticParams() {
@@ -70,16 +79,26 @@ export default async function MainLayout({
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegister />
         <ResponsiveTables />
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <QueryProvider>
-            <TooltipProvider>
-              <PullToRefresh />
-              <AppUpdateWatcher />
-              {children}
-              <AppToaster />
-            </TooltipProvider>
-          </QueryProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AppSplash locale={locale} />
+          <AppSplashDismiss />
+          <ThemeColorSync />
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <QueryProvider>
+              <TooltipProvider>
+                <PullToRefresh />
+                <AppUpdateWatcher />
+                {children}
+                <AppToaster />
+              </TooltipProvider>
+            </QueryProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

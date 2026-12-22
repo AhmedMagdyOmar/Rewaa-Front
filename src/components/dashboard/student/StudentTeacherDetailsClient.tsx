@@ -16,6 +16,7 @@ import { Link } from "@/i18n/routing";
 import { ArrowLeft, BookOpen, Sparkles, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -230,29 +231,31 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
         {/* Centered Teacher Avatar, Name & Bio Details */}
         <div className="relative px-6 sm:px-10 pb-8 flex flex-col items-center text-center max-sm:px-5 max-sm:pb-6">
           {/* Circular Avatar */}
-          <div className="relative size-32 sm:size-40 rounded-full border-4 border-card bg-muted overflow-hidden shrink-0 shadow-lg ring-1 ring-border/50 -mt-16 sm:-mt-20 max-sm:-mt-12 max-sm:size-24">
-            {isTeacherLoading ? (
-              <Skeleton className="size-full" />
-            ) : teacher?.avatar ? (
-              <Image
-                src={teacher.avatar}
-                alt={teacher.full_name}
-                fill
-                sizes="160px"
-                className="object-cover"
-                unoptimized
-                priority
-              />
-            ) : initials ? (
-              <div className="size-full flex items-center justify-center bg-primary/10 text-primary font-bold text-3xl sm:text-4xl">
-                {initials}
-              </div>
-            ) : (
-              <div className="size-full flex items-center justify-center bg-muted text-muted-foreground">
-                <User className="size-16" />
-              </div>
-            )}
-          </div>
+          <ImagePreview images={{ src: teacher?.avatar || "", alt: teacher?.full_name }}>
+            <div className="relative size-32 sm:size-40 rounded-full border-4 border-card bg-muted overflow-hidden shrink-0 shadow-lg ring-1 ring-border/50 -mt-16 sm:-mt-20 max-sm:-mt-12 max-sm:size-24">
+              {isTeacherLoading ? (
+                <Skeleton className="size-full" />
+              ) : teacher?.avatar ? (
+                <Image
+                  src={teacher.avatar}
+                  alt={teacher.full_name}
+                  fill
+                  sizes="160px"
+                  className="object-cover"
+                  unoptimized
+                  priority
+                />
+              ) : initials ? (
+                <div className="size-full flex items-center justify-center bg-primary/10 text-primary font-bold text-3xl sm:text-4xl">
+                  {initials}
+                </div>
+              ) : (
+                <div className="size-full flex items-center justify-center bg-muted text-muted-foreground">
+                  <User className="size-16" />
+                </div>
+              )}
+            </div>
+          </ImagePreview>
 
           {/* Teacher Name */}
           <div className="mt-4 space-y-2">
