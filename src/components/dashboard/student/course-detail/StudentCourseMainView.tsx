@@ -6,9 +6,10 @@ import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link } from "@/i18n/routing";
 import { BackendCourseContent, BackendStudentCourseDetails } from "@/types/api-contracts";
-import { ArrowLeft, BookOpen, Calendar, Play, User } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, ChevronDown, Play, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import * as React from "react";
 import { ImagePreview } from "@/components/ui/image-preview";
 
 interface StudentCourseMainViewProps {
@@ -70,6 +71,49 @@ export function StudentCourseMainView({
       year: "numeric",
     });
   })();
+  // Phones/tablets: the course description folds into a short preview under the course card,
+  // above the lessons, and opens in place.
+  const [aboutOpen, setAboutOpen] = React.useState(false);
+  const mobileAbout = description ? (
+    <section className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm lg:hidden max-lg:order-1">
+      <button
+        type="button"
+        onClick={() => setAboutOpen((open) => !open)}
+        aria-expanded={aboutOpen}
+        className="flex w-full cursor-pointer items-center gap-3 px-4 pt-4 pb-2 text-start"
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <BookOpen className="size-[18px]" />
+        </span>
+        <span className="min-w-0 flex-1 text-[15px] font-bold text-foreground">
+          {t("mobile.about")}
+        </span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-muted-foreground transition-transform duration-200 ${aboutOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div
+        onClick={aboutOpen ? undefined : () => setAboutOpen(true)}
+        className={
+          aboutOpen
+            ? "px-4 pb-2"
+            : "max-h-[5.5rem] cursor-pointer overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,black_35%,transparent)]"
+        }
+      >
+        <div className="prose prose-sm max-w-none">
+          <MarkdownViewer content={description} isRtl={isRtl} />
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setAboutOpen((open) => !open)}
+        className="w-full cursor-pointer px-4 pt-1 pb-3.5 text-start text-sm font-bold text-primary"
+      >
+        {aboutOpen ? t("mobile.showLess") : t("mobile.readMore")}
+      </button>
+    </section>
+  ) : null;
+
   const mobileHero = (
     <div className="space-y-3 lg:hidden">
       <div className="flex items-center gap-3">
@@ -314,9 +358,11 @@ export function StudentCourseMainView({
           </div>
         </div>
 
+        {mobileAbout}
+
         {/* Markdown Course Description Overview */}
         {description && (
-          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs max-lg:order-3 max-lg:rounded-3xl max-lg:p-5">
+          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-card border border-border/80 space-y-4 shadow-xs max-lg:hidden">
             <div className="flex items-center gap-2 border-b border-border/60 pb-3">
               <BookOpen className="size-5 text-primary" />
               <h3 className="text-base sm:text-lg font-bold text-foreground">

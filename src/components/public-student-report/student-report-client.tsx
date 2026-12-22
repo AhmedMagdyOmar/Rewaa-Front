@@ -153,7 +153,7 @@ export function StudentReportClient({ studentId }: StudentReportClientProps) {
 
   // Success -> Show Full Comprehensive Report with Download as PDF button
   return (
-    <div className="max-w-4xl mx-auto my-6 sm:my-10 px-4 sm:px-6 space-y-6">
+    <div className="max-w-4xl mx-auto my-6 sm:my-10 px-3 sm:px-6 space-y-6">
       <StudentReportView
         student={student}
         courses={courses}

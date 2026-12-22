@@ -3665,7 +3665,10 @@
         "pageTitle": "My course",
         "accessUntil": "Available until {date}",
         "nextLesson": "Next: {title}",
-        "sectionDone": "{done}/{total} done"
+        "sectionDone": "{done}/{total} done",
+        "about": "About this course",
+        "readMore": "Read more",
+        "showLess": "Show less"
       }
     },
     "coursePreview": {

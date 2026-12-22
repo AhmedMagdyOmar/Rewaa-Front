@@ -57,7 +57,8 @@ export function StudentReportView({
     .filter(Boolean)
     .join(" ");
 
-  const generatedDateStr = new Date().toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", {
+  const dateLocale = locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const generatedDateStr = new Date().toLocaleDateString(dateLocale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -84,6 +85,27 @@ export function StudentReportView({
               exams.length,
           )
         : 0;
+
+  const examRows = exams.slice(0, 5).map((exam) => {
+    const score =
+      typeof exam.score === "number"
+        ? exam.score
+        : typeof exam.successRate === "number"
+          ? exam.successRate
+          : null;
+    const isPassed =
+      typeof exam.isPassed === "boolean"
+        ? exam.isPassed
+        : score !== null
+          ? score >= (exam.passingPercentage || 60)
+          : null;
+    const date = exam.createdAt
+      ? new Date(
+          exam.createdAt.includes("T") ? exam.createdAt : exam.createdAt.replace(" ", "T"),
+        ).toLocaleDateString(dateLocale, { year: "numeric", month: "short", day: "numeric" })
+      : "-";
+    return { exam, score, isPassed, date, tries: exam.timesUsed || 1 };
+  });
 
   const handleDownloadPdf = async () => {
     if (isGeneratingPdf) return;
@@ -138,7 +160,7 @@ export function StudentReportView({
 
   return (
     <div className="space-y-6">
-      <div className="student-report-print p-6 sm:p-8 space-y-6 bg-white text-slate-900 rounded-2xl border border-border shadow-xs">
+      <div className="student-report-print p-4 sm:p-8 space-y-6 bg-white text-slate-900 rounded-2xl border border-border shadow-xs max-sm:rounded-3xl">
         {/* Top Logo & App Name Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -156,7 +178,7 @@ export function StudentReportView({
         </div>
 
         {/* 1st Div: Primary Background Header with Student Info */}
-        <div className="bg-primary text-primary-foreground p-6 rounded-2xl text-center space-y-3 shadow-xs">
+        <div className="bg-primary text-primary-foreground p-6 rounded-2xl text-center space-y-3 shadow-xs max-sm:px-4 max-sm:py-5">
           {/* Centered Avatar Image 80x80 (rounded-full) */}
           <div className="size-20 rounded-full overflow-hidden border-4 border-white/20 mx-auto bg-white/10 flex items-center justify-center shadow-md">
             {student.image ? (
@@ -175,10 +197,12 @@ export function StudentReportView({
           <h3 className="text-2xl font-black tracking-tight">{fullName}</h3>
 
           {/* Grade & Current Year */}
-          <p className="text-sm font-medium text-white/90 flex items-center justify-center gap-2">
-            <span>{formatGrade(student.grade)}</span>
+          <p className="text-sm font-medium text-white/90 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+            <span className="whitespace-nowrap">{formatGrade(student.grade)}</span>
             <span>•</span>
-            <span>{tReport("currentYear", { year: currentYear })}</span>
+            <span className="whitespace-nowrap">
+              {tReport("currentYear", { year: currentYear })}
+            </span>
           </p>
 
           {/* Student Phone Number with WhatsApp */}
@@ -257,7 +281,9 @@ export function StudentReportView({
             {/* Stat 4: Average Points */}
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 text-center space-y-1 flex flex-col justify-center">
               <Award className="size-5 text-amber-500 mx-auto" />
-              <p className="text-xl font-black text-foreground">{avgPoints} / 100</p>
+              <p className="text-xl font-black text-foreground" dir="ltr">
+                {avgPoints} / 100
+              </p>
               <p className="text-xs font-semibold text-foreground">
                 {tReport("performanceStats.avgPoints")}
               </p>
@@ -277,8 +303,65 @@ export function StudentReportView({
             </div>
           </div>
 
+          {/* Phones: one card per exam (the table does not fit). */}
+          <div className="space-y-2.5 md:hidden">
+            {examRows.length === 0 ? (
+              <p className="rounded-xl border border-border/60 py-6 text-center text-sm text-muted-foreground">
+                {tDetails("examsTab.empty")}
+              </p>
+            ) : (
+              examRows.map(({ exam, score, isPassed, date, tries }) => (
+                <div key={exam.id} className="rounded-xl border border-border/60 bg-muted/20 p-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <p
+                      dir="auto"
+                      className="min-w-0 flex-1 text-sm leading-snug font-bold text-foreground"
+                    >
+                      {exam.title}
+                    </p>
+                    <span
+                      className={`shrink-0 text-lg leading-none font-black tabular-nums ${
+                        isPassed === null
+                          ? "text-muted-foreground"
+                          : isPassed
+                            ? "text-emerald-600"
+                            : "text-rose-600"
+                      }`}
+                    >
+                      {score === null ? "—" : `${score}%`}
+                    </span>
+                  </div>
+                  {exam.courseTitle && (
+                    <p dir="auto" className="mt-1 truncate text-xs text-muted-foreground">
+                      {exam.courseTitle}
+                    </p>
+                  )}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                    {isPassed !== null && (
+                      <Badge
+                        variant="outline"
+                        className={`text-[11px] ${
+                          isPassed
+                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                            : "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                        }`}
+                      >
+                        {isPassed ? tDetails("examsTab.passed") : tDetails("examsTab.failed")}
+                      </Badge>
+                    )}
+                    <span>{date}</span>
+                    <span>
+                      {tReport("examHistory.tries")}:{" "}
+                      <b className="font-bold text-foreground tabular-nums">{tries}</b>
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
           {/* Exams History Table */}
-          <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="border border-border/60 rounded-xl overflow-hidden max-md:hidden">
             <Table>
               <TableHeader className="bg-muted/40">
                 <TableRow className="*:text-start">
@@ -290,24 +373,14 @@ export function StudentReportView({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {exams.length === 0 ? (
+                {examRows.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center py-6 text-muted-foreground">
                       {tDetails("examsTab.empty")}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  exams.slice(0, 5).map((exam, idx) => {
-                    const score =
-                      typeof exam.score === "number"
-                        ? exam.score
-                        : typeof exam.successRate === "number"
-                          ? exam.successRate
-                          : 92 - idx * 7;
-                    const isPassed =
-                      typeof exam.isPassed === "boolean"
-                        ? exam.isPassed
-                        : score >= (exam.passingPercentage || 60);
+                  examRows.map(({ exam, score, isPassed, date, tries }) => {
                     return (
                       <TableRow key={exam.id}>
                         <TableCell className="font-bold text-xs text-foreground">
@@ -316,38 +389,28 @@ export function StudentReportView({
                         <TableCell className="text-xs text-muted-foreground">
                           {exam.courseTitle || "-"}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {exam.createdAt
-                            ? new Date(
-                                exam.createdAt.includes("T")
-                                  ? exam.createdAt
-                                  : exam.createdAt.replace(" ", "T"),
-                              ).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              })
-                            : "-"}
-                        </TableCell>
-                        <TableCell className="text-center text-xs font-mono">
-                          {exam.timesUsed || 1}
-                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{date}</TableCell>
+                        <TableCell className="text-center text-xs font-mono">{tries}</TableCell>
                         <TableCell className="text-end">
                           <div
                             className="inline-flex items-center gap-1.5 font-bold text-xs"
                             dir="ltr"
                           >
-                            <span>{score}%</span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] ${
-                                isPassed
-                                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                                  : "bg-rose-500/10 text-rose-600 border-rose-500/20"
-                              }`}
-                            >
-                              {isPassed ? tDetails("examsTab.passed") : tDetails("examsTab.failed")}
-                            </Badge>
+                            <span>{score === null ? "—" : `${score}%`}</span>
+                            {isPassed !== null && (
+                              <Badge
+                                variant="outline"
+                                className={`text-[10px] ${
+                                  isPassed
+                                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                                    : "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                                }`}
+                              >
+                                {isPassed
+                                  ? tDetails("examsTab.passed")
+                                  : tDetails("examsTab.failed")}
+                              </Badge>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -397,7 +460,7 @@ export function StudentReportView({
           <Button
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className="gap-2 font-bold shadow-xs"
+            className="gap-2 font-bold shadow-xs max-sm:h-12 max-sm:w-full max-sm:rounded-2xl max-sm:text-[15px]"
           >
             {isGeneratingPdf ? (
               <Loader2 className="size-4 animate-spin" />
