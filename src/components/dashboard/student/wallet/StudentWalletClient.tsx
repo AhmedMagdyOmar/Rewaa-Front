@@ -12,9 +12,11 @@ import { StudentWalletFilterBar, type WalletDirectionFilter } from "./StudentWal
 import { StudentWalletTransactionsTable } from "./StudentWalletTransactionsTable";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ChipScroller } from "@/components/dashboard/student/MobileFilterBar";
 
 export function StudentWalletClient() {
   const t = useTranslations("studentDashboard.wallet");
+  const tm = useTranslations("studentDashboard.wallet.mobile");
 
   const [directionFilter, setDirectionFilter] = useState<WalletDirectionFilter>("all");
   const [page, setPage] = useState<number>(1);
@@ -64,7 +66,7 @@ export function StudentWalletClient() {
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground max-sm:text-xl">
             {t("title")}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground mt-1 max-lg:hidden">{t("subtitle")}</p>
         </div>
       </div>
 
@@ -77,8 +79,22 @@ export function StudentWalletClient() {
       />
 
       {/* Transaction Ledger Card */}
-      <DashboardCard className="p-6 space-y-6 max-sm:space-y-4 max-sm:p-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60">
+      <DashboardCard className="p-6 space-y-6 max-sm:space-y-4 max-sm:p-4 max-lg:space-y-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
+        {/* Phones/tablets: a plain title and the direction chips */}
+        <div className="space-y-3 lg:hidden">
+          <h2 className="text-base font-bold">{tm("transactions")}</h2>
+          <ChipScroller
+            options={[
+              { value: "all", label: tm("filters.all"), count: counts.all },
+              { value: "credit", label: tm("filters.credit"), count: counts.credit },
+              { value: "debit", label: tm("filters.debit"), count: counts.debit },
+            ]}
+            value={directionFilter}
+            onChange={(value) => handleFilterChange(value as WalletDirectionFilter)}
+          />
+        </div>
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60 max-lg:hidden">
           <div>
             <h3 className="text-lg font-bold text-foreground">{t("transactionsTitle")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{t("transactionsSubtitle")}</p>
@@ -100,7 +116,7 @@ export function StudentWalletClient() {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-border/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-border/60 max-lg:border-0 max-lg:pt-1">
             <p className="text-xs text-muted-foreground">
               {t("pagination.showing", {
                 start: startItem,
