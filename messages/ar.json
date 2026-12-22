@@ -3050,7 +3050,15 @@
       "totalCourses": "{count, plural, =0 {لا دورات} zero {لا دورات} one {دورة واحدة} two {دورتين} few {{count} دورات} many {{count} دورة} other {{count} دورة}}",
       "noBio": "لا يتوفر وصف تعريفي مضاف لهذا المعلم حالياً.",
       "teacherNotFound": "المعلم غير موجود أو غير متاح حالياً.",
-      "noCourses": "لا توجد دورات منشورة لهذا المعلم حالياً."
+      "noCourses": "لا توجد دورات منشورة لهذا المعلم حالياً.",
+      "mobile": {
+        "title": "المعلم",
+        "courses": "الدورات",
+        "subject": "المادة",
+        "showMore": "عرض المزيد",
+        "showLess": "عرض أقل",
+        "exploreAll": "استكشاف كل الدورات"
+      }
     },
     "overview": {
       "title": "نظرة عامة",
@@ -3082,7 +3090,10 @@
       "expired": "منتهي الصلاحية",
       "renew": "تجديد الاشتراك",
       "noExpiry": "صلاحية غير محدودة",
-      "empty": "لم تشترك في أي دورات حتى الآن."
+      "empty": "لم تشترك في أي دورات حتى الآن.",
+      "finished": "مكتملة",
+      "progressShort": "مكتمل",
+      "endsShort": "ينتهي {date}"
     },
     "coursesPage": {
       "title": "دوراتي المشترك بها",
@@ -3384,6 +3395,19 @@
         "retakeButton": "إعادة أداء الامتحان",
         "retakeUnavailable": "استنفدت جميع المحاولات",
         "courseButton": "الذهاب إلى الدورة"
+      },
+      "mobile": {
+        "passed": "تهانينا، لقد نجحت!",
+        "failed": "لم تصل إلى نسبة النجاح",
+        "pending": "بانتظار تصحيح المعلم",
+        "passingLine": "نسبة النجاح المطلوبة {percent}%",
+        "correct": "صحيحة",
+        "wrong": "خاطئة",
+        "questions": "الأسئلة",
+        "passing": "للنجاح",
+        "time": "الوقت",
+        "minutes": "{count} د",
+        "complaint": "تقديم اعتراض"
       }
     },
     "examTakingPage": {
@@ -3630,6 +3654,12 @@
         "title": "انتهت صلاحية الوصول إلى هذه الدورة",
         "description": "انتهت فترة الاشتراك المحددة لهذه الدورة. لتتمكن من متابعة الدروس ومشاهدة المحتوى، يرجى تجديد الاشتراك.",
         "renewButton": "تجديد الاشتراك الآن"
+      },
+      "mobile": {
+        "lessonsDone": "الدروس المكتملة: {done} من {total}",
+        "backToCourse": "العودة إلى الدورة",
+        "minutes": "{count} دقيقة",
+        "lessonDone": "تم إكمال الدرس"
       }
     },
     "coursePreview": {

@@ -218,6 +218,7 @@ export function StudentCoursesClient() {
             <StudentEnrolledCourseCard
               key={course.course_id ?? course.enrollment_id ?? course.id ?? `course-${idx}`}
               course={course}
+              compactOnMobile
             />
           ))}
         </div>

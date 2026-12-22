@@ -13,7 +13,8 @@ import { usePublicCourseCategories } from "@/hooks/use-courses";
 import { useExploreCourses } from "@/hooks/use-explore-courses";
 import { useStudentTeacher } from "@/hooks/use-student-teachers";
 import { Link } from "@/i18n/routing";
-import { ArrowLeft, BookOpen, Sparkles, User } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ArrowLeft, BookOpen, ChevronDown, GraduationCap, Sparkles, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ImagePreview } from "@/components/ui/image-preview";
@@ -158,19 +159,45 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
     !isCoursesLoading && !searchQuery && !gradeFilter && !categoryFilter && courses.length === 0;
 
   // Teacher name initials
-  const nameParts = teacher?.full_name?.trim().split(/\s+/).filter(Boolean) || [];
+  // Titles such as «أ.» or «د.» are skipped, so «أ. أحمد سامي» gives «أس», not «أأ»
+  const nameParts =
+    teacher?.full_name
+      ?.trim()
+      .split(/\s+/)
+      .filter((part) => part && !part.endsWith(".")) || [];
   const initials =
     nameParts.length >= 2
       ? `${nameParts[0].charAt(0)}${nameParts[1].charAt(0)}`
       : teacher?.full_name?.slice(0, 2) || "";
 
+  const subjectNames = React.useMemo(() => {
+    const list = [teacher?.subject, ...(teacher?.subjects ?? [])]
+      .map((s) => s?.trim())
+      .filter((s): s is string => Boolean(s));
+    return Array.from(new Set(list));
+  }, [teacher?.subject, teacher?.subjects]);
+
+  // Mobile bio collapses to a few lines; the toggle shows only when it overflows
+  const bioRef = React.useRef<HTMLDivElement>(null);
+  const [bioExpanded, setBioExpanded] = React.useState(false);
+  const [bioOverflows, setBioOverflows] = React.useState(false);
+  React.useEffect(() => {
+    const el = bioRef.current;
+    if (!el) return;
+    const measure = () => setBioOverflows(el.scrollHeight > 112 + 4);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [teacher?.bio]);
+
   return (
-    <div className="space-y-8 w-full max-w-7xl mx-auto pb-10 max-sm:space-y-6">
+    <div className="space-y-8 w-full max-w-7xl mx-auto pb-10 max-lg:space-y-5">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. TOP NAVIGATION / BACK BUTTON
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-3">
-        <div className="flex items-center gap-3 min-w-0 max-sm:w-full">
+      <div className="flex items-center justify-between gap-4 max-lg:gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
             <Link href="/student-dashboard">
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -181,9 +208,10 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
               dir="auto"
               className="text-xl sm:text-2xl font-bold tracking-tight text-foreground max-sm:line-clamp-2"
             >
-              {teacher?.full_name || t("coursesTitle")}
+              <span className="lg:hidden">{t("mobile.title")}</span>
+              <span className="max-lg:hidden">{teacher?.full_name || t("coursesTitle")}</span>
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-sm:hidden">
+            <p className="text-xs sm:text-sm text-muted-foreground max-lg:hidden">
               {t("coursesSubtitle")}
             </p>
           </div>
@@ -192,8 +220,19 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
         <Button
           asChild
           variant="outline"
+          size="icon"
+          className="h-9 w-9 shrink-0 rounded-full lg:hidden"
+        >
+          <Link href="/student-dashboard/courses/explore" aria-label={t("mobile.exploreAll")}>
+            <BookOpen className="h-4 w-4" />
+          </Link>
+        </Button>
+
+        <Button
+          asChild
+          variant="outline"
           size="sm"
-          className="gap-2 text-muted-foreground hover:text-foreground max-sm:h-10 max-sm:w-full"
+          className="gap-2 text-muted-foreground hover:text-foreground max-lg:hidden"
         >
           <Link href="/student-dashboard/courses/explore">
             <BookOpen className="size-4" />
@@ -202,10 +241,140 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
         </Button>
       </div>
 
+      {/* Mobile profile: gradient header, quick facts, collapsible bio */}
+      <section className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm lg:hidden">
+        <div className="relative overflow-hidden bg-linear-to-br from-primary via-primary to-primary-variant p-5 text-white">
+          <div className="absolute inset-0 bg-[radial-gradient(#fff_1px,transparent_1px)] bg-size-[16px_16px] opacity-15" />
+          <div className="absolute -end-16 -top-16 size-48 rounded-full bg-white/10 blur-2xl" />
+          <div className="relative flex items-center gap-4">
+            <ImagePreview images={{ src: teacher?.avatar || "", alt: teacher?.full_name }}>
+              <div className="relative size-20 shrink-0 overflow-hidden rounded-full bg-white/15 shadow-lg ring-4 ring-white/25">
+                {isTeacherLoading ? (
+                  <Skeleton className="size-full bg-white/20" />
+                ) : teacher?.avatar ? (
+                  <Image
+                    src={teacher.avatar}
+                    alt={teacher.full_name}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                    unoptimized
+                    priority
+                  />
+                ) : initials ? (
+                  <div className="flex size-full items-center justify-center text-2xl font-bold">
+                    {initials}
+                  </div>
+                ) : (
+                  <div className="flex size-full items-center justify-center">
+                    <User className="size-9" />
+                  </div>
+                )}
+              </div>
+            </ImagePreview>
+            <div className="min-w-0 flex-1 space-y-2">
+              {isTeacherLoading ? (
+                <Skeleton className="h-6 w-40 bg-white/20" />
+              ) : (
+                <h2 dir="auto" className="line-clamp-2 text-xl font-extrabold leading-snug">
+                  {teacher?.full_name || t("teacherNotFound")}
+                </h2>
+              )}
+              {subjectNames.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {subjectNames.slice(0, 3).map((name) => (
+                    <span
+                      key={name}
+                      className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-sm"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <BookOpen className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] text-muted-foreground">{t("mobile.courses")}</p>
+              {isCoursesLoading ? (
+                <Skeleton className="mt-1 h-4 w-8" />
+              ) : (
+                <p className="text-base font-bold tabular-nums">{totalItems}</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <GraduationCap className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] text-muted-foreground">{t("mobile.subject")}</p>
+              <p className="truncate text-sm font-bold" dir="auto">
+                {subjectNames[0] || "—"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-border/50 px-5 pb-5 pt-4">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <Sparkles className="size-4 text-primary" />
+            {t("aboutTeacher")}
+          </h3>
+          {isTeacherLoading ? (
+            <div className="space-y-2">
+              <Skeleton className="h-3.5 w-full" />
+              <Skeleton className="h-3.5 w-3/4" />
+            </div>
+          ) : teacher?.bio ? (
+            <>
+              <div
+                ref={bioRef}
+                className={cn(
+                  "relative overflow-hidden transition-[max-height] duration-300",
+                  bioExpanded ? "max-h-none" : "max-h-28",
+                )}
+              >
+                <RichText
+                  content={teacher.bio}
+                  className="max-w-full text-sm leading-relaxed text-muted-foreground prose-p:my-1.5 prose-strong:text-foreground"
+                />
+                {bioOverflows && !bioExpanded && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-card to-transparent" />
+                )}
+              </div>
+              {bioOverflows && (
+                <button
+                  type="button"
+                  onClick={() => setBioExpanded((v) => !v)}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary"
+                >
+                  {bioExpanded ? t("mobile.showLess") : t("mobile.showMore")}
+                  <ChevronDown
+                    className={cn("size-3.5 transition-transform", bioExpanded && "rotate-180")}
+                  />
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {teacher ? t("noBio") : t("teacherNotFound")}
+            </p>
+          )}
+        </div>
+      </section>
+
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. TEACHER HERO PROFILE CARD
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl bg-card border border-border/70 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl bg-card border border-border/70 shadow-sm max-lg:hidden">
         {/* Decorative Top Banner with bg-primary & Whitish text/details */}
         <div className="relative h-16 sm:h-24 max-sm:h-20 w-full bg-linear-to-r from-primary via-primary/95 to-primary/85 text-white overflow-hidden">
           {/* Ambient Glows and Pattern Elements */}
@@ -296,22 +465,24 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
       {/* ──────────────────────────────────────────────────────────────────────────────
           3. TEACHER'S COURSES SECTION HEADER & FILTERS
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="space-y-4 pt-2">
+      <div className="space-y-4 pt-2 max-lg:space-y-3 max-lg:pt-0">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                 <BookOpen className="size-5" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground">
                 {t("coursesTitle")}
               </h2>
             </div>
-            <p className="text-sm text-muted-foreground mt-0.5 ps-9">{t("coursesSubtitle")}</p>
+            <p className="text-sm text-muted-foreground mt-0.5 ps-9 max-lg:hidden">
+              {t("coursesSubtitle")}
+            </p>
           </div>
 
           {!isCoursesLoading && (
-            <span className="inline-flex items-center self-start sm:self-auto rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            <span className="max-lg:hidden inline-flex items-center self-start sm:self-auto rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
               {t("totalCourses", { count: totalItems })}
             </span>
           )}
@@ -332,6 +503,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           onGradeChange={handleGradeChange}
           onCategoryChange={handleCategoryChange}
           onResetFilters={handleResetFilters}
+          resultCount={isCoursesLoading ? undefined : totalItems}
         />
       </div>
 
@@ -358,7 +530,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           ))}
         </div>
       ) : isInitialEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl max-lg:rounded-3xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{t("noCourses")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">
@@ -366,7 +538,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           </p>
         </div>
       ) : isSearchEmpty ? (
-        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
+        <div className="flex flex-col items-center justify-center p-12 max-sm:p-8 text-center bg-card rounded-2xl max-lg:rounded-3xl border border-dashed border-border/80">
           <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-3" />
           <h3 className="text-lg font-semibold text-foreground">{tExplore("empty.title")}</h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">

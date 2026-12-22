@@ -433,7 +433,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               </h1>
               <Badge
                 variant="outline"
-                className={`text-xs font-bold gap-1 px-2.5 py-0.5 ${
+                className={`text-xs font-bold gap-1 px-2.5 py-0.5 max-lg:hidden ${
                   isUnderReview
                     ? "bg-amber-500/10 text-amber-700 border-amber-500/30"
                     : isPassed
@@ -479,7 +479,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
 
         {/* Action Buttons: Course Link, Retake & Complaint */}
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap max-sm:w-full max-sm:[&>*]:h-10 max-sm:[&>*]:flex-1">
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap max-lg:hidden">
           {/* Complaint Dialog */}
           <Dialog open={complaintOpen} onOpenChange={setComplaintOpen}>
             <DialogTrigger asChild>
@@ -602,9 +602,180 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
       </div>
 
+      {/* ── Phones/tablets: coloured score hero, three numbers, then the actions ── */}
+      <div className="space-y-3 lg:hidden">
+        <div
+          className={`rounded-3xl p-5 text-white shadow-lg ${
+            isUnderReview
+              ? "bg-linear-to-br from-amber-500 to-amber-700 shadow-amber-500/25"
+              : isPassed
+                ? "bg-linear-to-br from-emerald-500 to-emerald-700 shadow-emerald-500/25"
+                : "bg-linear-to-br from-rose-500 to-rose-700 shadow-rose-500/25"
+          }`}
+        >
+          <div className="text-xs text-white/80">
+            {t("attemptInfo", {
+              current: displayAttempt?.attempt_number || exam.attempts_used || 1,
+              max: exam.max_attempts || 1,
+            })}
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              {isUnderReview ? (
+                <Clock className="size-10" />
+              ) : (
+                <div className="text-4xl leading-none font-black tabular-nums" dir="ltr">
+                  {earnedScore ?? 0}
+                  <span className="text-xl font-bold text-white/70">/{totalScore}</span>
+                </div>
+              )}
+              <p className="mt-2 text-base font-bold">
+                {isUnderReview
+                  ? t("mobile.pending")
+                  : isPassed
+                    ? t("mobile.passed")
+                    : t("mobile.failed")}
+              </p>
+              <p className="mt-0.5 text-xs text-white/80">
+                {t("mobile.passingLine", { percent: passingPercentage })}
+              </p>
+            </div>
+            {!isUnderReview && (
+              <div className="relative size-21 shrink-0">
+                <svg viewBox="0 0 74 74" className="size-full -rotate-90">
+                  <circle
+                    cx="37"
+                    cy="37"
+                    r="31"
+                    fill="none"
+                    strokeWidth="8"
+                    stroke="rgb(255 255 255 / 0.2)"
+                  />
+                  <circle
+                    cx="37"
+                    cy="37"
+                    r="31"
+                    fill="none"
+                    strokeWidth="8"
+                    stroke="#fff"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(Math.min(100, Math.max(0, percentage ?? 0)) / 100) * 194.8} 194.8`}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-lg font-extrabold tabular-nums">
+                  {percentage !== null ? Math.round(percentage) : 0}%
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {(isUnderReview || !showCorrectAnswers
+            ? [
+                { value: totalQuestionsCount, label: t("mobile.questions"), cls: "" },
+                {
+                  value: `${passingPercentage}%`,
+                  label: t("mobile.passing"),
+                  cls: "text-amber-600",
+                },
+              ]
+            : [
+                {
+                  value: correctCount,
+                  label: t("mobile.correct"),
+                  cls: "text-emerald-600 dark:text-emerald-400",
+                },
+                {
+                  value: wrongCount,
+                  label: t("mobile.wrong"),
+                  cls: "text-rose-600 dark:text-rose-400",
+                },
+              ]
+          )
+            .concat([
+              {
+                value: displayAttempt?.elapsed_seconds
+                  ? t("mobile.minutes", {
+                      count: Math.max(1, Math.round(displayAttempt.elapsed_seconds / 60)),
+                    })
+                  : t("mobile.minutes", { count: exam.duration_minutes || 0 }),
+                label: t("mobile.time"),
+                cls: "",
+              },
+            ])
+            .map((kpi) => (
+              <div
+                key={kpi.label}
+                className="rounded-2xl border border-border/60 bg-card px-1 py-3 shadow-sm"
+              >
+                <div className={`text-xl font-extrabold tabular-nums ${kpi.cls}`}>{kpi.value}</div>
+                <div className="text-[11px] text-muted-foreground">{kpi.label}</div>
+              </div>
+            ))}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {canRetry && (
+            <Button
+              onClick={handleRetakeExam}
+              disabled={startAttemptMutation.isPending}
+              className="h-12 basis-full gap-1.5 rounded-2xl text-sm font-bold shadow-sm shadow-primary/25"
+            >
+              {startAttemptMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <RotateCcw className="size-4" />
+              )}
+              {t("sidebar.retakeButton")}
+            </Button>
+          )}
+          {exam.course?.id && (
+            <Button
+              asChild
+              variant={canRetry ? "outline" : "default"}
+              className="h-11 min-w-0 flex-1 gap-1.5 rounded-2xl text-sm font-semibold"
+            >
+              <Link
+                href={`/student-dashboard/courses/${exam.course.id}`}
+                onClick={() => {
+                  if (exam.course?.id) {
+                    queryClient.invalidateQueries({
+                      queryKey: queryKeys.student.courseContent(exam.course.id),
+                    });
+                    queryClient.invalidateQueries({
+                      queryKey: queryKeys.student.courseDetail(exam.course.id),
+                    });
+                  }
+                }}
+              >
+                <BookOpen className="size-4" />
+                {t("sidebar.courseButton")}
+              </Link>
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setComplaintOpen(true)}
+            aria-label={t("mobile.complaint")}
+            className="size-11 shrink-0 rounded-2xl"
+          >
+            <MessageSquareWarning className="size-4 text-amber-600" />
+          </Button>
+        </div>
+        {!canRetry && !isPendingReview && (
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            <AlertCircle className="size-3.5" />
+            {t("sidebar.retakeUnavailable")}
+          </p>
+        )}
+      </div>
+
       {/* ── 2. Hero Results Banner Card ──────────────────────────────────── */}
       <div
-        className={`relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs max-sm:p-5 ${
+        className={`relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs max-lg:hidden ${
           isUnderReview
             ? "bg-linear-to-br from-amber-500/10 via-card to-background border-amber-500/30"
             : isPassed
@@ -716,7 +887,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       </div>
 
       {/* ── 3. KPI Statistics Grid (4 Cards) ─────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-lg:hidden">
         {/* Metric 1: Passing Grade */}
         <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
           <div className="flex items-center justify-between">
