@@ -6,6 +6,7 @@ import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { useBottomBarCollisionPadding } from "@/hooks/use-bottom-bar-clearance";
 
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   const locale = useLocale();
@@ -82,9 +83,11 @@ function SelectContent({
   children,
   position = "popper",
   align = "center",
+  collisionPadding,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   const locale = useLocale();
+  const padding = useBottomBarCollisionPadding(collisionPadding);
   const isRTL = locale === "ar";
 
   return (
@@ -123,6 +126,7 @@ function SelectContent({
         )}
         position={position}
         align={align}
+        collisionPadding={padding}
         {...props}
       >
         <SelectScrollUpButton />

@@ -43,13 +43,26 @@ const getHandheld = () => window.matchMedia(HANDHELD_QUERY).matches;
  */
 export function InstallAppPrompt({ liftForWhatsApp = false }: { liftForWhatsApp?: boolean }) {
   const t = useTranslations("pwa");
-  const { isStandalone, isIos, isIosSafari, isAndroid, canPrompt, prompt } = useInstallPrompt();
+  const { isStandalone, isIos, isIosSafari, isAndroid, canPrompt, wasUninstalled, prompt } =
+    useInstallPrompt();
   const examHidden = useIsSupportWhatsAppHidden();
   const handheld = useSyncExternalStore(subscribeHandheld, getHandheld, () => false);
   const [dismissed, setDismissed] = useState(() =>
     typeof window === "undefined" ? true : wasRecentlyDismissed(),
   );
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Uninstalling the app brings the banner back, even within the two weeks after a dismissal.
+  const [handledUninstall, setHandledUninstall] = useState(false);
+  if (wasUninstalled && !handledUninstall) {
+    setHandledUninstall(true);
+    setDismissed(false);
+    try {
+      localStorage.removeItem(DISMISSED_KEY);
+    } catch {
+      // storage unavailable
+    }
+  }
 
   const dismiss = useCallback(() => {
     setDismissed(true);

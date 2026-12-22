@@ -71,6 +71,7 @@ export function MobileBottomNav({
   // labels swapping resized (and so re-centred) the whole bar behind the opening sheet.
   const activeHref = currentTab;
   const moreActive = isMoreCurrent;
+  const hasActive = activeHref !== null || moreActive;
 
   const getNavLabel = (label: string) => {
     if (t.has(label)) return t(label);
@@ -103,7 +104,7 @@ export function MobileBottomNav({
               {tabs.map((tab) => {
                 const isActive = activeHref === tab.href;
                 return (
-                  <li key={tab.href} className={floatingTabItemClass(isActive)}>
+                  <li key={tab.href} className={floatingTabItemClass(isActive, hasActive)}>
                     <Link
                       href={tab.href}
                       aria-current={isActive ? "page" : undefined}
@@ -120,7 +121,7 @@ export function MobileBottomNav({
                 );
               })}
 
-              <li className={floatingTabItemClass(moreActive)}>
+              <li className={floatingTabItemClass(moreActive, hasActive)}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((open) => !open)}

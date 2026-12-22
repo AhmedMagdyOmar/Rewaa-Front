@@ -89,7 +89,7 @@ export function StudentMobileNav() {
                   />
                 );
                 return (
-                  <li key={key} className={floatingTabItemClass(isActive)}>
+                  <li key={key} className={floatingTabItemClass(isActive, active !== null)}>
                     {href ? (
                       <Link
                         href={href}

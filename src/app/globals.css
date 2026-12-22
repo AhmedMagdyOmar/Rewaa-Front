@@ -743,6 +743,46 @@ html {
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * Touch screens (phones and tablets, in the browser and as the installed app): feel like a
+ * native app. Desktop, with a mouse, keeps its scrollbars and text selection.
+ * ------------------------------------------------------------------------- */
+@media (hover: none) and (pointer: coarse) {
+  /* No scrollbars, as in native apps; scrolling itself is unchanged. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+  [data-slot="scroll-area-scrollbar"] {
+    display: none !important;
+  }
+
+  /* Long-pressing a button, tab, link or icon neither selects its text nor opens a callout;
+     text in the page (and every field) stays selectable. */
+  :is(
+    button,
+    a,
+    nav,
+    label,
+    img,
+    svg,
+    [role="button"],
+    [role="tab"],
+    [role="radio"],
+    [role="menuitem"],
+    [role="option"]
+  ) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
 /* Installed app (home-screen) mode: no rubber-band overscroll, like a native app. */
 @media (display-mode: standalone) {
   html,
