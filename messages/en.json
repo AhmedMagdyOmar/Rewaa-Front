@@ -4260,5 +4260,17 @@
   },
   "videoPlayer": {
     "replay": "Watch again"
+  },
+  "pdfViewer": {
+    "close": "Close",
+    "pageOf": "Page {page} of {total}",
+    "loading": "Preparing the file…",
+    "errorTitle": "Could not show the file here",
+    "errorDesc": "You can download it or open it in the browser.",
+    "download": "Download",
+    "open": "Open in browser",
+    "retry": "Try again",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   }
 }
