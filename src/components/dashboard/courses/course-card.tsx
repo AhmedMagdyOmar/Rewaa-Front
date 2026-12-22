@@ -146,7 +146,7 @@ export function CourseCard({
         {mode !== "student" && (
           <div className="absolute top-2.5 inset-e-2.5">
             {isScheduled ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 backdrop-blur-xs shadow-xs">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-200 theme-fixed border border-purple-400/30 backdrop-blur-xs shadow-xs">
                 {t("status.scheduled")}
               </span>
             ) : isPublished ? (

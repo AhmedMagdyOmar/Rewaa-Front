@@ -48,7 +48,7 @@ export function StudentWalletBalanceCard({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-sm:gap-4">
       {/* Primary Hero Balance Card */}
-      <DashboardCard className="lg:col-span-2 p-6 sm:p-8 max-sm:p-5 bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+      <DashboardCard className="theme-fixed lg:col-span-2 p-6 sm:p-8 max-sm:p-5 bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
         {/* Background decorative glows */}
         <div className="absolute -end-12 -top-12 size-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
         <div className="absolute end-16 bottom-0 size-32 rounded-full bg-teal-400/10 blur-xl pointer-events-none" />

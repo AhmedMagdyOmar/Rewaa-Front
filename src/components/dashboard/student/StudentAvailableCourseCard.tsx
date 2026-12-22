@@ -134,7 +134,7 @@ export function StudentAvailableCourseCard({
                 </span>
               )}
               {categoryLabel && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-400/90 dark:bg-amber-500/90 backdrop-blur-md text-[#4A3900] dark:text-slate-950 text-[11px] font-extrabold shadow-xs">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-400/90 dark:bg-amber-500/90 backdrop-blur-md text-[#4A3900] text-[11px] font-extrabold shadow-xs">
                   {categoryLabel}
                 </span>
               )}

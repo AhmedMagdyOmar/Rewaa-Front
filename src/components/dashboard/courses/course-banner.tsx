@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { useLocale, useTranslations } from "next-intl";
 import { Course } from "@/types/course";
 
@@ -34,23 +35,25 @@ export function CourseBanner({ course }: CourseBannerProps) {
   };
 
   return (
-    <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border/60 bg-muted shadow-xs">
-      <Image src={course.coverImage} alt={course.title} fill className="object-cover" priority />
-      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+    <ImagePreview images={{ src: course.coverImage || "", alt: course.title }}>
+      <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border/60 bg-muted shadow-xs">
+        <Image src={course.coverImage} alt={course.title} fill className="object-cover" priority />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
 
-      <div className="absolute bottom-4 inset-x-4 flex flex-wrap items-center justify-between gap-2 text-white">
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-md text-xs font-bold bg-primary text-primary-foreground">
-            {formatGrade(course.grade)}
-          </span>
-          <span className="px-3 py-1 rounded-md text-xs font-semibold bg-black/60 backdrop-blur-xs">
-            {formatSubject(course.subject)}
-          </span>
-        </div>
-        <div className="text-lg font-bold">
-          {formatPrice(course.price, course.currency, course.isFree)}
+        <div className="absolute bottom-4 inset-x-4 flex flex-wrap items-center justify-between gap-2 text-white">
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-md text-xs font-bold bg-primary text-primary-foreground">
+              {formatGrade(course.grade)}
+            </span>
+            <span className="px-3 py-1 rounded-md text-xs font-semibold bg-black/60 backdrop-blur-xs">
+              {formatSubject(course.subject)}
+            </span>
+          </div>
+          <div className="text-lg font-bold">
+            {formatPrice(course.price, course.currency, course.isFree)}
+          </div>
         </div>
       </div>
-    </div>
+    </ImagePreview>
   );
 }

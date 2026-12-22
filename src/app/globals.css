@@ -1,7 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./dark-palette.css";
 @plugin "@tailwindcss/typography";
+
+/* Dark mode follows the .dark class next-themes puts on <html> (system by default). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -123,6 +127,87 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #007fff;
+}
+
+/* Logo colours (LogoIcon) per theme. */
+:root {
+  color-scheme: light;
+  --logo-light: #73a4ec;
+  --logo-dark: #2659aa;
+}
+
+/* Dark theme: same roles as :root, tuned for a deep navy background. Screen only: printed
+   pages (reports, invoices) keep the light theme. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --logo-light: #8fb8f2;
+    --logo-dark: #d5e5fb;
+    --background: #0b1120;
+    --foreground: #e6ebf3;
+    --card: #121a2c;
+    --card-foreground: #e6ebf3;
+    --popover: #151e32;
+    --popover-foreground: #e6ebf3;
+    --primary: #2b8cff;
+    --primary-dark: #a8ceff;
+    --primary-variant: #1a6fd1;
+    --primary-foreground: #ffffff;
+    --secondary: #1b2538;
+    --secondary-foreground: #7ab8ff;
+    --muted: #1b2538;
+    --muted-foreground: #95a3b8;
+    --accent: #1d2940;
+    --accent-foreground: #7ab8ff;
+    --destructive: #ef5350;
+    --destructive-foreground: #ffffff;
+    --error: #f26b67;
+    --warning: #fb923c;
+    --warning-bg: #3b2414;
+    --info: #60a5fa;
+    --info-bg: #15264a;
+    --success: #34d399;
+    --success-bg: #0d3b2c;
+    --red: #f87171;
+    --red-bg: #2b1518;
+    --border: #243049;
+    --input: #2b3953;
+    --ring: #2b8cff;
+    --amber-cta: #ffc703;
+    --amber-cta-foreground: #3d2f00;
+    --chart-1: #2b8cff;
+    --chart-2: #4aa3ff;
+    --chart-3: #8cc4ff;
+    --chart-4: #60a5fa;
+    --chart-5: #34d399;
+    --chart-6: #c7d2fe;
+    --chart-6-foreground: #0b1120;
+    --inactive-gray: #8a98ae;
+    --sidebar: #0d1526;
+    --sidebar-primary: #2b8cff;
+    --sidebar-ring: #2b8cff;
+  }
+
+  /* Plain white surfaces written as bg-white become cards in dark mode; translucent white on
+   coloured heroes (bg-white/10, /15, /20…) is left alone. */
+  .dark :is(.bg-white, .bg-white\/95, .bg-white\/90) {
+    background-color: var(--card);
+  }
+  .dark :is(.bg-white\/80, .bg-white\/70, .bg-white\/60) {
+    background-color: color-mix(in oklab, var(--card) 80%, transparent);
+  }
+  .dark .text-black {
+    color: var(--foreground);
+  }
+  .dark .from-white {
+    --tw-gradient-from: var(--background);
+  }
+  .dark .via-white {
+    --tw-gradient-via: var(--background);
+  }
+  .dark .to-white {
+    --tw-gradient-to: var(--background);
+  }
 }
 
 :lang(ar) {
@@ -397,7 +482,7 @@ html {
 
   .app-header[data-scrolled] {
     border-bottom-color: color-mix(in oklab, var(--border) 70%, transparent);
-    background-color: color-mix(in oklab, #fff 88%, transparent);
+    background-color: color-mix(in oklab, var(--card) 88%, transparent);
     box-shadow: 0 6px 20px -14px rgb(15 23 42 / 0.35);
   }
 
@@ -406,8 +491,8 @@ html {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 9999px;
-    border: 1px solid rgb(15 23 42 / 0.06) !important;
-    background-color: #fff !important;
+    border: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent) !important;
+    background-color: var(--card) !important;
     box-shadow: 0 2px 8px -4px rgb(15 23 42 / 0.18);
   }
 }
@@ -750,4 +835,107 @@ html {
   height: 2.75rem;
   border-radius: 9999px;
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * Launch screen of the installed app (AppSplash). Hidden in the browser; in the installed app
+ * it covers the first paint until AppSplashDismiss fades it out (data-leaving), then
+ * <html data-splash-done> removes it. Same colours as the page, so no flash between them.
+ * ------------------------------------------------------------------------- */
+.app-splash {
+  display: none;
+}
+@media (display-mode: standalone) {
+  html:not([data-splash-done]) .app-splash {
+    display: flex;
+  }
+}
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  transition:
+    opacity 350ms ease,
+    visibility 350ms ease;
+}
+.app-splash[data-leaving] {
+  opacity: 0;
+  visibility: hidden;
+}
+.app-splash__logo {
+  width: 9.5rem;
+  height: auto;
+  animation: app-splash-logo 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.app-splash__logo--dark,
+.dark .app-splash__logo--light {
+  display: none;
+}
+.dark .app-splash__logo--dark {
+  display: block;
+}
+.app-splash__bar {
+  position: relative;
+  margin-top: 1.5rem;
+  width: 4.5rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  animation: app-splash-fade 400ms 250ms ease both;
+}
+.app-splash__bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--primary);
+  animation: app-splash-bar 1.1s ease-in-out infinite;
+}
+.app-splash__tagline {
+  position: absolute;
+  bottom: calc(2.25rem + env(safe-area-inset-bottom));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  animation: app-splash-fade 500ms 300ms ease both;
+}
+@keyframes app-splash-logo {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes app-splash-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes app-splash-bar {
+  from {
+    inset-inline-start: -40%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-splash__logo,
+  .app-splash__bar,
+  .app-splash__bar::after,
+  .app-splash__tagline {
+    animation: none;
+  }
 }

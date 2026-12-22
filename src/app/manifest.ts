@@ -1,7 +1,5 @@
+import { THEME_BAR_COLORS } from "@/lib/theme-colors";
 import type { MetadataRoute } from "next";
-
-// Matches --primary in globals.css.
-const BRAND_BLUE = "#007fff";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -17,7 +15,10 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    theme_color: BRAND_BLUE,
+    // Status/navigation bars while the app starts: the page background, not brand blue, so the
+    // app looks edge to edge. The system launch screen is the icon on white (the icon's own
+    // background); the in-app splash (AppSplash) then takes over in the page's colours.
+    theme_color: THEME_BAR_COLORS.light,
     background_color: "#ffffff",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

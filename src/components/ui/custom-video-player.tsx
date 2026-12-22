@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import {
   FullscreenButton,
   Gesture,
+  LocalMediaStorage,
   MediaPlayer,
   MediaProvider,
   MuteButton,
@@ -25,13 +26,25 @@ import {
   Pause,
   PictureInPicture,
   Play,
+  RotateCcw,
   RotateCcw as SeekBackward,
   RotateCw as SeekForward,
   Settings,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+
+/**
+ * Remembers where each video was left (and speed / volume) in localStorage. A video watched to
+ * the end starts over next time instead of reopening on its end screen.
+ */
+class ResumeStorage extends LocalMediaStorage {
+  override async setTime(time: number, ended?: boolean) {
+    return super.setTime(ended ? -1 : time, Boolean(ended));
+  }
+}
 
 export interface CustomVideoPlayerProps {
   url?: string | null;
@@ -41,6 +54,12 @@ export interface CustomVideoPlayerProps {
   className?: string;
   onEnded?: () => void;
   onTimeUpdate?: (time: number) => void;
+  /** Remember position (resume where the student stopped), speed and volume per video. */
+  rememberProgress?: boolean;
+  /** Text drifting over the video (e.g. the student's phone): discourages screen recording. */
+  watermark?: string;
+  /** Main action of the end screen, e.g. go to the next lesson. */
+  endAction?: { label: string; onClick: () => void };
 }
 
 export function CustomVideoPlayer({
@@ -51,12 +70,17 @@ export function CustomVideoPlayer({
   className,
   onEnded,
   onTimeUpdate,
+  rememberProgress = false,
+  watermark,
+  endAction,
 }: CustomVideoPlayerProps) {
+  const [storage] = useState(() => (rememberProgress ? new ResumeStorage() : null));
+
   if (!url) {
     return (
       <div
         className={cn(
-          "w-full aspect-video rounded-xl bg-slate-900/60 border border-slate-700/50 flex flex-col items-center justify-center text-slate-400 gap-2 p-4 text-center",
+          "theme-fixed w-full aspect-video rounded-xl bg-slate-900/60 border border-slate-700/50 flex flex-col items-center justify-center text-slate-400 gap-2 p-4 text-center",
           className,
         )}
       >
@@ -71,16 +95,21 @@ export function CustomVideoPlayer({
   return (
     <div
       className={cn(
-        "relative w-full aspect-video rounded-xl overflow-hidden bg-black/95 shadow-lg border border-slate-800 group/player select-none",
+        // theme-fixed: the player keeps its dark look in both themes.
+        "theme-fixed relative w-full aspect-video rounded-xl overflow-hidden bg-black/95 shadow-lg border border-slate-800 group/player select-none",
         className,
       )}
       dir="ltr"
+      // No "Save video as…" from the browser menu.
+      onContextMenu={(e) => e.preventDefault()}
     >
       <MediaPlayer
         src={url}
         title={title}
         autoPlay={autoPlay}
         playsInline
+        storage={storage}
+        fullscreenOrientation="landscape"
         onEnded={onEnded}
         onTimeUpdate={(detail) => onTimeUpdate?.(detail.currentTime)}
         className="w-full h-full object-contain relative flex items-center justify-center font-sans text-white ring-0 outline-none"
@@ -94,6 +123,8 @@ export function CustomVideoPlayer({
         <PlayerGestures />
         {/* Controls Bar Overlay */}
         <PlayerControls />
+        {watermark && <Watermark text={watermark} />}
+        <EndScreen action={endAction} />
       </MediaPlayer>
     </div>
   );
@@ -108,14 +139,18 @@ function PlayerControls() {
 
   const visible = controlsVisible || isPaused || speedMenuOpen;
 
+  // The gradient itself never takes taps: on a phone-sized player it reaches the middle, where
+  // it would swallow taps meant for the center play button. Only the slider and buttons do.
+  const interactive = visible ? "pointer-events-auto" : "pointer-events-none";
+
   return (
     <div
       className={cn(
-        "absolute inset-x-0 bottom-0 z-30 flex flex-col justify-end bg-linear-to-t from-black/90 via-black/50 to-transparent p-3 pt-8 transition-opacity duration-300",
-        visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+        "pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col justify-end bg-linear-to-t from-black/90 via-black/50 to-transparent p-3 pt-8 transition-opacity duration-300",
+        visible ? "opacity-100" : "opacity-0",
       )}
     >
-      <div className="w-full mb-2">
+      <div className={cn("w-full mb-2", interactive)}>
         <TimeSlider.Root className="group/slider relative flex h-6 w-full cursor-pointer items-center touch-none outline-none">
           <TimeSlider.Track className="relative h-1.5 w-full rounded-full bg-white/20 transition-all group-hover/slider:h-2">
             <TimeSlider.TrackFill className="absolute h-full w-(--slider-fill) rounded-full bg-primary" />
@@ -125,7 +160,7 @@ function PlayerControls() {
         </TimeSlider.Root>
       </div>
       {/* Bottom Controls Row */}
-      <div className="flex items-center justify-between gap-2 text-white/90">
+      <div className={cn("flex items-center justify-between gap-2 text-white/90", interactive)}>
         {/* Left Controls: Play, Seek, Volume, Time */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Play / Pause */}
@@ -211,21 +246,62 @@ function PlayerControls() {
 function CenterPlayOverlay() {
   const isPaused = useMediaState("paused");
   const controlsVisible = useMediaState("controlsVisible");
+  const started = useMediaState("started");
+  const ended = useMediaState("ended");
+  const isTouch = useMediaState("pointer") === "coarse";
   const remote = useMediaRemote();
 
   // Show center button when paused, or when controls are visible (hover/tap on video)
-  const isVisible = isPaused || controlsVisible;
+  const isVisible = (isPaused || controlsVisible) && !ended;
+  const seekClass = cn(
+    "absolute top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-opacity duration-200 active:scale-90",
+    isVisible ? "opacity-100" : "pointer-events-none opacity-0",
+  );
 
+  return (
+    <>
+      {isTouch && started && (
+        <>
+          <SeekButton
+            seconds={-10}
+            className={cn(seekClass, "left-[calc(50%-6.5rem)]")}
+            aria-label="-10s"
+          >
+            <SeekBackward className="size-5" />
+          </SeekButton>
+          <SeekButton
+            seconds={10}
+            className={cn(seekClass, "right-[calc(50%-6.5rem)]")}
+            aria-label="+10s"
+          >
+            <SeekForward className="size-5" />
+          </SeekButton>
+        </>
+      )}
+      <CenterPlayButton
+        isPaused={isPaused}
+        isVisible={isVisible}
+        onToggle={() => (isPaused ? remote.play() : remote.pause())}
+      />
+    </>
+  );
+}
+
+function CenterPlayButton({
+  isPaused,
+  isVisible,
+  onToggle,
+}: {
+  isPaused: boolean;
+  isVisible: boolean;
+  onToggle: () => void;
+}) {
   return (
     <button
       type="button"
       onClick={(e) => {
         e.stopPropagation();
-        if (isPaused) {
-          remote.play();
-        } else {
-          remote.pause();
-        }
+        onToggle();
       }}
       aria-label={isPaused ? "تشغيل الفيديو" : "إيقاف مؤقت"}
       className={cn(
@@ -382,6 +458,72 @@ function StartCover({ poster, title }: { poster?: string; title?: string }) {
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
+    </div>
+  );
+}
+
+/** Low-contrast text that moves to a new spot every few seconds: a recorded or photographed
+ *  lesson always carries the viewer's identity, which a fixed watermark could be cropped from. */
+function Watermark({ text }: { text: string }) {
+  const [spot, setSpot] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setSpot((i) => (i + 1) % WATERMARK_SPOTS.length), 8000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute z-[25] select-none text-[11px] font-semibold tracking-wider text-white/25 transition-all duration-1000 sm:text-sm [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]"
+      style={WATERMARK_SPOTS[spot]}
+    >
+      {text}
+    </div>
+  );
+}
+
+const WATERMARK_SPOTS: React.CSSProperties[] = [
+  { top: "12%", left: "8%" },
+  { top: "62%", left: "58%" },
+  { top: "30%", left: "40%" },
+  { top: "70%", left: "12%" },
+  { top: "18%", left: "62%" },
+  { top: "45%", left: "22%" },
+];
+
+/** Shown when the video ends: watch again, and the caller's next step (e.g. next lesson). */
+function EndScreen({ action }: { action?: { label: string; onClick: () => void } }) {
+  const t = useTranslations("videoPlayer");
+  const ended = useMediaState("ended");
+  const remote = useMediaRemote();
+
+  if (!ended) return null;
+
+  return (
+    <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/70 p-4 text-white backdrop-blur-[2px]">
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            remote.seek(0);
+            remote.play();
+          }}
+          className="flex h-10 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/25 active:scale-95"
+        >
+          <RotateCcw className="size-4" />
+          {t("replay")}
+        </button>
+        {action && (
+          <button
+            type="button"
+            onClick={action.onClick}
+            className="flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold shadow-lg transition hover:bg-primary/90 active:scale-95"
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

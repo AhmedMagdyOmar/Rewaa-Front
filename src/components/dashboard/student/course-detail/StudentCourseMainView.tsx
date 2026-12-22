@@ -9,6 +9,7 @@ import { BackendCourseContent, BackendStudentCourseDetails } from "@/types/api-c
 import { ArrowLeft, BookOpen, Calendar, Play, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 
 interface StudentCourseMainViewProps {
   course: BackendStudentCourseDetails;
@@ -103,56 +104,58 @@ export function StudentCourseMainView({
         </div>
 
         {/* Cover Hero Banner */}
-        <div className="relative aspect-video sm:aspect-21/9 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-muted border border-border/80 shadow-xs">
-          {course.cover_image ? (
-            <Image
-              src={course.cover_image}
-              alt={title}
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 75vw"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary text-2xl font-bold">
-              {title.slice(0, 3)}
-            </div>
-          )}
-          <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
-
-          <div className="absolute bottom-4 inset-x-4 sm:bottom-6 sm:inset-x-6 flex flex-wrap items-end justify-between gap-3 text-white">
-            <div className="space-y-1.5 max-w-xl">
-              <div className="flex flex-wrap items-center gap-2">
-                {stageName && (
-                  <Badge className="bg-primary text-primary-foreground font-bold text-xs">
-                    {stageName}
-                  </Badge>
-                )}
-                {subjectName && (
-                  <Badge
-                    variant="outline"
-                    className="bg-black/40 text-white border-white/20 backdrop-blur-xs text-xs font-semibold"
-                  >
-                    {subjectName}
-                  </Badge>
-                )}
+        <ImagePreview images={{ src: course.cover_image || "", alt: title }}>
+          <div className="relative aspect-video sm:aspect-21/9 w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-muted border border-border/80 shadow-xs">
+            {course.cover_image ? (
+              <Image
+                src={course.cover_image}
+                alt={title}
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 75vw"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary text-2xl font-bold">
+                {title.slice(0, 3)}
               </div>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <h2
-                    dir="auto"
-                    className="text-lg sm:text-2xl font-bold tracking-tight text-white line-clamp-2 cursor-default"
-                  >
+            )}
+            <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
+
+            <div className="absolute bottom-4 inset-x-4 sm:bottom-6 sm:inset-x-6 flex flex-wrap items-end justify-between gap-3 text-white">
+              <div className="space-y-1.5 max-w-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  {stageName && (
+                    <Badge className="bg-primary text-primary-foreground font-bold text-xs">
+                      {stageName}
+                    </Badge>
+                  )}
+                  {subjectName && (
+                    <Badge
+                      variant="outline"
+                      className="bg-black/40 text-white border-white/20 backdrop-blur-xs text-xs font-semibold"
+                    >
+                      {subjectName}
+                    </Badge>
+                  )}
+                </div>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <h2
+                      dir="auto"
+                      className="text-lg sm:text-2xl font-bold tracking-tight text-white line-clamp-2 cursor-default"
+                    >
+                      {title}
+                    </h2>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-sm text-xs">
                     {title}
-                  </h2>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-sm text-xs">
-                  {title}
-                </TooltipContent>
-              </Tooltip>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
             </div>
           </div>
-        </div>
+        </ImagePreview>
 
         {/* Meta Info Bar: Teacher, Expiration Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs">

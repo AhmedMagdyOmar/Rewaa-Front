@@ -8,7 +8,11 @@ import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { PdfPreviewModal } from "@/components/ui/pdf-preview-modal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useStudentProfile } from "@/hooks/use-auth-queries";
 import { useRouter } from "@/i18n/routing";
+import { useAuthStore } from "@/lib/stores/auth-store";
+import { formatEgyptianPhone } from "@/lib/utils";
+import type { UserProfile } from "@/types/auth";
 import { BackendCourseContent, BackendStudentLessonDetail } from "@/types/api-contracts";
 import {
   ArrowLeft,
@@ -28,6 +32,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -90,6 +95,25 @@ export function StudentCourseLessonView({
 
   const hasLinkedExam = Boolean(lessonExam || sectionExam);
   const [previewPdf, setPreviewPdf] = useState<{ url: string; title: string } | null>(null);
+
+  // Watermark on the video: the viewer's phone (or name), so a recording points back to them.
+  const storeUser = useAuthStore((s) => s.user);
+  const { data: profileData } = useStudentProfile();
+  const rawProfile = profileData as
+    | (UserProfile & { student?: UserProfile; user?: UserProfile; data?: UserProfile })
+    | undefined;
+  const viewer = rawProfile?.student ?? rawProfile?.user ?? rawProfile?.data ?? rawProfile;
+  const watermark =
+    formatEgyptianPhone(viewer?.phone) || viewer?.full_name || storeUser?.full_name || undefined;
+
+  // Finishing the video completes the lesson (it unlocks the next lesson and its exam).
+  const handleVideoEnded = () => {
+    if (!isCompleted && !isTogglingCompletion) onToggleCompletion(lesson.id);
+  };
+  const nextAction =
+    hasNextLesson && !isNextLessonLocked && onNextLesson
+      ? { label: t("lesson.nextLesson"), onClick: onNextLesson }
+      : undefined;
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -157,6 +181,10 @@ export function StudentCourseLessonView({
                   url={lesson.video_url}
                   title={title}
                   poster={lesson.explanatory_images?.[0]?.url}
+                  rememberProgress
+                  watermark={watermark}
+                  onEnded={handleVideoEnded}
+                  endAction={nextAction}
                 />
               ) : (
                 <div className="text-center p-6 space-y-3 text-white">
@@ -383,20 +411,25 @@ export function StudentCourseLessonView({
               {explanatoryImages.length > 0 && (
                 <TabsContent value="images" className="space-y-4 mt-0 focus-visible:outline-hidden">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {explanatoryImages.map((img) => (
+                    {explanatoryImages.map((img, imgIndex) => (
                       <div
                         key={img.id}
                         className="group relative rounded-2xl overflow-hidden border border-border/80 bg-muted/30 flex flex-col"
                       >
-                        <div className="relative aspect-video w-full overflow-hidden bg-black/5">
-                          <Image
-                            src={img.url}
-                            alt={img.name || "Explanatory Image"}
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform duration-300"
-                            sizes="(max-width: 640px) 100vw, 33vw"
-                          />
-                        </div>
+                        <ImagePreview
+                          images={explanatoryImages.map((im) => ({ src: im.url, alt: im.name }))}
+                          index={imgIndex}
+                        >
+                          <div className="relative aspect-video w-full overflow-hidden bg-black/5">
+                            <Image
+                              src={img.url}
+                              alt={img.name || "Explanatory Image"}
+                              fill
+                              className="object-cover group-hover:scale-105 transition-transform duration-300"
+                              sizes="(max-width: 640px) 100vw, 33vw"
+                            />
+                          </div>
+                        </ImagePreview>
                         <div className="p-3 flex items-center justify-between gap-2 border-t border-border/60 bg-card">
                           <span
                             dir="auto"

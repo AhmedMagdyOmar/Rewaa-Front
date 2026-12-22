@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { ImagePreview } from "@/components/ui/image-preview";
 import * as React from "react";
 import { formatDurationDetail } from "@/lib/utils";
 import { StudentRedeemCodeDialog } from "../courses/StudentRedeemCodeDialog";
@@ -355,33 +356,41 @@ export function StudentCoursePreviewView({
           <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:order-2">
             <div className="rounded-2xl sm:rounded-3xl bg-card border border-border/80 shadow-md overflow-hidden p-5 sm:p-6 space-y-6">
               {/* 1. Video Preview or Cover Image */}
-              <div className="relative aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-muted border border-border/60 shadow-xs flex items-center justify-center">
-                {course.intro_video_url ? (
-                  <CustomVideoPlayer
-                    url={course.intro_video_url}
-                    title={title || "Course Intro Video"}
-                    poster={course.cover_image || undefined}
-                  />
-                ) : showCover ? (
-                  <>
-                    <Image
-                      src={course.cover_image!}
-                      alt={title || "Course cover"}
-                      fill
-                      priority
-                      unoptimized
-                      onError={() => setImageError(true)}
-                      className="object-cover"
-                      sizes="(max-width: 1024px) 100vw, 42vw"
+              <ImagePreview
+                images={
+                  !course.intro_video_url && showCover
+                    ? { src: course.cover_image!, alt: title || "Course cover" }
+                    : []
+                }
+              >
+                <div className="relative aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-muted border border-border/60 shadow-xs flex items-center justify-center">
+                  {course.intro_video_url ? (
+                    <CustomVideoPlayer
+                      url={course.intro_video_url}
+                      title={title || "Course Intro Video"}
+                      poster={course.cover_image || undefined}
                     />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                  </>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary text-2xl font-bold">
-                    <BookOpen className="size-12 opacity-60" />
-                  </div>
-                )}
-              </div>
+                  ) : showCover ? (
+                    <>
+                      <Image
+                        src={course.cover_image!}
+                        alt={title || "Course cover"}
+                        fill
+                        priority
+                        unoptimized
+                        onError={() => setImageError(true)}
+                        className="object-cover"
+                        sizes="(max-width: 1024px) 100vw, 42vw"
+                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary text-2xl font-bold">
+                      <BookOpen className="size-12 opacity-60" />
+                    </div>
+                  )}
+                </div>
+              </ImagePreview>
 
               {/* 2. Cost & Active Offers */}
               <div className="space-y-2">

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import {
   Sheet,
   SheetContent,
@@ -41,6 +42,15 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   const [open, setOpen] = useState(false);
+  // Notifications whose full text is shown (long messages start clamped).
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string | number>>(new Set());
+  const setExpanded = (id: string | number, expanded: boolean) =>
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (expanded) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const isMobile = useIsMobile();
 
   const router = useRouter();
@@ -63,7 +73,10 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
       setOpen(false);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       router.push(href as any);
+      return;
     }
+    // Nothing to open: tapping the notification shows (or hides) its whole text instead.
+    setExpanded(n.id, !expandedIds.has(n.id));
   };
 
   const handleDelete = (e: React.MouseEvent, id: string | number) => {
@@ -187,8 +200,10 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-start justify-between gap-2">
                                   <span
+                                    dir="auto"
                                     className={cn(
-                                      "line-clamp-1 text-sm",
+                                      "text-sm",
+                                      !expandedIds.has(notification.id) && "line-clamp-2",
                                       isUnread
                                         ? "font-semibold text-foreground"
                                         : "font-medium text-foreground/80",
@@ -201,12 +216,12 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                                   )}
                                 </div>
                                 {message && (
-                                  <p
-                                    dir="auto"
-                                    className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
-                                  >
-                                    {toPlainText(message)}
-                                  </p>
+                                  <ExpandableText
+                                    text={toPlainText(message)}
+                                    expanded={expandedIds.has(notification.id)}
+                                    onExpandedChange={(v) => setExpanded(notification.id, v)}
+                                    className="mt-0.5 text-xs leading-relaxed text-muted-foreground"
+                                  />
                                 )}
                                 {/* Phones delete by swiping the card (SwipeToDelete). */}
                                 {notification.created_at && (
@@ -286,7 +301,8 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                         <span
                           dir="auto"
                           className={cn(
-                            "font-medium transition-colors line-clamp-1",
+                            "font-medium transition-colors",
+                            !expandedIds.has(notification.id) && "line-clamp-2",
                             isUnread ? "text-foreground font-semibold" : "text-muted-foreground",
                           )}
                         >
@@ -307,15 +323,15 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                       </div>
 
                       {message && (
-                        <p
-                          dir="auto"
+                        <ExpandableText
+                          text={toPlainText(message)}
+                          expanded={expandedIds.has(notification.id)}
+                          onExpandedChange={(v) => setExpanded(notification.id, v)}
                           className={cn(
-                            "text-xs line-clamp-2 transition-colors",
+                            "w-full text-xs transition-colors",
                             isUnread ? "text-foreground/80" : "text-muted-foreground/70",
                           )}
-                        >
-                          {toPlainText(message)}
-                        </p>
+                        />
                       )}
 
                       {notification.created_at && (

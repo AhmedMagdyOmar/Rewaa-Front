@@ -9,6 +9,7 @@ import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { cn, formatEgyptianPhone } from "@/lib/utils";
 import { UserProfile } from "@/types/auth";
 import { Loader2, LogOut, MessageCircle, User } from "lucide-react";
+import { ThemeModeControl } from "@/components/layout/ThemeSwitcher";
 import { Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -34,6 +35,7 @@ export function ProfileDropdown({
 }: ProfileDropdownProps) {
   const locale = useLocale();
   const t = useTranslations("nav");
+  const tTheme = useTranslations("common.theme");
 
   // Localized user display name
   const isAr = locale === "ar";
@@ -175,6 +177,15 @@ export function ProfileDropdown({
               <span>{t("contactUs")}</span>
             </a>
           </DropdownMenuItem>
+        </div>
+
+        <DropdownMenuSeparator className="mx-1 my-1.5" />
+
+        <div className="px-1.5 pb-1.5">
+          <p className="mb-1.5 px-1.5 text-xs font-medium text-muted-foreground">
+            {tTheme("label")}
+          </p>
+          <ThemeModeControl fullWidth />
         </div>
 
         <DropdownMenuSeparator className="mx-1 my-1.5" />
