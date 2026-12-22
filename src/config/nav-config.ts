@@ -1,4 +1,5 @@
 import {
+  House,
   LayoutDashboard,
   Video,
   BookOpen,
@@ -24,6 +25,8 @@ export interface NavItem {
   isExternal?: boolean;
   /** Shorter label for the mobile bottom tab bar (translation key). */
   mobileLabel?: string;
+  /** Icon for the mobile bottom tab bar, when it differs from the sidebar one. */
+  mobileIcon?: LucideIcon;
   /** Authorities (any-of) required to see this item. Omitted = always visible. */
   permissions?: readonly string[];
 }
@@ -47,6 +50,7 @@ export const navConfig: NavConfig = {
       mobileLabel: "home",
       href: "/dashboard",
       icon: LayoutDashboard,
+      mobileIcon: House,
     },
     {
       label: "Courses",
@@ -102,7 +106,7 @@ export const studentNavConfig: NavConfig = {
     {
       label: "Home",
       href: "/student-dashboard",
-      icon: LayoutDashboard,
+      icon: House,
     },
 
     {

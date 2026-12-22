@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Bell, CheckCheck, Loader2, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -44,13 +44,37 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
   const [open, setOpen] = useState(false);
   // Notifications whose full text is shown (long messages start clamped).
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string | number>>(new Set());
-  const setExpanded = (id: string | number, expanded: boolean) =>
+  // Phone list items, so a card can grow or shrink smoothly when its text is expanded.
+  const itemRefs = useRef(new Map<string | number, HTMLElement>());
+  const resizing = useRef<{ id: string | number; from: number } | null>(null);
+  const setExpanded = (id: string | number, expanded: boolean) => {
+    const item = itemRefs.current.get(id);
+    resizing.current = item ? { id, from: item.offsetHeight } : null;
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (expanded) next.add(id);
       else next.delete(id);
       return next;
     });
+  };
+
+  // The card's height animates from its old size to the new one. (framer-motion's `layout`
+  // would scale the card instead, stretching the text while it moves.)
+  useLayoutEffect(() => {
+    const change = resizing.current;
+    resizing.current = null;
+    const item = change && itemRefs.current.get(change.id);
+    if (!change || !item || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = item.offsetHeight;
+    if (to === change.from) return;
+    item.animate(
+      [
+        { height: `${change.from}px`, overflow: "hidden" },
+        { height: `${to}px`, overflow: "hidden" },
+      ],
+      { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }, [expandedIds]);
   const isMobile = useIsMobile();
 
   const router = useRouter();
@@ -120,7 +144,8 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
             side="bottom"
             showCloseButton={false}
             onOpenAutoFocus={(event) => event.preventDefault()}
-            className="flex flex-col gap-0 rounded-t-[1.75rem] outline-none data-[side=bottom]:h-[85dvh] border-0 bg-background p-0 shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)]"
+            overlayClassName="bottom-sheet-overlay"
+            className="bottom-sheet flex flex-col gap-0 rounded-t-[1.75rem] outline-none data-[side=bottom]:h-[85dvh] border-0 bg-background p-0 shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)]"
           >
             <div className="flex justify-center pt-3 pb-1">
               <span className="h-1.5 w-10 rounded-full bg-muted-foreground/25" aria-hidden="true" />
@@ -165,7 +190,12 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
                       return (
                         <motion.li
                           key={notification.id}
-                          layout
+                          ref={(el) => {
+                            if (el) itemRefs.current.set(notification.id, el);
+                            else itemRefs.current.delete(notification.id);
+                          }}
+                          // Position only: the cards below slide, none is ever scaled.
+                          layout="position"
                           exit={{ height: 0, opacity: 0, paddingBottom: 0 }}
                           transition={{ duration: 0.2, ease: "easeOut" }}
                           className="pb-2"

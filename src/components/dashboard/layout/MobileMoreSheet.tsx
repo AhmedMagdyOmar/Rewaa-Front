@@ -122,7 +122,8 @@ export function MobileMoreSheet({
         showCloseButton={false}
         // Touch UI: don't flash a focus ring on the first control when the sheet opens.
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className="max-h-[88dvh] gap-0 overflow-y-auto outline-none overscroll-contain rounded-t-[1.75rem] border-0 bg-background p-0 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)] lg:hidden"
+        overlayClassName="bottom-sheet-overlay"
+        className="bottom-sheet max-h-[88dvh] gap-0 overflow-y-auto outline-none overscroll-contain rounded-t-[1.75rem] border-0 bg-background p-0 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)] lg:hidden"
       >
         {/* Grab handle */}
         <div className="sticky top-0 z-10 flex justify-center bg-background pt-3 pb-2">

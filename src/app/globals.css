@@ -457,10 +457,10 @@ html {
   left: calc(0.75rem + env(safe-area-inset-left));
   right: calc(0.75rem + env(safe-area-inset-right));
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  /* The bar is only as wide as its tabs (w-fit), but never wider than the space between the
-     side gaps, so on small phones the current tab label shortens instead of overflowing. */
+  /* One steady width (the tabs share it, the current one takes the spare room), capped so a
+     tablet does not stretch it; on small phones the current tab label shortens instead. */
   max-width: min(
-    28rem,
+    24rem,
     calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right))
   );
 }
@@ -937,5 +937,55 @@ html {
   .app-splash__bar::after,
   .app-splash__tagline {
     animation: none;
+  }
+}
+
+/* Phone bottom sheets (the "More" menus): slide up from the screen edge on a native sheet
+   curve, over a plain dim. No backdrop blur: blurring the whole page every frame is what made
+   the sheet stutter (and so feel slow) on mid-range phones. Unlayered, so these win over the
+   Tailwind enter/exit utilities of the shared Sheet. Radix waits for the exit animation. */
+.bottom-sheet-overlay {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: none;
+}
+.bottom-sheet-overlay[data-state="open"] {
+  animation: bottom-sheet-fade-in 260ms ease-out;
+}
+.bottom-sheet-overlay[data-state="closed"] {
+  animation: bottom-sheet-fade-out 200ms ease-in forwards;
+}
+.bottom-sheet {
+  will-change: transform;
+}
+.bottom-sheet[data-state="open"] {
+  animation: bottom-sheet-in 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.bottom-sheet[data-state="closed"] {
+  animation: bottom-sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes bottom-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes bottom-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes bottom-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bottom-sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet[data-state],
+  .bottom-sheet-overlay[data-state] {
+    animation-duration: 1ms;
   }
 }

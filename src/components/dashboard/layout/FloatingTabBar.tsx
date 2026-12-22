@@ -14,22 +14,32 @@ import type * as React from "react";
  * Tabs show only their icon; the current tab becomes a filled pill that slides between tabs and
  * reveals its label. Inactive labels stay in the DOM (collapsed, not display:none), so screen
  * readers still announce every tab.
+ *
+ * The bar keeps one width: every tab has the same base width and the current tab grows into the
+ * spare room (flex-grow, animated). Switching tabs hands that room from one tab to the other, so
+ * the bar never stretches and shrinks back while one label folds and the other unfolds.
  */
 /**
- * The fixed row that floats above the page; position + safe areas come from .app-bottom-nav.
- * It is only as wide as its tabs (w-fit + auto margins keep it centred), so a few icons never end
- * up spread across a wide screen with big empty gaps between them.
+ * The fixed row that floats above the page; position, safe areas and its (capped) width come
+ * from .app-bottom-nav, so a few icons never end up spread across a wide screen.
  */
 export const floatingNavClass =
-  "app-bottom-nav fixed z-40 mx-auto flex w-fit items-center gap-2 lg:hidden";
+  "app-bottom-nav fixed z-40 mx-auto flex items-center gap-2 lg:hidden";
 
 /** The capsule itself (a <ul> of tabs): 4rem tall, matching --mobile-bottom-nav-height. */
 export const floatingCapsuleClass =
-  "flex h-16 min-w-0 items-center gap-1 rounded-full bg-card/90 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_53_107/0.42),0_4px_12px_-6px_rgb(15_23_42/0.12)] ring-1 ring-slate-900/6 backdrop-blur-xl supports-backdrop-filter:bg-card/80";
+  "flex h-16 min-w-0 flex-1 items-center gap-1 rounded-full bg-card/90 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_53_107/0.42),0_4px_12px_-6px_rgb(15_23_42/0.12)] ring-1 ring-slate-900/6 backdrop-blur-xl supports-backdrop-filter:bg-card/80";
+
+/** The <li> around a tab: same base width for all, the current one takes the spare room. */
+export const floatingTabItemClass = (isActive: boolean) =>
+  cn(
+    "flex min-w-0 shrink-0 basis-12 justify-center transition-[flex-grow] duration-300 ease-out",
+    isActive ? "grow" : "grow-0",
+  );
 
 export const floatingTabClass = (isActive: boolean) =>
   cn(
-    "relative flex h-13 min-w-12 items-center justify-center rounded-full px-3 outline-none transition-[color,padding,transform] duration-300 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-primary/40",
+    "relative flex h-13 w-full min-w-0 items-center justify-center rounded-full px-3 outline-none transition-[color,padding,transform] duration-300 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-primary/40",
     isActive ? "px-3.5 text-white" : "text-slate-500 hover:text-slate-700",
   );
 
