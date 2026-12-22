@@ -3659,7 +3659,11 @@
         "lessonsDone": "الدروس المكتملة: {done} من {total}",
         "backToCourse": "العودة إلى الدورة",
         "minutes": "{count} دقيقة",
-        "lessonDone": "تم إكمال الدرس"
+        "lessonDone": "تم إكمال الدرس",
+        "pageTitle": "دورتي",
+        "accessUntil": "متاحة حتى {date}",
+        "nextLesson": "التالي: {title}",
+        "sectionDone": "{done}/{total} مكتملة"
       }
     },
     "coursePreview": {
@@ -3850,6 +3854,19 @@
         "showing": "عرض {start} إلى {end} من أصل {total} معاملة",
         "previous": "السابق",
         "next": "التالي"
+      },
+      "mobile": {
+        "credits": "الإيداعات",
+        "debits": "المدفوعات",
+        "explore": "استكشاف الدورات",
+        "orders": "طلباتي",
+        "transactions": "المعاملات",
+        "filters": {
+          "all": "الكل",
+          "credit": "الإيداعات",
+          "debit": "المدفوعات"
+        },
+        "balanceAfter": "الرصيد {amount} {currency}"
       }
     },
     "activationCodeRedemption": {
@@ -4029,7 +4046,13 @@
       "emptyDesc": "عندما تسجل في أي دورة تدريبية، ستظهر تفاصيل وحالة طلبك هنا.",
       "exploreCourses": "استكشف الدورات المتاحة",
       "errorTitle": "تعذر تحميل الطلبات",
-      "errorDesc": "حدث خطأ أثناء جلب قائمة الطلبات"
+      "errorDesc": "حدث خطأ أثناء جلب قائمة الطلبات",
+      "mobile": {
+        "all": "الكل",
+        "clearSearch": "مسح البحث",
+        "moreItems": "{count, plural, one {+ دورة أخرى} two {+ دورتين} few {+ {count} دورات} many {+ {count} دورة} other {+ {count} دورة}}",
+        "remainingValue": "متبقي {amount} {currency}"
+      }
     },
     "detail": {
       "backToOrders": "العودة لقائمة الطلبات",

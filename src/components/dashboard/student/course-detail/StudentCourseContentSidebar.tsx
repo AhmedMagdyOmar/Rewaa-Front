@@ -149,18 +149,18 @@ export function StudentCourseContentSidebar({
     <TooltipProvider delayDuration={200}>
       <div
         className={cn(
-          "flex flex-col h-full bg-card border border-border/80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs",
+          "flex flex-col h-full bg-card border border-border/80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none",
           className,
         )}
       >
         {/* Sidebar Header */}
-        <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 space-y-3">
+        <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 space-y-3 max-lg:space-y-0.5 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+              <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 max-lg:hidden">
                 <BookOpen className="size-5" />
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">
+              <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate max-lg:text-base">
                 {t("courseContent")}
               </h2>
             </div>
@@ -168,7 +168,7 @@ export function StudentCourseContentSidebar({
             <div className="flex items-center gap-2 shrink-0">
               <Badge
                 variant="secondary"
-                className="bg-primary/10 text-primary font-bold text-xs sm:text-sm px-2.5 py-0.5 border border-primary/20"
+                className="bg-primary/10 text-primary font-bold text-xs sm:text-sm px-2.5 py-0.5 border border-primary/20 max-lg:hidden"
               >
                 {t("totalProgress", { progress: progressPercentage })}
               </Badge>
@@ -195,18 +195,21 @@ export function StudentCourseContentSidebar({
           </div>
 
           {/* Count indicators: sections & lessons */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground font-medium">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground font-medium max-lg:text-xs">
             <span>{t("sectionsCount", { count: totalSections })}</span>
             <span>•</span>
             <span>{t("lessonsCount", { count: totalLessons })}</span>
           </div>
 
           {/* Progress Bar */}
-          <Progress value={progressPercentage} className="h-2.5 bg-primary/15 rounded-full" />
+          <Progress
+            value={progressPercentage}
+            className="h-2.5 bg-primary/15 rounded-full max-lg:hidden"
+          />
         </div>
 
         {/* Sections & Items Collapsible List */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 max-lg:overflow-visible max-lg:p-0">
           {sections.length === 0 ? (
             <div className="py-8 px-4 text-center text-sm text-muted-foreground border border-dashed rounded-xl">
               {t("empty.noSections")}
@@ -242,10 +245,10 @@ export function StudentCourseContentSidebar({
                     key={section.id || `section-${sIdx}`}
                     value={`section-${sIdx}`}
                     className={cn(
-                      "border rounded-xl px-3.5 py-1.5 bg-background data-[state=open]:bg-muted/30 transition-colors",
+                      "border rounded-xl px-3.5 py-1.5 bg-background data-[state=open]:bg-muted/30 transition-colors max-lg:rounded-3xl max-lg:px-4 max-lg:shadow-sm",
                       isSectionLocked
                         ? "border-amber-500/30 bg-amber-500/5 data-[state=open]:bg-amber-500/10 opacity-90"
-                        : "border-border/70",
+                        : "border-border/70 max-lg:border-border/60 max-lg:bg-card max-lg:data-[state=open]:bg-card",
                     )}
                   >
                     <AccordionTrigger className="hover:no-underline py-2.5 min-w-0 [&>svg]:shrink-0 [&>svg]:mt-1">
@@ -277,10 +280,18 @@ export function StudentCourseContentSidebar({
                           )}
                         </div>
                         <div className="flex items-center gap-2 ps-7 text-xs text-muted-foreground font-medium">
-                          <span>
-                            {sectionCompletedCount}/{sectionLessonsCount}{" "}
-                            {t("lessonsCount", { count: sectionLessonsCount })}
-                          </span>
+                          <span>{t("lessonsCount", { count: sectionLessonsCount })}</span>
+                          {sectionLessonsCount > 0 && (
+                            <>
+                              <span>•</span>
+                              <span className="tabular-nums">
+                                {t("mobile.sectionDone", {
+                                  done: sectionCompletedCount,
+                                  total: sectionLessonsCount,
+                                })}
+                              </span>
+                            </>
+                          )}
                           {sectionDurationMinutes > 0 && (
                             <>
                               <span>•</span>
@@ -294,7 +305,7 @@ export function StudentCourseContentSidebar({
                       </div>
                     </AccordionTrigger>
 
-                    <AccordionContent className="pt-2.5 pb-3.5 space-y-2 border-t border-border/50 mt-1">
+                    <AccordionContent className="pt-2.5 pb-3.5 space-y-2 border-t border-border/50 mt-1 max-lg:space-y-1">
                       {/* If locked, display lock explanation warning box */}
                       {isSectionLocked && (
                         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm text-amber-800 flex items-start gap-2.5 mb-2">
@@ -331,7 +342,7 @@ export function StudentCourseContentSidebar({
                                 ? "bg-muted/40 border-border/40 text-muted-foreground cursor-not-allowed opacity-75"
                                 : isSelected
                                   ? "bg-primary/10 border-primary/40 text-primary shadow-xs font-semibold cursor-pointer"
-                                  : "bg-background hover:bg-muted/60 border-border/60 text-foreground cursor-pointer",
+                                  : "bg-background hover:bg-muted/60 border-border/60 text-foreground cursor-pointer max-lg:border-transparent max-lg:bg-transparent max-lg:px-1.5 max-lg:active:bg-muted/60",
                             )}
                             onClick={() => {
                               if (isLessonLocked) {
@@ -388,7 +399,7 @@ export function StudentCourseContentSidebar({
                                           "text-xs sm:text-sm leading-snug",
                                           isCompleted &&
                                             !isSelected &&
-                                            "line-through text-muted-foreground opacity-80",
+                                            "text-muted-foreground lg:line-through lg:opacity-80",
                                         )}
                                       >
                                         {lessonTitle}

@@ -3658,7 +3658,11 @@
         "lessonsDone": "Lessons done: {done} of {total}",
         "backToCourse": "Back to the course",
         "minutes": "{count} min",
-        "lessonDone": "Lesson completed"
+        "lessonDone": "Lesson completed",
+        "pageTitle": "My course",
+        "accessUntil": "Available until {date}",
+        "nextLesson": "Next: {title}",
+        "sectionDone": "{done}/{total} done"
       }
     },
     "coursePreview": {
@@ -3849,6 +3853,19 @@
         "showing": "Showing {start} to {end} of {total, plural, =0 {no transactions} one {1 transaction} other {{total} transactions}}",
         "previous": "Previous",
         "next": "Next"
+      },
+      "mobile": {
+        "credits": "Credits",
+        "debits": "Payments",
+        "explore": "Explore courses",
+        "orders": "My orders",
+        "transactions": "Transactions",
+        "filters": {
+          "all": "All",
+          "credit": "Credits",
+          "debit": "Payments"
+        },
+        "balanceAfter": "Balance {amount} {currency}"
       }
     },
     "activationCodeRedemption": {
@@ -4028,7 +4045,13 @@
       "emptyDesc": "When you enroll in courses, your order details and payment statuses will appear here.",
       "exploreCourses": "Explore Courses",
       "errorTitle": "Failed to load orders",
-      "errorDesc": "An error occurred while fetching your orders"
+      "errorDesc": "An error occurred while fetching your orders",
+      "mobile": {
+        "all": "All",
+        "clearSearch": "Clear search",
+        "moreItems": "{count, plural, one {+1 more course} other {+{count} more courses}}",
+        "remainingValue": "{amount} {currency} left"
+      }
     },
     "detail": {
       "backToOrders": "Back to Orders",

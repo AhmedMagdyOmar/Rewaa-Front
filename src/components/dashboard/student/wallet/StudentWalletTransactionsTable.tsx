@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { BackendWalletTransaction } from "@/types/api-contracts";
+import { cn } from "@/lib/utils";
 
 interface StudentWalletTransactionsTableProps {
   transactions: BackendWalletTransaction[];
@@ -34,6 +35,8 @@ export function StudentWalletTransactionsTable({
   currency = "EGP",
 }: StudentWalletTransactionsTableProps) {
   const t = useTranslations("studentDashboard.wallet");
+  const tm = useTranslations("studentDashboard.wallet.mobile");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const formatDate = (dateStr: string) => {
@@ -153,121 +156,259 @@ export function StudentWalletTransactionsTable({
     );
   }
 
-  return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader className="bg-muted/40">
-          <TableRow className="hover:bg-transparent *:rtl:text-start">
-            <TableHead className="w-24 text-xs font-bold">{t("table.id")}</TableHead>
-            <TableHead className="text-xs font-bold">{t("table.reason")}</TableHead>
-            <TableHead className="text-xs font-bold">{t("table.type")}</TableHead>
-            <TableHead className="text-xs font-bold text-end">{t("table.amount")}</TableHead>
-            <TableHead className="text-xs font-bold text-end">{t("table.balanceAfter")}</TableHead>
-            <TableHead className="text-xs font-bold text-end">{t("table.date")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {transactions.map((tx) => {
-            const isCredit = tx.direction === "credit";
-            const numAmount = Number(tx.amount || 0);
-            const numBalanceAfter =
-              tx.balance_after !== undefined && tx.balance_after !== null
-                ? Number(tx.balance_after)
-                : null;
+  // ── Phones/tablets: rows grouped by day ─────────────────────────────────────
+  const dateLocale = locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  const currencyLabel =
+    currency === "EGP" ? tCommon("egp") : currency === "SAR" ? tCommon("sar") : currency;
+  const fmt = (value: number) =>
+    value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const thisYear = new Date().getFullYear();
+  const groups: { key: string; label: string; items: BackendWalletTransaction[] }[] = [];
+  for (const tx of transactions) {
+    const d = new Date(tx.created_at);
+    const valid = !isNaN(d.getTime());
+    const key = valid ? d.toDateString() : "-";
+    let group = groups.find((g) => g.key === key);
+    if (!group) {
+      group = {
+        key,
+        label: valid
+          ? d.toLocaleDateString(dateLocale, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: d.getFullYear() === thisYear ? undefined : "numeric",
+            })
+          : "-",
+        items: [],
+      };
+      groups.push(group);
+    }
+    group.items.push(tx);
+  }
+  const reasonIcon = (reason: string, isCredit: boolean) =>
+    reason === "course_purchase"
+      ? ShoppingBag
+      : reason === "refund" || reason === "wallet_refund"
+        ? RotateCcw
+        : reason === "activation_code"
+          ? Gift
+          : isCredit
+            ? ArrowDownRight
+            : ArrowUpRight;
 
-            return (
-              <TableRow key={tx.id} className="hover:bg-muted/30 transition-colors">
-                {/* ID & Order reference */}
-                <TableCell className="font-mono text-xs font-semibold rtl:text-end" dir="ltr">
-                  #{tx.id}
-                  {tx.order_id && (
-                    <div className="mt-0.5">
-                      <Link
-                        href={`/student-dashboard/orders/${tx.order_id}`}
-                        className="text-[11px] font-mono text-primary hover:underline"
-                      >
-                        {tx.order_number
-                          ? tx.order_number
-                          : t("table.orderNumber", { number: tx.order_id })}
-                      </Link>
-                    </div>
-                  )}
-                </TableCell>
-
-                {/* Reason & description badge */}
-                <TableCell>
-                  <div className="space-y-1">
-                    <div>{getReasonBadge(tx.reason, tx.reason_label)}</div>
-                    {tx.notes && (
-                      <p dir="auto" className="text-xs text-muted-foreground line-clamp-1">
-                        {tx.notes}
+  const mobileList = (
+    <div className="space-y-4 lg:hidden">
+      {groups.map((group) => (
+        <section key={group.key}>
+          <h4 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{group.label}</h4>
+          <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
+            {group.items.map((tx) => {
+              const isCredit = tx.direction === "credit";
+              const Icon = reasonIcon(tx.reason, isCredit);
+              const label = t.has(`reasons.${tx.reason}`)
+                ? t(`reasons.${tx.reason}`)
+                : tx.reason_label || tx.reason;
+              const d = new Date(tx.created_at);
+              const time = isNaN(d.getTime())
+                ? ""
+                : d.toLocaleTimeString(dateLocale, { hour: "numeric", minute: "2-digit" });
+              const orderRef = tx.order_id ? t("table.orderNumber", { number: tx.order_id }) : null;
+              const balanceAfter =
+                tx.balance_after !== undefined && tx.balance_after !== null
+                  ? Number(tx.balance_after)
+                  : null;
+              const row = (
+                <>
+                  <span
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-2xl",
+                      isCredit
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+                    )}
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{label}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {time}
+                      {orderRef && (
+                        <>
+                          {" · "}
+                          <bdi>{orderRef}</bdi>
+                        </>
+                      )}
+                      {!orderRef && tx.notes && <bdi>{" · " + tx.notes}</bdi>}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-end">
+                    <p
+                      className={cn(
+                        "text-sm font-extrabold",
+                        isCredit
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400",
+                      )}
+                    >
+                      <bdi dir="ltr" className="tabular-nums">
+                        {isCredit ? "+" : "-"}
+                        {fmt(Number(tx.amount || 0))}
+                      </bdi>{" "}
+                      <span className="text-[11px] font-medium">{currencyLabel}</span>
+                    </p>
+                    {balanceAfter !== null && (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {tm("balanceAfter", { amount: fmt(balanceAfter), currency: currencyLabel })}
                       </p>
                     )}
                   </div>
-                </TableCell>
+                </>
+              );
+              return tx.order_id ? (
+                <Link
+                  key={tx.id}
+                  href={`/student-dashboard/orders/${tx.order_id}`}
+                  className="flex items-center gap-3 px-4 py-3.5 transition-colors active:bg-muted/50"
+                >
+                  {row}
+                </Link>
+              ) : (
+                <div key={tx.id} className="flex items-center gap-3 px-4 py-3.5">
+                  {row}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 
-                {/* Direction */}
-                <TableCell>
-                  <div className="flex items-center gap-1.5">
-                    {isCredit ? (
-                      <div className="size-6 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-                        <ArrowDownRight className="size-3.5" />
-                      </div>
-                    ) : (
-                      <div className="size-6 rounded-full bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
-                        <ArrowUpRight className="size-3.5" />
+  return (
+    <>
+      {mobileList}
+      <div className="overflow-x-auto max-lg:hidden">
+        <Table>
+          <TableHeader className="bg-muted/40">
+            <TableRow className="hover:bg-transparent *:rtl:text-start">
+              <TableHead className="w-24 text-xs font-bold">{t("table.id")}</TableHead>
+              <TableHead className="text-xs font-bold">{t("table.reason")}</TableHead>
+              <TableHead className="text-xs font-bold">{t("table.type")}</TableHead>
+              <TableHead className="text-xs font-bold text-end">{t("table.amount")}</TableHead>
+              <TableHead className="text-xs font-bold text-end">
+                {t("table.balanceAfter")}
+              </TableHead>
+              <TableHead className="text-xs font-bold text-end">{t("table.date")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {transactions.map((tx) => {
+              const isCredit = tx.direction === "credit";
+              const numAmount = Number(tx.amount || 0);
+              const numBalanceAfter =
+                tx.balance_after !== undefined && tx.balance_after !== null
+                  ? Number(tx.balance_after)
+                  : null;
+
+              return (
+                <TableRow key={tx.id} className="hover:bg-muted/30 transition-colors">
+                  {/* ID & Order reference */}
+                  <TableCell className="font-mono text-xs font-semibold rtl:text-end" dir="ltr">
+                    #{tx.id}
+                    {tx.order_id && (
+                      <div className="mt-0.5">
+                        <Link
+                          href={`/student-dashboard/orders/${tx.order_id}`}
+                          className="text-[11px] font-mono text-primary hover:underline"
+                        >
+                          {tx.order_number
+                            ? tx.order_number
+                            : t("table.orderNumber", { number: tx.order_id })}
+                        </Link>
                       </div>
                     )}
+                  </TableCell>
+
+                  {/* Reason & description badge */}
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div>{getReasonBadge(tx.reason, tx.reason_label)}</div>
+                      {tx.notes && (
+                        <p dir="auto" className="text-xs text-muted-foreground line-clamp-1">
+                          {tx.notes}
+                        </p>
+                      )}
+                    </div>
+                  </TableCell>
+
+                  {/* Direction */}
+                  <TableCell>
+                    <div className="flex items-center gap-1.5">
+                      {isCredit ? (
+                        <div className="size-6 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                          <ArrowDownRight className="size-3.5" />
+                        </div>
+                      ) : (
+                        <div className="size-6 rounded-full bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                          <ArrowUpRight className="size-3.5" />
+                        </div>
+                      )}
+                      <span
+                        className={`text-xs font-bold ${
+                          isCredit ? "text-emerald-600" : "text-rose-600"
+                        }`}
+                      >
+                        {isCredit ? t("directions.credit") : t("directions.debit")}
+                      </span>
+                    </div>
+                  </TableCell>
+
+                  {/* Amount */}
+                  <TableCell className="text-end font-bold text-sm" dir="ltr">
                     <span
-                      className={`text-xs font-bold ${
-                        isCredit ? "text-emerald-600" : "text-rose-600"
-                      }`}
+                      className={
+                        isCredit ? "text-emerald-600 font-black" : "text-rose-600 font-black"
+                      }
                     >
-                      {isCredit ? t("directions.credit") : t("directions.debit")}
-                    </span>
-                  </div>
-                </TableCell>
-
-                {/* Amount */}
-                <TableCell className="text-end font-bold text-sm" dir="ltr">
-                  <span
-                    className={
-                      isCredit ? "text-emerald-600 font-black" : "text-rose-600 font-black"
-                    }
-                  >
-                    {isCredit ? "+" : "-"}
-                    {numAmount.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>{" "}
-                  <span className="text-xs font-normal text-muted-foreground">{currency}</span>
-                </TableCell>
-
-                {/* Balance After */}
-                <TableCell className="text-end font-medium text-xs text-muted-foreground" dir="ltr">
-                  {numBalanceAfter !== null ? (
-                    <span>
-                      {numBalanceAfter.toLocaleString("en-US", {
+                      {isCredit ? "+" : "-"}
+                      {numAmount.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
-                      })}{" "}
-                      <span className="text-[10px]">{currency}</span>
-                    </span>
-                  ) : (
-                    "-"
-                  )}
-                </TableCell>
+                      })}
+                    </span>{" "}
+                    <span className="text-xs font-normal text-muted-foreground">{currency}</span>
+                  </TableCell>
 
-                {/* Date */}
-                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                  {formatDate(tx.created_at)}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+                  {/* Balance After */}
+                  <TableCell
+                    className="text-end font-medium text-xs text-muted-foreground"
+                    dir="ltr"
+                  >
+                    {numBalanceAfter !== null ? (
+                      <span>
+                        {numBalanceAfter.toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        <span className="text-[10px]">{currency}</span>
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </TableCell>
+
+                  {/* Date */}
+                  <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                    {formatDate(tx.created_at)}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }

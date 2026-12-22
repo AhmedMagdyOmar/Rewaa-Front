@@ -7,6 +7,8 @@ import { useStudentCourseDetail } from "@/hooks/use-student-course-detail";
 import { useStudentEnroll } from "@/hooks/use-student-enroll";
 import { useStudentLessonDetail, useToggleLessonCompletion } from "@/hooks/use-student-lesson";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useHideSupportWhatsApp } from "@/lib/support-whatsapp-visibility";
 import {
   BackendCourseContentSection,
   BackendCourseContentSectionLesson,
@@ -30,6 +32,9 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
   const locale = useLocale();
   const tPreview = useTranslations("studentDashboard.coursePreview");
   const tDetails = useTranslations("studentDashboard.courseDetails");
+  // Phones/tablets: the floating WhatsApp button would sit over the lessons while studying.
+  const isMobile = useIsMobile();
+  useHideSupportWhatsApp(isMobile);
 
   // React Query for live backend course details
   const {

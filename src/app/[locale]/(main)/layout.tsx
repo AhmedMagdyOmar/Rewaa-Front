@@ -1,8 +1,6 @@
 import "@/app/globals.css";
 import { ResponsiveTables } from "@/components/layout/ResponsiveTables";
 import { ThemeColorSync } from "@/components/layout/ThemeSwitcher";
-import { AppSplash } from "@/components/pwa/AppSplash";
-import { AppSplashDismiss } from "@/components/pwa/AppSplashDismiss";
 import { AppUpdateWatcher } from "@/components/pwa/AppUpdateWatcher";
 import { PullToRefresh } from "@/components/pwa/PullToRefresh";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
@@ -87,8 +85,6 @@ export default async function MainLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppSplash locale={locale} />
-          <AppSplashDismiss />
           <ThemeColorSync />
           <NextIntlClientProvider locale={locale} messages={messages}>
             <QueryProvider>
