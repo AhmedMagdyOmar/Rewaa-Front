@@ -158,7 +158,7 @@ export function PdfViewerDialog({ open, onClose, url, title }: PdfViewerDialogPr
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 flex flex-col bg-neutral-950 text-white outline-none"
+          className="theme-fixed fixed inset-0 z-50 flex flex-col bg-neutral-950 text-white outline-none"
         >
           {/* Top bar */}
           <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-neutral-900 px-3 pt-[max(env(safe-area-inset-top),0.625rem)] pb-2.5">
@@ -401,7 +401,7 @@ function PdfPage({ doc, pageNumber, width, height, root, ref }: PdfPageProps) {
   return (
     <div
       ref={holderRef}
-      className="relative shrink-0 overflow-hidden rounded-md bg-white shadow-lg shadow-black/40"
+      className="relative shrink-0 overflow-hidden rounded-md bg-[#fff] shadow-lg shadow-black/40"
       style={{ width, height }}
     >
       {/* The canvas takes its text direction from the page; right to left

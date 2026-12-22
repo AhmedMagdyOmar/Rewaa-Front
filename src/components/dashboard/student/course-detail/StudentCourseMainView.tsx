@@ -100,9 +100,12 @@ export function StudentCourseMainView({
             : "max-h-[5.5rem] cursor-pointer overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,black_35%,transparent)]"
         }
       >
-        <div className="prose prose-sm max-w-none">
-          <MarkdownViewer content={description} isRtl={isRtl} />
-        </div>
+        {/* The viewer sets the full prose size itself; the phone card reads at body size. */}
+        <MarkdownViewer
+          content={description}
+          isRtl={isRtl}
+          className="prose-sm leading-relaxed prose-p:my-1.5 prose-headings:my-2"
+        />
       </div>
       <button
         type="button"
