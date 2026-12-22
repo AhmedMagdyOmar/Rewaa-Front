@@ -15,6 +15,7 @@ import {
   floatingCapsuleClass,
   floatingNavClass,
   floatingTabClass,
+  floatingTabItemClass,
 } from "./FloatingTabBar";
 import { isNavItemActive, MobileMoreSheet } from "./MobileMoreSheet";
 import { MobileQuickCreateSheet, useQuickCreateActions } from "./MobileQuickCreateSheet";
@@ -102,14 +103,14 @@ export function MobileBottomNav({
               {tabs.map((tab) => {
                 const isActive = activeHref === tab.href;
                 return (
-                  <li key={tab.href} className="flex min-w-0 justify-center">
+                  <li key={tab.href} className={floatingTabItemClass(isActive)}>
                     <Link
                       href={tab.href}
                       aria-current={isActive ? "page" : undefined}
                       className={floatingTabClass(isActive)}
                     >
                       <FloatingTabContent
-                        icon={tab.icon}
+                        icon={tab.mobileIcon ?? tab.icon}
                         label={getNavLabel(tab.mobileLabel ?? tab.label)}
                         isActive={isActive}
                         indicatorId="mobile-bottom-nav-indicator"
@@ -119,7 +120,7 @@ export function MobileBottomNav({
                 );
               })}
 
-              <li className="flex min-w-0 justify-center">
+              <li className={floatingTabItemClass(moreActive)}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((open) => !open)}

@@ -4,7 +4,7 @@ import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/
 import { Link, usePathname } from "@/i18n/routing";
 import { useMobileNavHeightVar, useMobileNavStore } from "@/lib/stores/mobile-nav-store";
 import { LayoutGroup } from "framer-motion";
-import { BookOpen, Compass, FileQuestion, LayoutDashboard, Menu } from "lucide-react";
+import { BookOpen, Compass, FileQuestion, House, Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import {
@@ -12,6 +12,7 @@ import {
   floatingCapsuleClass,
   floatingNavClass,
   floatingTabClass,
+  floatingTabItemClass,
 } from "./FloatingTabBar";
 import { StudentMoreSheet } from "./StudentMoreSheet";
 
@@ -63,7 +64,7 @@ export function StudentMobileNav() {
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     href?: string;
   }> = [
-    { key: "home", label: t("home"), icon: LayoutDashboard, href: BASE },
+    { key: "home", label: t("home"), icon: House, href: BASE },
     { key: "courses", label: t("courses"), icon: BookOpen, href: `${BASE}/courses` },
     { key: "explore", label: t("explore"), icon: Compass, href: `${BASE}/courses/explore` },
     { key: "exams", label: t("exams"), icon: FileQuestion, href: `${BASE}/exams` },
@@ -88,7 +89,7 @@ export function StudentMobileNav() {
                   />
                 );
                 return (
-                  <li key={key} className="flex min-w-0 justify-center">
+                  <li key={key} className={floatingTabItemClass(isActive)}>
                     {href ? (
                       <Link
                         href={href}
