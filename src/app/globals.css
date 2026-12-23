@@ -400,6 +400,41 @@
   margin-left: var(--removed-body-scroll-bar-size, 0px) !important;
 }
 
+/* Scrollbars with a mouse or trackpad: a slim rounded thumb in the app's colours on a clear track,
+ * instead of the grey system bar. It widens a little under the pointer and turns the brand colour
+ * while dragged. Touch screens hide scrollbars altogether (see the touch section below). Chrome
+ * ignores these ::-webkit- rules on any element given scrollbar-color, so that is Firefox-only. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--primary);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+    }
+  }
+}
+
 /* Toasts (AppToaster): white card, tinted icon badge, countdown bar in the toast color. */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
   --toast-accent: var(--primary);
