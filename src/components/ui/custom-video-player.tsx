@@ -46,6 +46,34 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
  * the end starts over next time instead of reopening on its end screen.
  */
 class ResumeStorage extends LocalMediaStorage {
+  #youtube = false;
+  #heldTime: number | null = null;
+
+  override onChange(...args: Parameters<LocalMediaStorage["onChange"]>) {
+    this.#youtube = args[0].type === "video/youtube";
+    this.#heldTime = null;
+    super.onChange(...args);
+  }
+
+  /**
+   * The player jumps to the saved position as soon as the video is ready. YouTube starts playing
+   * when told to jump, and the player then stops that unrequested playback and swallows the
+   * student's next tap on play (he has to tap twice, or the video never starts). For YouTube the
+   * position is held back and applied once the student's own play has begun (takeHeldTime).
+   */
+  override async getTime() {
+    const time = await super.getTime();
+    if (!this.#youtube) return time;
+    this.#heldTime = time !== null && time > 0 ? time : null;
+    return null;
+  }
+
+  takeHeldTime() {
+    const time = this.#heldTime;
+    this.#heldTime = null;
+    return time;
+  }
+
   override async setTime(time: number, ended?: boolean) {
     return super.setTime(ended ? -1 : time, Boolean(ended));
   }
@@ -168,6 +196,12 @@ export function CustomVideoPlayer({
         // when a drag ends, while the video is already playing).
         onMediaPlayRequest={() => setPlayPending(Boolean(playerRef.current?.state.paused))}
         onPlay={() => setPlayPending(false)}
+        // YouTube: once the video is really playing, go to where the student stopped last time
+        // (jumping while YouTube is still starting up leaves it stuck at the start).
+        onPlaying={() => {
+          const resumeAt = storage?.takeHeldTime();
+          if (resumeAt && playerRef.current) playerRef.current.currentTime = resumeAt;
+        }}
         onPause={() => setPlayPending(false)}
         onPlayFail={() => setPlayPending(false)}
         onError={() => setPlayPending(false)}
