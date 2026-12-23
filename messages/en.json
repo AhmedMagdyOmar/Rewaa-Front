@@ -48,7 +48,8 @@
       "normalSpeed": "Normal (1x)",
       "pip": "Picture in Picture",
       "enterFullscreen": "Enter Fullscreen",
-      "exitFullscreen": "Exit Fullscreen"
+      "exitFullscreen": "Exit Fullscreen",
+      "volume": "Volume"
     },
     "permissionDenied": {
       "title": "You don't have permission to view this page",

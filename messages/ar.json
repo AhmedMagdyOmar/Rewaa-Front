@@ -48,7 +48,8 @@
       "normalSpeed": "عادي (1x)",
       "pip": "صورة داخل صورة",
       "enterFullscreen": "ملء الشاشة",
-      "exitFullscreen": "الخروج من ملء الشاشة"
+      "exitFullscreen": "الخروج من ملء الشاشة",
+      "volume": "مستوى الصوت"
     },
     "permissionDenied": {
       "title": "ليست لديك صلاحية لعرض هذه الصفحة",

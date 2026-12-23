@@ -115,6 +115,26 @@ function decodeEntities(s: string): string {
   });
 }
 
+const ARABIC_LETTER = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+const LATIN_LETTER = /[A-Za-z\u00C0-\u024F]/g;
+
+/**
+ * The direction a piece of written content reads in: that of whichever script most of its letters
+ * are in. A teacher's text keeps its own direction whatever the interface language is (Arabic
+ * notes on the English interface, English questions on the Arabic one); `fallback` decides when
+ * the letters are even or there are none.
+ */
+export function textDirection(
+  value: string | null | undefined,
+  fallback: "rtl" | "ltr",
+): "rtl" | "ltr" {
+  const text = toPlainText(value).replace(/https?:\/\/\S+/g, " ");
+  const arabic = text.match(ARABIC_LETTER)?.length ?? 0;
+  const latin = text.match(LATIN_LETTER)?.length ?? 0;
+  if (arabic === latin) return fallback;
+  return arabic > latin ? "rtl" : "ltr";
+}
+
 /** Strip HTML/markdown to plain text. Server-safe (regex only, no DOM). */
 export function toPlainText(value: string | null | undefined): string {
   if (!value) return "";

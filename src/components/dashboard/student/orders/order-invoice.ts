@@ -124,7 +124,10 @@ export function useOrderInvoice(order: BackendOrder | undefined): OrderInvoice |
     orderNumber: order.order_number || `#${order.id}`,
     issueDate: numericDate(order.paid_at || approved.at(-1)?.reviewed_at || order.created_at),
     orderDate: numericDate(order.created_at),
-    paymentMethod: [...new Set(approved.map((p) => methodLabel(p.method)))].join("، ") || undefined,
+    paymentMethod:
+      [...new Set(approved.map((p) => methodLabel(p.method)))].join(
+        locale === "ar" ? "، " : ", ",
+      ) || undefined,
     status,
     billTo: { name, phone, email },
     items: (order.items ?? []).map((item) => {

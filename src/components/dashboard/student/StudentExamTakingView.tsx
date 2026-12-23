@@ -963,7 +963,7 @@ export function StudentExamTakingView({
               <span>
                 {t("submitDialog.unansweredShort", { count: unansweredCount })}{" "}
                 <span className="tabular-nums">
-                  ({unansweredNumbers.slice(0, 8).join("، ")}
+                  ({unansweredNumbers.slice(0, 8).join(isAr ? "، " : ", ")}
                   {unansweredNumbers.length > 8 ? "…" : ""})
                 </span>
               </span>

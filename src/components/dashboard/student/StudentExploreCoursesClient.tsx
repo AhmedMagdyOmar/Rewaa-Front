@@ -282,7 +282,7 @@ export function StudentExploreCoursesClient() {
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs overflow-hidden text-right h-full"
+                className="flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs overflow-hidden text-start h-full"
               >
                 <div className="aspect-[16/9] w-full bg-muted animate-pulse" />
                 <div className="p-4 pb-3 space-y-2.5">
