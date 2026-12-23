@@ -53,7 +53,10 @@ export function getErrorMessage(error: unknown, dataObj?: unknown): string | nul
       msg.includes("Connection: mysql") ||
       msg.includes("Connection: sqlite")
     ) {
-      return "حدث خطأ غير متوقع أثناء معالجة الطلب، يرجى المحاولة مرة أخرى.";
+      const isEnglish = typeof document !== "undefined" && document.documentElement.lang === "en";
+      return isEnglish
+        ? "Something went wrong while processing your request. Please try again."
+        : "حدث خطأ غير متوقع أثناء معالجة الطلب، يرجى المحاولة مرة أخرى.";
     }
     return msg;
   };

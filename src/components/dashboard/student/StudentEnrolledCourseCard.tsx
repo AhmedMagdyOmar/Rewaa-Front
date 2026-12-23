@@ -12,6 +12,7 @@ import * as React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, formatDuration } from "@/lib/utils";
 import { canOptimizeImage } from "@/lib/image-optimization";
+import { joinIsolated } from "@/lib/bidi";
 
 export interface StudentEnrolledCourseCardProps {
   course: BackendMyCourse | Course;
@@ -310,12 +311,10 @@ export function StudentEnrolledCourseCard({
           {title}
         </h3>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {[
+          {joinIsolated([
             instructorName,
             lessonsCount ? tCourses("card.lessonsShort", { count: lessonsCount }) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          ])}
         </p>
         {isExpired ? (
           <div className="mt-2 flex items-center justify-between gap-2">

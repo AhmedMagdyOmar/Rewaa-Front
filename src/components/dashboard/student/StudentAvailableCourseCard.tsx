@@ -23,6 +23,7 @@ import * as React from "react";
 import { toPlainText } from "@/lib/rich-content";
 import { cn } from "@/lib/utils";
 import { canOptimizeImage } from "@/lib/image-optimization";
+import { joinIsolated } from "@/lib/bidi";
 
 export function renderSubjectIcon(subjectName: string, className = "size-3.5"): React.ReactNode {
   if (subjectName.includes("فيزياء")) return <Atom className={className} />;
@@ -155,14 +156,12 @@ export function StudentAvailableCourseCard({
           {title}
         </h3>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {[
+          {joinIsolated([
             instructorName,
             course.lessons_count > 0
               ? tCourses("card.lessonsShort", { count: course.lessons_count })
               : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          ])}
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           {enrolled ? (
@@ -215,7 +214,7 @@ export function StudentAvailableCourseCard({
       {compactCard}
       <article
         className={cn(
-          "group relative flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 overflow-hidden text-right h-full max-lg:rounded-3xl max-lg:shadow-sm max-lg:hover:translate-y-0",
+          "group relative flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 overflow-hidden text-start h-full max-lg:rounded-3xl max-lg:shadow-sm max-lg:hover:translate-y-0",
           compactOnMobile && "max-lg:hidden",
         )}
       >
@@ -346,7 +345,7 @@ export function StudentAvailableCourseCard({
                     <User className="size-4 text-primary/70" />
                   )}
                 </div>
-                <div className="min-w-0 text-right">
+                <div className="min-w-0 text-start">
                   <p
                     dir="auto"
                     className="text-xs font-bold text-foreground truncate group-hover/teacher:text-primary transition-colors"
@@ -363,7 +362,7 @@ export function StudentAvailableCourseCard({
             )}
 
             {/* Price Tag */}
-            <div className="text-left shrink-0">
+            <div className="text-end shrink-0">
               {isFree ? (
                 <span className="inline-block text-sm font-black text-emerald-600 dark:text-emerald-400">
                   {tCourses("card.free")}

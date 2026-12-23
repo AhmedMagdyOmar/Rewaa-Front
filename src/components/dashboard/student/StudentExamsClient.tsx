@@ -49,6 +49,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { ChipScroller, MobileSearchFilterBar } from "./MobileFilterBar";
+import { joinIsolated } from "@/lib/bidi";
 
 export type StudentExamScope = "general" | "course";
 export type StudentExamTab = "required" | "completed";
@@ -413,13 +414,11 @@ export function StudentExamsClient() {
     const accessCourse = exam.access?.course ?? null;
     const courseTitleStr =
       getLocalizedString(exam.course?.title) || getLocalizedString(accessCourse?.title);
-    const meta = [
+    const meta = joinIsolated([
       subjectStr,
       isGeneralScope ? stageStr : courseTitleStr || stageStr,
       exam.instructor?.full_name,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ]);
     const maxAttempts = exam.max_attempts || 1;
 
     if (!isRequiredTab) {

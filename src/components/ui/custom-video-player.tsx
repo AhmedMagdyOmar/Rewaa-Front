@@ -7,6 +7,7 @@ import {
   Gesture,
   LocalMediaStorage,
   MediaPlayer,
+  type MediaPlayerInstance,
   MediaProvider,
   MuteButton,
   PlayButton,
@@ -38,7 +39,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 /**
  * Remembers where each video was left (and speed / volume) in localStorage. A video watched to
@@ -49,6 +50,16 @@ class ResumeStorage extends LocalMediaStorage {
     return super.setTime(ended ? -1 : time, Boolean(ended));
   }
 }
+
+/**
+ * Play was asked for but has not begun. A YouTube video reports "paused" until YouTube answers,
+ * which can take a second or two on the first play: without this the play button stays and
+ * nothing seems to happen.
+ */
+const PlayPendingContext = createContext(false);
+
+/** Longest we show a pending play as loading if the video never answers. */
+const PLAY_PENDING_MAX_MS = 15_000;
 
 export interface CustomVideoPlayerProps {
   url?: string | null;
@@ -81,7 +92,16 @@ export function CustomVideoPlayer({
   const [storage] = useState(() => (rememberProgress ? new ResumeStorage() : null));
   // "Try again" after an error mounts a fresh player.
   const [attempt, setAttempt] = useState(0);
+  const [playPending, setPlayPending] = useState(false);
+  const playerRef = useRef<MediaPlayerInstance>(null);
   const drivePreview = getDrivePreviewUrl(url);
+
+  useEffect(() => {
+    if (!playPending) return;
+    const id = window.setTimeout(() => setPlayPending(false), PLAY_PENDING_MAX_MS);
+    return () => window.clearTimeout(id);
+  }, [playPending]);
+  const t = useTranslations("common.videoPlayer");
 
   if (!url) {
     return (
@@ -92,9 +112,9 @@ export function CustomVideoPlayer({
         )}
       >
         <div className="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center">
-          <Play className="w-5 h-5 text-slate-400 ml-0.5" />
+          <Play className="w-5 h-5 text-slate-400 ms-0.5" />
         </div>
-        <p className="text-sm font-medium">لا يوجد فيديو متاح</p>
+        <p className="text-sm font-medium">{t("noVideo")}</p>
       </div>
     );
   }
@@ -132,29 +152,47 @@ export function CustomVideoPlayer({
     >
       <MediaPlayer
         key={attempt}
+        ref={playerRef}
         src={url}
         title={title}
         autoPlay={autoPlay}
         playsInline
         storage={storage}
         fullscreenOrientation="landscape"
-        onEnded={onEnded}
+        onEnded={() => {
+          setPlayPending(false);
+          onEnded?.();
+        }}
         onTimeUpdate={(detail) => onTimeUpdate?.(detail.currentTime)}
+        // Only a play from pause starts something to wait for (the time slider also asks to play
+        // when a drag ends, while the video is already playing).
+        onMediaPlayRequest={() => setPlayPending(Boolean(playerRef.current?.state.paused))}
+        onPlay={() => setPlayPending(false)}
+        onPause={() => setPlayPending(false)}
+        onPlayFail={() => setPlayPending(false)}
+        onError={() => setPlayPending(false)}
         className="w-full h-full object-contain relative flex items-center justify-center font-sans text-white ring-0 outline-none"
       >
-        <MediaProvider className="w-full h-full"></MediaProvider>
-        <StartCover poster={poster} title={title} />
-        <LoadingIndicator />
+        <PlayPendingContext.Provider value={playPending}>
+          <MediaProvider className="w-full h-full"></MediaProvider>
+          <StartCover poster={poster} title={title} />
+          <LoadingIndicator />
 
-        {/* Center Play/Pause Overlay Button (shows on pause / hover) */}
-        <CenterPlayOverlay />
-        {/* Click to Play/Pause (Desktop Only) */}
-        <PlayerGestures />
-        {/* Controls Bar Overlay */}
-        <PlayerControls />
-        {watermark && <Watermark text={watermark} />}
-        <EndScreen action={endAction} />
-        <ErrorOverlay onRetry={() => setAttempt((n) => n + 1)} />
+          {/* Center Play/Pause Overlay Button (shows on pause / hover) */}
+          <CenterPlayOverlay />
+          {/* Click to Play/Pause (Desktop Only) */}
+          <PlayerGestures />
+          {/* Controls Bar Overlay */}
+          <PlayerControls />
+          {watermark && <Watermark text={watermark} />}
+          <EndScreen action={endAction} />
+          <ErrorOverlay
+            onRetry={() => {
+              setPlayPending(false);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </PlayPendingContext.Provider>
       </MediaPlayer>
     </div>
   );
@@ -166,6 +204,7 @@ function PlayerControls() {
   const controlsVisible = useMediaState("controlsVisible");
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
+  const t = useTranslations("common.videoPlayer");
 
   const visible = controlsVisible || isPaused || speedMenuOpen || volumeOpen;
 
@@ -189,7 +228,8 @@ function PlayerControls() {
           {/* Always shown on touch screens: there is no hover to reveal it there. */}
           <TimeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-primary ring-2 ring-white/80 shadow transition-transform scale-0 group-hover/slider:scale-100 group-data-dragging/slider:scale-125 pointer-coarse:scale-100" />
           <TimeSlider.Preview className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity duration-150 data-visible:opacity-100">
-            <TimeSlider.Value className="mb-3 rounded-md bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-900 shadow-lg" />
+            {/* Hex colours: in dark mode bg-white becomes a dark card colour and the time vanished. */}
+            <TimeSlider.Value className="mb-3 rounded-md bg-[#fff] px-2 py-0.5 text-xs font-bold tabular-nums text-[#0f172a] shadow-lg" />
           </TimeSlider.Preview>
         </TimeSlider.Root>
       </div>
@@ -200,7 +240,7 @@ function PlayerControls() {
           {/* Play / Pause */}
           <PlayButton
             className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
-            aria-label={isPaused ? "تشغيل" : "إيقاف مؤقت"}
+            aria-label={isPaused ? t("play") : t("pause")}
           >
             {isPaused ? (
               <Play className="w-4 h-4 fill-white text-white ml-0.5" />
@@ -213,7 +253,7 @@ function PlayerControls() {
           <SeekButton
             seconds={-10}
             className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
-            title="إرجاع 10 ثوانٍ"
+            title={t("seekBackward", { seconds: 10 })}
           >
             <SeekBackward className="w-4 h-4" />
           </SeekButton>
@@ -222,7 +262,7 @@ function PlayerControls() {
           <SeekButton
             seconds={10}
             className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
-            title="تقديم 10 ثوانٍ"
+            title={t("seekForward", { seconds: 10 })}
           >
             <SeekForward className="w-4 h-4" />
           </SeekButton>
@@ -248,7 +288,7 @@ function PlayerControls() {
           {/* Fullscreen */}
           <FullscreenButton
             className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
-            aria-label={isFullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
+            aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
           >
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </FullscreenButton>
@@ -314,6 +354,7 @@ function CenterPlayButton({
   isVisible: boolean;
   onToggle: () => void;
 }) {
+  const t = useTranslations("common.videoPlayer");
   return (
     <button
       type="button"
@@ -321,7 +362,7 @@ function CenterPlayButton({
         e.stopPropagation();
         onToggle();
       }}
-      aria-label={isPaused ? "تشغيل الفيديو" : "إيقاف مؤقت"}
+      aria-label={isPaused ? t("playVideo") : t("pause")}
       className={cn(
         "absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/90 text-white shadow-2xl backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-primary active:scale-95",
         isVisible
@@ -351,6 +392,7 @@ function VolumeControl({ onOpenChange }: { onOpenChange?: (open: boolean) => voi
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const isTouch = pointer === "coarse";
+  const t = useTranslations("common.videoPlayer");
 
   useEffect(() => {
     onOpenChange?.(open);
@@ -378,7 +420,7 @@ function VolumeControl({ onOpenChange }: { onOpenChange?: (open: boolean) => voi
   ) : (
     <Volume2 className="w-4 h-4" />
   );
-  const muteLabel = isMuted ? "إلغاء كتم الصوت" : "كتم الصوت";
+  const muteLabel = isMuted ? t("unmute") : t("mute");
   const buttonClass =
     "flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition";
 
@@ -408,7 +450,7 @@ function VolumeControl({ onOpenChange }: { onOpenChange?: (open: boolean) => voi
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="مستوى الصوت"
+        aria-label={t("volume")}
         className={cn(buttonClass, open && "bg-white/15")}
       >
         {icon}
@@ -443,6 +485,8 @@ function PlaybackSpeedMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =>
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const rates = [0.75, 1, 1.25, 1.5, 2];
+  const t = useTranslations("common.videoPlayer");
+  const dir = useLocale() === "ar" ? "rtl" : "ltr";
 
   useEffect(() => {
     onOpenChange?.(open);
@@ -469,7 +513,7 @@ function PlaybackSpeedMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =>
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="سرعة التشغيل"
+        title={t("playbackSpeed")}
         className="flex h-8 px-2 items-center gap-1 rounded-lg text-xs font-medium hover:bg-white/15 active:scale-95 transition"
       >
         <span>{playbackRate}x</span>
@@ -480,10 +524,10 @@ function PlaybackSpeedMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =>
         <div
           role="menu"
           className="absolute bottom-full right-0 mb-2 z-50 min-w-32 rounded-xl bg-slate-900/95 backdrop-blur-md p-1 text-white shadow-2xl border border-slate-700/80"
-          dir="rtl"
+          dir={dir}
         >
           <div className="px-2 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-            سرعة التشغيل
+            {t("playbackSpeed")}
           </div>
           {rates.map((rate) => (
             <button
@@ -495,9 +539,9 @@ function PlaybackSpeedMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =>
                 remote.changePlaybackRate(rate);
                 setOpen(false);
               }}
-              className="flex w-full items-center justify-between px-2.5 py-1.5 text-xs rounded-lg hover:bg-white/10 transition-colors text-right"
+              className="flex w-full items-center justify-between px-2.5 py-1.5 text-xs rounded-lg hover:bg-white/10 transition-colors text-start"
             >
-              <span>{rate === 1 ? "عادي (1x)" : `${rate}x`}</span>
+              <span>{rate === 1 ? t("normalSpeed") : `${rate}x`}</span>
               {playbackRate === rate && <Check className="w-3.5 h-3.5 text-primary" />}
             </button>
           ))}
@@ -541,6 +585,7 @@ function PipButton() {
   const remote = useMediaRemote();
   const canPip = useMediaState("canPictureInPicture");
   const isPip = useMediaState("pictureInPicture");
+  const t = useTranslations("common.videoPlayer");
 
   if (!canPip) return null;
 
@@ -552,8 +597,8 @@ function PipButton() {
           ? remote.exitPictureInPicture(e.nativeEvent)
           : remote.enterPictureInPicture(e.nativeEvent)
       }
-      title="صورة داخل صورة"
-      aria-label="صورة داخل صورة"
+      title={t("pip")}
+      aria-label={t("pip")}
       className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/15 active:scale-95 transition"
     >
       <PictureInPicture className="w-4 h-4" />
@@ -609,13 +654,14 @@ const WATERMARK_SPOTS: React.CSSProperties[] = [
   { top: "45%", left: "22%" },
 ];
 
-/** Loading the video, or playback stalled waiting for data (slow connection). */
+/** Loading the video, starting playback, or playback stalled waiting for data (slow connection). */
 function usePlayerLoading() {
   const canPlay = useMediaState("canPlay");
   const waiting = useMediaState("waiting");
   const paused = useMediaState("paused");
   const error = useMediaState("error");
-  return !error && (!canPlay || (waiting && !paused));
+  const playPending = useContext(PlayPendingContext);
+  return !error && (!canPlay || playPending || (waiting && !paused));
 }
 
 function LoadingIndicator() {

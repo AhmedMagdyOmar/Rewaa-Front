@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
+import { joinIsolated } from "@/lib/bidi";
 
 interface StudentExamDetailsMobileProps {
   exam: BackendStudentExam;
@@ -169,9 +170,7 @@ export function StudentExamDetailsMobile({
     tExams.has(`category.${exam.classification}` as Parameters<typeof tExams.has>[0])
       ? tExams(`category.${exam.classification}` as Parameters<typeof tExams>[0])
       : "");
-  const byLine = [exam.instructor?.full_name, text(exam.educational_stage?.name)]
-    .filter(Boolean)
-    .join(" · ");
+  const byLine = joinIsolated([exam.instructor?.full_name, text(exam.educational_stage?.name)]);
   const description = text(exam.description).trim();
 
   // Attempt history: the server lists attempts for course exams only.

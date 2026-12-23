@@ -263,6 +263,42 @@
   :where([class*="text-center"], [class*="text-center"] *) :where([dir="auto"]) {
     text-align: inherit;
   }
+
+  /* On the English interface most course, lesson and exam titles and names are still Arabic, often
+     with English words in them ("شرح IF و حالاتها + Countable"). Laid out left-to-right such a
+     title comes out jumbled. So each piece of text takes the direction of its first letter, as
+     dir="auto" would, while it still lines up with the page (match-parent: left here, or centred
+     inside a centred block). Interface strings start with an English letter or a number, so they
+     are unchanged. Right-to-left blocks inside (Arabic rich text, the Arabic invoice) and editors keep
+     their own layout; form fields are not matched. */
+  :where(html[dir="ltr"])
+    :where(
+      div,
+      p,
+      span,
+      a,
+      li,
+      dt,
+      dd,
+      td,
+      label,
+      strong,
+      b,
+      em,
+      small,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      blockquote,
+      figcaption
+    ):not(:where([dir="rtl"], [dir="rtl"] *, [contenteditable], [contenteditable] *)) {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
 }
 
 @theme {
