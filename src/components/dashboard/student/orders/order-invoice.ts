@@ -8,7 +8,6 @@ import type { InvoiceTone, OrderInvoice } from "./order-invoice-model";
 export type { OrderInvoice } from "./order-invoice-model";
 
 const LABEL_KEYS = [
-  "brand",
   "platform",
   "title",
   "billTo",

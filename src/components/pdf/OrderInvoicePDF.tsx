@@ -1,9 +1,12 @@
 import { Document, Font, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 
+import type { OrderInvoice } from "@/components/dashboard/student/orders/order-invoice-model";
 import {
-  REWAA_DROP_PATH,
-  type OrderInvoice,
-} from "@/components/dashboard/student/orders/order-invoice-model";
+  LOGO_COLORS,
+  LOGO_DARK_PATH,
+  LOGO_LIGHT_PATH,
+  LOGO_TIGHT_VIEWBOX,
+} from "@/components/landing/layout/logo-paths";
 
 Font.register({
   family: "IBM Plex Sans Arabic",
@@ -50,8 +53,8 @@ const s = StyleSheet.create({
   accent: { height: 4, backgroundColor: PRIMARY, borderRadius: 2, marginBottom: 20 },
   header: { justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22 },
   brand: { alignItems: "center" },
-  brandName: { fontSize: 20, fontWeight: 700, color: INK },
-  brandSub: { fontSize: 9, color: MUTED, marginTop: 1 },
+  brandDivider: { width: 1, height: 22, backgroundColor: LINE, marginHorizontal: 10 },
+  brandSub: { fontSize: 10, fontWeight: 500, color: MUTED },
   title: { fontSize: 24, fontWeight: 700, color: PRIMARY },
   pill: {
     fontSize: 9,
@@ -173,13 +176,12 @@ export function OrderInvoicePDF({ invoice }: { invoice: OrderInvoice }) {
         {/* Brand and title */}
         <View style={{ ...s.header, flexDirection: row }}>
           <View style={{ ...s.brand, flexDirection: row }}>
-            <Svg viewBox="0 0 22 27" width={22} height={27}>
-              <Path d={REWAA_DROP_PATH} fill={PRIMARY} />
+            <Svg viewBox={LOGO_TIGHT_VIEWBOX} width={45} height={35}>
+              <Path d={LOGO_LIGHT_PATH} fill={LOGO_COLORS.light} />
+              <Path d={LOGO_DARK_PATH} fill={LOGO_COLORS.dark} />
             </Svg>
-            <View style={{ marginHorizontal: 8 }}>
-              <Text style={{ ...s.brandName, textAlign: start }}>{L.brand}</Text>
-              <Text style={{ ...s.brandSub, textAlign: start }}>{L.platform}</Text>
-            </View>
+            <View style={s.brandDivider} />
+            <Text style={s.brandSub}>{L.platform}</Text>
           </View>
           <View style={{ alignItems: rtl ? "flex-start" : "flex-end" }}>
             <Text style={s.title}>{L.title}</Text>

@@ -7,7 +7,13 @@ import { Download, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { toast } from "sonner";
-import { type InvoiceTone, type OrderInvoice, REWAA_DROP_PATH } from "./order-invoice-model";
+import {
+  LOGO_COLORS,
+  LOGO_DARK_PATH,
+  LOGO_LIGHT_PATH,
+  LOGO_TIGHT_VIEWBOX,
+} from "@/components/landing/layout/logo-paths";
+import type { InvoiceTone, OrderInvoice } from "./order-invoice-model";
 
 // Fixed colours (as in the PDF): the paper stays light in dark mode, so theme colours would fade.
 const TONE_CLASS: Record<InvoiceTone, string> = {
@@ -76,14 +82,19 @@ export function OrderInvoiceDialog({ invoice, open, onOpenChange }: OrderInvoice
             <div className="space-y-5 p-4 sm:space-y-6 sm:p-8">
               {/* Brand and title */}
               <header className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <svg viewBox="0 0 22 27" className="h-8 w-7 shrink-0" aria-hidden>
-                    <path d={REWAA_DROP_PATH} fill="#007fff" />
+                <div className="flex items-center gap-3">
+                  <svg
+                    viewBox={LOGO_TIGHT_VIEWBOX}
+                    className="h-11 w-auto shrink-0"
+                    role="img"
+                    aria-label="رواء"
+                  >
+                    <path d={LOGO_LIGHT_PATH} fill={LOGO_COLORS.light} />
+                    <path d={LOGO_DARK_PATH} fill={LOGO_COLORS.dark} />
                   </svg>
-                  <div>
-                    <p className="text-lg font-extrabold leading-tight">{L.brand}</p>
-                    <p className="text-[11px] text-slate-500">{L.platform}</p>
-                  </div>
+                  <p className="border-s border-slate-200 ps-3 text-xs font-semibold text-slate-500">
+                    {L.platform}
+                  </p>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <p className="text-2xl font-extrabold leading-none text-[#007fff]">{L.title}</p>

@@ -70,7 +70,9 @@
       "next": "Next",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out"
-    }
+    },
+    "close": "Close",
+    "interfaceLanguage": "Interface language"
   },
   "notFound": {
     "title": "404 - Page Not Found",
@@ -4250,7 +4252,6 @@
       }
     },
     "invoice": {
-      "brand": "Rewaa",
       "platform": "Rewaa Learning Platform",
       "title": "Invoice",
       "billTo": "Billed to",
