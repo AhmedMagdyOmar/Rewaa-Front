@@ -33,6 +33,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface LessonCardProps {
   lesson: Lesson;
@@ -212,7 +213,8 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                       alt={lesson.teacherName}
                       fill
                       className="object-cover"
-                      unoptimized
+                      unoptimized={!canOptimizeImage(teacherImage)}
+                      sizes="24px"
                     />
                   ) : (
                     <User className="size-3.5 text-primary/70" />
@@ -377,7 +379,8 @@ export function LessonCard({ lesson, onDeleteRequest }: LessonCardProps) {
                         alt={c.title}
                         fill
                         className="object-cover"
-                        unoptimized
+                        unoptimized={!canOptimizeImage(c.coverImage)}
+                        sizes="40px"
                       />
                     ) : (
                       <BookOpen className="size-5 text-muted-foreground/60" />

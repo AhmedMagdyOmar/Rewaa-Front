@@ -24,6 +24,7 @@ import * as React from "react";
 import { InstallAppTile } from "@/components/pwa/InstallAppTile";
 import { ThemeModeControl } from "@/components/layout/ThemeSwitcher";
 import { LogoutConfirmSheet } from "./LogoutConfirmSheet";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface StudentMoreSheetProps {
   open: boolean;
@@ -112,7 +113,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
                     fill
                     sizes="56px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(avatarUrl)}
                   />
                 ) : (
                   <span className="text-base font-bold">{initials}</span>

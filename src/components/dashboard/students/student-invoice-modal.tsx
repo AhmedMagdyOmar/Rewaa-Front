@@ -1,12 +1,10 @@
 "use client";
 
-import { pdf } from "@react-pdf/renderer";
 import { CheckCircle2, Download, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
 import { LogoIcon } from "@/components/landing/layout/logo";
-import { StudentInvoicePDF } from "@/components/pdf/StudentInvoicePDF";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -78,6 +76,11 @@ export function StudentInvoiceModal({
         formattedDate,
       };
 
+      // The PDF library is large, so it loads only when a PDF is actually made.
+      const [{ pdf }, { StudentInvoicePDF }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("@/components/pdf/StudentInvoicePDF"),
+      ]);
       const blob = await pdf(
         <StudentInvoicePDF
           student={student}

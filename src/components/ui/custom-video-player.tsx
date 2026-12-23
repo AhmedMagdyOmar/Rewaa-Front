@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { getDrivePreviewUrl } from "@/lib/video-utils";
 import {
   FullscreenButton,
   Gesture,
@@ -20,12 +21,14 @@ import {
 import "@vidstack/react/player/styles/base.css";
 import "@vidstack/react/player/styles/default/sliders.css";
 import {
+  AlertTriangle,
   Check,
   Maximize,
   Minimize,
   Pause,
   PictureInPicture,
   Play,
+  RefreshCw,
   RotateCcw,
   RotateCcw as SeekBackward,
   RotateCw as SeekForward,
@@ -34,7 +37,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -76,6 +79,9 @@ export function CustomVideoPlayer({
   endAction,
 }: CustomVideoPlayerProps) {
   const [storage] = useState(() => (rememberProgress ? new ResumeStorage() : null));
+  // "Try again" after an error mounts a fresh player.
+  const [attempt, setAttempt] = useState(0);
+  const drivePreview = getDrivePreviewUrl(url);
 
   if (!url) {
     return (
@@ -93,6 +99,26 @@ export function CustomVideoPlayer({
     );
   }
 
+  if (drivePreview) {
+    return (
+      <div
+        className={cn(
+          "theme-fixed relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-lg border border-slate-800",
+          className,
+        )}
+      >
+        <iframe
+          src={drivePreview}
+          title={title || "video"}
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full border-0"
+        />
+        {watermark && <Watermark text={watermark} />}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -105,6 +131,7 @@ export function CustomVideoPlayer({
       onContextMenu={(e) => e.preventDefault()}
     >
       <MediaPlayer
+        key={attempt}
         src={url}
         title={title}
         autoPlay={autoPlay}
@@ -117,6 +144,7 @@ export function CustomVideoPlayer({
       >
         <MediaProvider className="w-full h-full"></MediaProvider>
         <StartCover poster={poster} title={title} />
+        <LoadingIndicator />
 
         {/* Center Play/Pause Overlay Button (shows on pause / hover) */}
         <CenterPlayOverlay />
@@ -126,6 +154,7 @@ export function CustomVideoPlayer({
         <PlayerControls />
         {watermark && <Watermark text={watermark} />}
         <EndScreen action={endAction} />
+        <ErrorOverlay onRetry={() => setAttempt((n) => n + 1)} />
       </MediaPlayer>
     </div>
   );
@@ -157,7 +186,11 @@ function PlayerControls() {
             <TimeSlider.TrackFill className="absolute h-full w-(--slider-fill) rounded-full bg-primary" />
             <TimeSlider.Progress className="absolute h-full w-(--slider-progress) rounded-full bg-white/30" />
           </TimeSlider.Track>
-          <TimeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-primary ring-2 ring-white/80 shadow transition-transform scale-0 group-hover/slider:scale-100" />
+          {/* Always shown on touch screens: there is no hover to reveal it there. */}
+          <TimeSlider.Thumb className="absolute top-1/2 left-(--slider-fill) -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-primary ring-2 ring-white/80 shadow transition-transform scale-0 group-hover/slider:scale-100 group-data-dragging/slider:scale-125 pointer-coarse:scale-100" />
+          <TimeSlider.Preview className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity duration-150 data-visible:opacity-100">
+            <TimeSlider.Value className="mb-3 rounded-md bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-900 shadow-lg" />
+          </TimeSlider.Preview>
         </TimeSlider.Root>
       </div>
       {/* Bottom Controls Row */}
@@ -232,9 +265,12 @@ function CenterPlayOverlay() {
   const ended = useMediaState("ended");
   const isTouch = useMediaState("pointer") === "coarse";
   const remote = useMediaRemote();
+  const loading = usePlayerLoading();
+  const failed = useMediaState("error") !== null;
 
-  // Show center button when paused, or when controls are visible (hover/tap on video)
-  const isVisible = (isPaused || controlsVisible) && !ended;
+  // Show center button when paused, or when controls are visible (hover/tap on video); the
+  // loading spinner and the error message take its place.
+  const isVisible = (isPaused || controlsVisible) && !ended && !loading && !failed;
   const seekClass = cn(
     "absolute top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-opacity duration-200 active:scale-90",
     isVisible ? "opacity-100" : "pointer-events-none opacity-0",
@@ -572,6 +608,77 @@ const WATERMARK_SPOTS: React.CSSProperties[] = [
   { top: "18%", left: "62%" },
   { top: "45%", left: "22%" },
 ];
+
+/** Loading the video, or playback stalled waiting for data (slow connection). */
+function usePlayerLoading() {
+  const canPlay = useMediaState("canPlay");
+  const waiting = useMediaState("waiting");
+  const paused = useMediaState("paused");
+  const error = useMediaState("error");
+  return !error && (!canPlay || (waiting && !paused));
+}
+
+function LoadingIndicator() {
+  const t = useTranslations("videoPlayer");
+  const loading = usePlayerLoading();
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "pointer-events-none absolute inset-0 z-20 flex items-center justify-center transition-opacity duration-300",
+        loading ? "opacity-100 delay-200" : "opacity-0",
+      )}
+    >
+      <span className="size-12 animate-spin rounded-full border-4 border-white/25 border-t-white" />
+      <span className="sr-only">{loading ? t("loading") : ""}</span>
+    </div>
+  );
+}
+
+/** How long a video may take to become playable before we say something is wrong. */
+const LOAD_TIMEOUT_MS = 25_000;
+
+/** The video could not be played (bad or private link, no connection): say so and offer a retry,
+ *  instead of a silent black box. Also shown when it never becomes playable. */
+function ErrorOverlay({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("videoPlayer");
+  // The player itself is laid out left-to-right; the message follows the page language.
+  const dir = useLocale() === "ar" ? "rtl" : "ltr";
+  const error = useMediaState("error");
+  const canPlay = useMediaState("canPlay");
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (canPlay) return;
+    const id = window.setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(id);
+  }, [canPlay]);
+
+  if (!error && !(timedOut && !canPlay)) return null;
+
+  return (
+    <div
+      dir={dir}
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 bg-black/85 p-4 text-center text-white"
+    >
+      <span className="flex size-11 items-center justify-center rounded-full bg-white/10">
+        <AlertTriangle className="size-5 text-amber-300" />
+      </span>
+      <p className="text-sm font-bold sm:text-base">{t("errorTitle")}</p>
+      <p className="max-w-xs text-xs text-white/70 sm:text-sm">{t("errorHint")}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-1 flex h-9 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/25 active:scale-95"
+      >
+        <RefreshCw className="size-4" />
+        {t("retry")}
+      </button>
+    </div>
+  );
+}
 
 /** Shown when the video ends: watch again, and the caller's next step (e.g. next lesson). */
 function EndScreen({ action }: { action?: { label: string; onClick: () => void } }) {

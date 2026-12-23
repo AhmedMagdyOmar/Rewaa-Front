@@ -10,6 +10,7 @@ import { ArrowRight, ExternalLink, Megaphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { toPlainText } from "@/lib/rich-content";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export function StudentRecentAnnouncement() {
   const t = useTranslations("studentDashboard.announcement");
@@ -65,7 +66,8 @@ export function StudentRecentAnnouncement() {
             alt={title || t("imageAlt")}
             fill
             className="object-cover object-center opacity-30 ltr:mask-[linear-gradient(to_right,transparent_0%,black_70%)] rtl:mask-[linear-gradient(to_left,transparent_0%,black_70%)]"
-            unoptimized
+            unoptimized={!canOptimizeImage(imageUrl)}
+            sizes="(max-width: 640px) 100vw, 50vw"
           />
           {/* Subtle gradient wash over the image */}
           <div className="absolute inset-0 bg-linear-to-e from-card via-card/70 to-transparent" />

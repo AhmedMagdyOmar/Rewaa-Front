@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { LogoutConfirmSheet } from "./LogoutConfirmSheet";
 import Image from "next/image";
 import { useState } from "react";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 type ProfilePayload = { student?: UserProfile; user?: UserProfile; data?: UserProfile };
 
@@ -152,7 +153,7 @@ export function MobileMoreSheet({
                     fill
                     sizes="48px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(avatar)}
                   />
                 ) : initials ? (
                   <span className="text-sm font-bold uppercase">{initials}</span>

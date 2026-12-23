@@ -11,6 +11,7 @@ import Image from "next/image";
 import * as React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, formatDuration } from "@/lib/utils";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export interface StudentEnrolledCourseCardProps {
   course: BackendMyCourse | Course;
@@ -152,7 +153,7 @@ export function StudentEnrolledCourseCard({
                 src={rawCoverImage}
                 alt={title || "Course Cover"}
                 fill
-                unoptimized
+                unoptimized={!canOptimizeImage(rawCoverImage)}
                 onError={() => setImageError(true)}
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 sizes="(max-width: 640px) 100vw, 180px"
@@ -182,7 +183,7 @@ export function StudentEnrolledCourseCard({
                         src={instructorAvatar}
                         alt={instructorName}
                         fill
-                        unoptimized
+                        unoptimized={!canOptimizeImage(instructorAvatar)}
                         className="object-cover"
                         sizes="24px"
                       />
@@ -273,7 +274,7 @@ export function StudentEnrolledCourseCard({
             src={rawCoverImage}
             alt={title || "Course cover"}
             fill
-            unoptimized
+            unoptimized={!canOptimizeImage(rawCoverImage)}
             onError={() => setImageError(true)}
             className="object-cover"
             sizes="96px"
@@ -367,7 +368,7 @@ export function StudentEnrolledCourseCard({
               src={rawCoverImage}
               alt={title || "Course cover"}
               fill
-              unoptimized
+              unoptimized={!canOptimizeImage(rawCoverImage)}
               onError={() => setImageError(true)}
               className="object-cover group-hover:scale-105 transition-transform duration-300"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -439,7 +440,8 @@ export function StudentEnrolledCourseCard({
                         src={instructorAvatar}
                         alt={instructorName}
                         fill
-                        unoptimized
+                        unoptimized={!canOptimizeImage(instructorAvatar)}
+                        sizes="20px"
                         className="object-cover"
                       />
                     ) : (
@@ -461,7 +463,8 @@ export function StudentEnrolledCourseCard({
                         src={instructorAvatar}
                         alt={instructorName}
                         fill
-                        unoptimized
+                        unoptimized={!canOptimizeImage(instructorAvatar)}
+                        sizes="20px"
                         className="object-cover"
                       />
                     ) : (

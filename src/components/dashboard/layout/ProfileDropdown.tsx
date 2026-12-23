@@ -17,6 +17,7 @@ import * as React from "react";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { SUPPORT_WHATSAPP_URL } from "@/config/nav-config";
 import { LogoutConfirmSheet } from "./LogoutConfirmSheet";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface ProfileDropdownProps {
   user: UserProfile;
@@ -90,7 +91,7 @@ export function ProfileDropdown({
       fill
       sizes="40px"
       className="object-cover"
-      unoptimized
+      unoptimized={!canOptimizeImage(effectiveAvatar)}
     />
   ) : firstName && lastName ? (
     <span className="text-xs font-bold uppercase">{firstName.charAt(0) + lastName.charAt(0)}</span>
