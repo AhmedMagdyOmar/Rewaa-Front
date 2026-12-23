@@ -22,6 +22,7 @@ import Image from "next/image";
 import * as React from "react";
 import { toPlainText } from "@/lib/rich-content";
 import { cn } from "@/lib/utils";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export function renderSubjectIcon(subjectName: string, className = "size-3.5"): React.ReactNode {
   if (subjectName.includes("فيزياء")) return <Atom className={className} />;
@@ -115,7 +116,7 @@ export function StudentAvailableCourseCard({
             src={course.cover_image!}
             alt={title || "Course cover"}
             fill
-            unoptimized
+            unoptimized={!canOptimizeImage(course.cover_image)}
             onError={() => setImageError(true)}
             className="object-cover"
             sizes="96px"
@@ -228,7 +229,7 @@ export function StudentAvailableCourseCard({
                 src={course.cover_image!}
                 alt={title || "Course cover"}
                 fill
-                unoptimized
+                unoptimized={!canOptimizeImage(course.cover_image)}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 onError={() => setImageError(true)}
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 opacity-90 group-hover:opacity-95"
@@ -334,7 +335,8 @@ export function StudentAvailableCourseCard({
                       src={course.instructor.avatar}
                       alt={course.instructor.full_name}
                       fill
-                      unoptimized
+                      unoptimized={!canOptimizeImage(course.instructor.avatar)}
+                      sizes="32px"
                       onError={() => setAvatarError(true)}
                       className="object-cover group-hover/teacher:scale-105 transition-transform duration-300"
                     />

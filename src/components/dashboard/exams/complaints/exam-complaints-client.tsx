@@ -54,6 +54,7 @@ import {
 } from "@/lib/adapters/exam-adapters";
 import { ExamComplaintFilterParams } from "@/types/api-contracts";
 import { ExamComplaint } from "@/types/complaint";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface ExamComplaintsClientProps {
   examId: string;
@@ -457,7 +458,8 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
                                 alt={complaint.studentName}
                                 fill
                                 className="object-cover"
-                                unoptimized
+                                unoptimized={!canOptimizeImage(complaint.studentImage)}
+                                sizes="40px"
                               />
                             ) : (
                               <User className="size-4 text-muted-foreground" />
@@ -584,7 +586,8 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
                       alt={viewComplaint.studentName}
                       fill
                       className="object-cover"
-                      unoptimized
+                      unoptimized={!canOptimizeImage(viewComplaint.studentImage)}
+                      sizes="40px"
                     />
                   ) : (
                     <User className="size-4 text-muted-foreground" />

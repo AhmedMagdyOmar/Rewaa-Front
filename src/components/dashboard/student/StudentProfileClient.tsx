@@ -45,6 +45,7 @@ import {
 import { getErrorMessage } from "@/lib/api-utils";
 import { cn } from "@/lib/utils";
 import { Gender } from "@/types/student";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface StudentProfileFormData {
   firstName: string;
@@ -384,7 +385,7 @@ export function StudentProfileClient() {
                     fill
                     sizes="96px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(formData.image)}
                   />
                 ) : initials ? (
                   <span className="text-2xl font-bold uppercase">{initials}</span>

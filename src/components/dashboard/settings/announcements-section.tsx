@@ -56,6 +56,7 @@ import {
 import { toast } from "sonner";
 import { AnnouncementDialog } from "./announcement-dialog";
 import { AnnouncementDetailsDialog } from "./announcement-details-dialog";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export function AnnouncementsSection() {
   const tCommon = useTranslations("common");
@@ -293,7 +294,8 @@ export function AnnouncementsSection() {
                             alt={item.title}
                             fill
                             className="object-cover"
-                            unoptimized
+                            unoptimized={!canOptimizeImage(item.coverImage)}
+                            sizes="40px"
                           />
                         ) : (
                           <ImageIcon className="size-4 text-muted-foreground/60" />

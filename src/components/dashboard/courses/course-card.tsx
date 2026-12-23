@@ -28,6 +28,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { formatDuration } from "@/lib/utils";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface CourseCardProps {
   course: Course;
@@ -250,7 +251,8 @@ export function CourseCard({
                   alt={course.teacherName}
                   fill
                   className="object-cover"
-                  unoptimized
+                  unoptimized={!canOptimizeImage(course.teacherImage)}
+                  sizes="20px"
                 />
               ) : (
                 <User className="size-3 text-primary/70" />

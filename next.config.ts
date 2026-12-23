@@ -68,8 +68,23 @@ const isLocalApi =
   Boolean(process.env.NEXT_PUBLIC_API_URL?.includes("127.0.0.1")) ||
   process.env.DANGEROUSLY_ALLOW_LOCAL_IP === "true";
 
+const remotePatterns = getRemotePatterns();
+
+/** The same hosts, as "protocol//host[:port]", for canOptimizeImage (src/lib/image-optimization). */
+const imageOptimizationOrigins = (remotePatterns ?? [])
+  .map((p) =>
+    "hostname" in p
+      ? `${p.protocol ?? "https"}://${p.hostname}${p.port ? `:${p.port}` : ""}`
+      : null,
+  )
+  .filter(Boolean)
+  .join(",");
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  env: {
+    IMAGE_OPTIMIZATION_ORIGINS: imageOptimizationOrigins,
+  },
   /* config options here */
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   async redirects() {
@@ -106,7 +121,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: getRemotePatterns(),
+    remotePatterns,
     dangerouslyAllowLocalIP: isLocalApi,
   },
 };

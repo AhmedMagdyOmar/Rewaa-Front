@@ -9,6 +9,7 @@ import Image from "next/image";
 import { ImagePreview } from "@/components/ui/image-preview";
 import { Button } from "@/components/ui/button";
 import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/StudentRedeemCodeDialog";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface StudentHeroProfileProps {
   studentName?: string;
@@ -52,7 +53,7 @@ export function StudentHeroProfile({ studentName: initialStudentName }: StudentH
                     fill
                     sizes="56px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(avatarUrl)}
                   />
                 ) : initials ? (
                   <span className="text-base sm:text-lg font-bold uppercase text-white tracking-wide">

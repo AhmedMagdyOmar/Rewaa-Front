@@ -42,6 +42,7 @@ import { cn, formatDurationDetail } from "@/lib/utils";
 import { StudentRedeemCodeDialog } from "../courses/StudentRedeemCodeDialog";
 import { myCoursesService } from "@/lib/api/my-courses-service";
 import type { BackendStudentLessonDetail } from "@/types/api-contracts";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface StudentCoursePreviewViewProps {
   course: BackendStudentCourseDetails;
@@ -172,7 +173,7 @@ export function StudentCoursePreviewView({
               alt={title || "Course cover"}
               fill
               priority
-              unoptimized
+              unoptimized={!canOptimizeImage(course.cover_image)}
               onError={() => setImageError(true)}
               className="object-cover"
               sizes="100vw"
@@ -589,7 +590,7 @@ export function StudentCoursePreviewView({
                         alt={title || "Course cover"}
                         fill
                         priority
-                        unoptimized
+                        unoptimized={!canOptimizeImage(course.cover_image)}
                         onError={() => setImageError(true)}
                         className="object-cover"
                         sizes="(max-width: 1024px) 100vw, 42vw"

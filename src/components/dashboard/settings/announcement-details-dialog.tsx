@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MarkdownViewer } from "@/components/ui/markdown-viewer";
 import { AnnouncementItem } from "@/types/settings";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface AnnouncementDetailsDialogProps {
   open: boolean;
@@ -37,7 +38,8 @@ export function AnnouncementDetailsDialog({
               alt={announcement.title}
               fill
               className="object-cover"
-              unoptimized
+              unoptimized={!canOptimizeImage(announcement.coverImage)}
+              sizes="(max-width: 640px) 100vw, 576px"
             />
           </div>
         ) : (

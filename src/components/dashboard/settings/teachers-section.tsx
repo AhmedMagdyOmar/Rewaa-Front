@@ -34,6 +34,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TeacherDialog } from "./teacher-dialog";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export function TeachersSection() {
   const tCommon = useTranslations("common");
@@ -190,7 +191,8 @@ export function TeachersSection() {
                             alt={teacher.name}
                             fill
                             className="object-cover"
-                            unoptimized
+                            unoptimized={!canOptimizeImage(teacher.image)}
+                            sizes="36px"
                           />
                         ) : (
                           <User className="size-5 text-muted-foreground/70" />

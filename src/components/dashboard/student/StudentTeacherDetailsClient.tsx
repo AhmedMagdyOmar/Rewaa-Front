@@ -20,6 +20,7 @@ import Image from "next/image";
 import { ImagePreview } from "@/components/ui/image-preview";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 interface StudentTeacherDetailsClientProps {
   teacherId: string;
@@ -258,7 +259,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
                     fill
                     sizes="80px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(teacher.avatar)}
                     priority
                   />
                 ) : initials ? (
@@ -411,7 +412,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
                   fill
                   sizes="160px"
                   className="object-cover"
-                  unoptimized
+                  unoptimized={!canOptimizeImage(teacher.avatar)}
                   priority
                 />
               ) : initials ? (

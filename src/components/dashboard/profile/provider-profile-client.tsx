@@ -27,6 +27,7 @@ import { ProfileGeneralTab, type AvatarDraft } from "./profile-general-tab";
 import { ProfileSecurityTab } from "./profile-security-tab";
 import { ProfilePreferencesTab } from "./profile-preferences-tab";
 import { ProfilePermissionsTab } from "./profile-permissions-tab";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 const TABS = [
   { value: "general", icon: UserIcon },
@@ -149,7 +150,7 @@ export function ProviderProfileClient() {
                     fill
                     sizes="96px"
                     className="object-cover"
-                    unoptimized
+                    unoptimized={!canOptimizeImage(shownAvatar)}
                   />
                 ) : (
                   <span className="text-2xl font-bold">{initials}</span>

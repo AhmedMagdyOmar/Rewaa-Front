@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, GraduationCap, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { canOptimizeImage } from "@/lib/image-optimization";
 
 export function StudentTeachersSection() {
   const locale = useLocale();
@@ -185,7 +186,7 @@ export function StudentTeachersSection() {
                           fill
                           sizes="96px"
                           className="object-cover"
-                          unoptimized
+                          unoptimized={!canOptimizeImage(teacher.avatar)}
                         />
                       ) : initials ? (
                         <div className="size-full flex items-center justify-center bg-primary/10 text-primary font-bold text-lg sm:text-xl">

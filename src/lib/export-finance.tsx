@@ -1,5 +1,3 @@
-import { pdf } from "@react-pdf/renderer";
-import { FinancialSummaryPDF } from "@/components/pdf/FinancialSummaryPDF";
 import type { FinancialYearData } from "@/types/finance";
 
 export interface SummaryMetrics {
@@ -72,6 +70,11 @@ export async function exportFinancialPdf({
   const highestMonthName = t(`months.${monthKeys[summaryMetrics.highestIndex]}`);
   const lowestMonthName = t(`months.${monthKeys[summaryMetrics.lowestIndex]}`);
 
+  // The PDF library is large, so it loads only when a PDF is actually made.
+  const [{ pdf }, { FinancialSummaryPDF }] = await Promise.all([
+    import("@react-pdf/renderer"),
+    import("@/components/pdf/FinancialSummaryPDF"),
+  ]);
   const blob = await pdf(
     <FinancialSummaryPDF
       yearData={activeYearData}

@@ -12,10 +12,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
-import { pdf } from "@react-pdf/renderer";
 
 import { LogoIcon } from "@/components/landing/layout/logo";
-import { StudentReportPDF } from "@/components/pdf/StudentReportPDF";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PhoneLink, WhatsAppIcon } from "@/components/ui/phone-link";
@@ -132,6 +130,11 @@ export function StudentReportView({
         coursesTitle: tReport("coursesOverview.title"),
       };
 
+      // The PDF library is large, so it loads only when a PDF is actually made.
+      const [{ pdf }, { StudentReportPDF }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("@/components/pdf/StudentReportPDF"),
+      ]);
       const blob = await pdf(
         <StudentReportPDF
           student={student}
