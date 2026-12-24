@@ -3408,7 +3408,11 @@
         "sectionQuestionsCount": "{count, plural, =0 {لا أسئلة} zero {لا أسئلة} one {سؤال واحد} two {سؤالين} few {{count} أسئلة} many {{count} سؤالاً} other {{count} سؤال}}",
         "retakeButton": "إعادة أداء الامتحان",
         "retakeUnavailable": "استنفدت جميع المحاولات",
-        "courseButton": "الذهاب إلى الدورة"
+        "courseButton": "الذهاب إلى الدورة",
+        "sectionWeakest": "يحتاج مراجعة",
+        "sectionStrongest": "أقوى قسم",
+        "sectionCorrect": "{correct} صحيحة من {total}",
+        "sectionScore": "الدرجة {score} من {total}"
       },
       "mobile": {
         "passed": "تهانينا، لقد نجحت!",
@@ -3422,6 +3426,37 @@
         "time": "الوقت",
         "minutes": "{count} د",
         "complaint": "تقديم اعتراض"
+      },
+      "review": {
+        "position": "السؤال {number} من {total}",
+        "scoreLine": "درجتك {score} من {total} ({percent}%)",
+        "map": "خريطة الأسئلة",
+        "close": "إغلاق",
+        "filterLabel": "تصفية الأسئلة",
+        "filter": {
+          "all": "الكل",
+          "correct": "صحيحة",
+          "incorrect": "خاطئة",
+          "unanswered": "بلا إجابة"
+        },
+        "state": {
+          "correct": "صحيحة",
+          "wrong": "خاطئة",
+          "unanswered": "بلا إجابة",
+          "pending": "قيد التصحيح",
+          "neutral": "تمت الإجابة"
+        },
+        "cell": "السؤال {number}: {state}",
+        "nextMistake": "الخطأ التالي",
+        "prevMistake": "الخطأ السابق",
+        "notAnswered": "لم تُجب عن هذا السؤال",
+        "passMark": "للنجاح {percent}%",
+        "tabs": {
+          "map": "الأسئلة",
+          "sections": "الأقسام",
+          "details": "البيانات"
+        },
+        "mistakes": "الأخطاء"
       }
     },
     "examTakingPage": {
@@ -3887,7 +3922,10 @@
           "debit": "المدفوعات"
         },
         "balanceAfter": "الرصيد {amount} {currency}"
-      }
+      },
+      "transactionsCount": "{count, plural, =0 {لا معاملات} zero {لا معاملات} one {معاملة واحدة} two {معاملتين} few {{count} معاملات} many {{count} معاملة} other {{count} معاملة}}",
+      "spentShare": "أنفقت {percent}% من إجمالي ما أُضيف إلى محفظتك",
+      "latestOnly": "{count, plural, one {في آخر معاملة} two {في آخر معاملتين} few {في آخر {count} معاملات} many {في آخر {count} معاملة} other {في آخر {count} معاملة}}"
     },
     "activationCodeRedemption": {
       "button": "تفعيل كود",
@@ -4079,7 +4117,15 @@
         "clearSearch": "مسح البحث",
         "moreItems": "{count, plural, one {+ دورة أخرى} two {+ دورتين} few {+ {count} دورات} many {+ {count} دورة} other {+ {count} دورة}}",
         "remainingValue": "متبقي {amount} {currency}"
-      }
+      },
+      "pagination": {
+        "page": "صفحة {page} من {total}",
+        "previous": "السابق",
+        "next": "التالي"
+      },
+      "noMatchTitle": "لا توجد طلبات مطابقة",
+      "noMatchDesc": "جرّب حالة أخرى أو كلمة بحث مختلفة.",
+      "clearFilters": "عرض كل الطلبات"
     },
     "detail": {
       "backToOrders": "العودة لقائمة الطلبات",
@@ -4363,5 +4409,9 @@
     "retry": "إعادة المحاولة",
     "zoomIn": "تكبير",
     "zoomOut": "تصغير"
+  },
+  "scrollJump": {
+    "top": "العودة إلى أعلى الصفحة",
+    "end": "الانتقال إلى آخر الصفحة"
   }
 }

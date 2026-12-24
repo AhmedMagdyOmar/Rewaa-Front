@@ -49,21 +49,47 @@ import {
   Sparkles,
   X,
   XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { DashboardCard } from "../overview/dashboard-card";
 import { StudentExamDetailsMobile } from "./StudentExamDetailsMobile";
 import { StudentExamIntroView } from "./StudentExamIntroView";
+import {
+  matchesReviewFilter,
+  reviewQuestionDomId,
+  ReviewSidePanel,
+  ReviewToolbar,
+  scrollToFirstReviewQuestion,
+  scrollToReviewQuestion,
+  type ReviewFilter,
+  type ReviewItem,
+} from "./StudentExamReviewNav";
 import { StudentExamTakingView } from "./StudentExamTakingView";
 
 interface StudentExamResultClientProps {
   examId: string;
 }
 
-export type QuestionFilterType = "all" | "correct" | "incorrect";
+/** Nothing to read once the markup is taken away (an empty editor saves "<p></p>"). */
+function isBlankContent(content: string) {
+  return content.replace(/<[^>]*>|&nbsp;/g, "").trim() === "";
+}
+
+/** Left empty by the student: marked wrong, but worth telling apart from a wrong answer. */
+function isUnansweredQuestion(q: BackendStudentAttemptQuestion) {
+  const answer = q.submitted_answer;
+  return (
+    answer === null ||
+    answer === undefined ||
+    (typeof answer === "string" && !answer.trim()) ||
+    (Array.isArray(answer) && answer.length === 0)
+  );
+}
 
 export function StudentExamResultClient({ examId }: StudentExamResultClientProps) {
   const locale = useLocale();
@@ -107,7 +133,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   const [requested] = React.useState(() => searchParams.get("show"));
 
   // Local UI State
-  const [filterType, setFilterType] = React.useState<QuestionFilterType>("all");
+  const [filterType, setFilterType] = React.useState<ReviewFilter>("all");
   const [activeMode, setActiveMode] = React.useState<"intro" | "taking" | "review" | null>(null);
   // Phones/tablets open a finished exam on its details (best result, attempts); the answers
   // come one tap later, or straight away after submitting or from the list's view result.
@@ -441,13 +467,44 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         )
       : "-";
 
-  // Filtered Questions by Correct / Incorrect
-  const filteredQuestions = reviewQuestions.filter((q) => {
-    if (isPendingReview || !showCorrectAnswers) return true;
-    if (filterType === "correct") return q.is_correct === true;
-    if (filterType === "incorrect") return q.is_correct === false;
-    return true;
-  });
+  // Every question with its fixed number and outcome, for the cards, the toolbar and the map.
+  const canFilter = !isPendingReview && showCorrectAnswers;
+  const reviewItems: ReviewItem[] = reviewQuestions.map((q, index) => ({
+    id: q.id,
+    number: index + 1,
+    state: isUnansweredQuestion(q)
+      ? "unanswered"
+      : isPendingReview
+        ? "pending"
+        : !showCorrectAnswers
+          ? "neutral"
+          : q.is_correct === true
+            ? "correct"
+            : q.is_correct === false
+              ? "wrong"
+              : "pending",
+  }));
+  const numberById = new Map(reviewItems.map((item) => [item.id, item.number]));
+  const visibleItems = canFilter
+    ? reviewItems.filter((item) => matchesReviewFilter(item.state, filterType))
+    : reviewItems;
+  const visibleIds = new Set(visibleItems.map((item) => item.id));
+  const filteredQuestions = reviewQuestions.filter((q) => visibleIds.has(q.id));
+
+  // A question the filter hides comes back before the page scrolls to it.
+  const jumpToQuestion = (id: number) => {
+    if (visibleIds.has(id)) {
+      scrollToReviewQuestion(id);
+      return;
+    }
+    flushSync(() => setFilterType("all"));
+    scrollToReviewQuestion(id);
+  };
+  // Filtering from the middle of a long list would otherwise land somewhere arbitrary.
+  const changeFilter = (next: ReviewFilter) => {
+    flushSync(() => setFilterType(next));
+    scrollToFirstReviewQuestion();
+  };
 
   const maxAttempts = exam.max_attempts || 1;
   const attemptsUsed = exam.attempts_used ?? (displayAttempt?.attempt_number || 1);
@@ -462,6 +519,223 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     exam.start_block_reason !== "maximum_attempts_reached" &&
     (displayAttempt?.can_retry ?? true),
   );
+
+  const stats: { label: string; value: React.ReactNode; icon: LucideIcon; tone: string }[] = [
+    ...(isUnderReview
+      ? [
+          {
+            label: isAr ? "حالة التصحيح" : "Grading Status",
+            value: t("statusPendingReview"),
+            icon: Clock,
+            tone: "bg-amber-500/10 text-amber-600",
+          },
+          {
+            label: isAr ? "الأسئلة المسلمة" : "Submitted Questions",
+            value: totalQuestionsCount,
+            icon: FileQuestion,
+            tone: "bg-primary/10 text-primary",
+          },
+        ]
+      : !showCorrectAnswers
+        ? [
+            {
+              label: isAr ? "إجمالي الأسئلة" : "Total Questions",
+              value: totalQuestionsCount,
+              icon: FileQuestion,
+              tone: "bg-primary/10 text-primary",
+            },
+            {
+              label: isAr ? "مراجعة الإجابات" : "Answers Review",
+              value: isAr ? "غير مفعلة" : "Disabled",
+              icon: CheckCircle2,
+              tone: "bg-muted text-muted-foreground",
+            },
+          ]
+        : [
+            {
+              label: t("kpi.questionsAccuracy"),
+              value: correctCount,
+              icon: CheckCircle2,
+              tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
+            },
+            {
+              label: t("kpi.questionsIncorrect"),
+              value: wrongCount,
+              icon: XCircle,
+              tone: "bg-rose-500/10 text-rose-600",
+            },
+          ]),
+    {
+      label: t("kpi.timeSpent"),
+      value: displayAttempt?.elapsed_seconds
+        ? t("kpi.timeSpentFraction", {
+            spent: Math.max(1, Math.round(displayAttempt.elapsed_seconds / 60)),
+            total: exam.duration_minutes || 0,
+          })
+        : t("kpi.durationSuffix", { count: exam.duration_minutes }),
+      icon: Clock,
+      tone: "bg-blue-500/10 text-blue-600",
+    },
+    {
+      label: t("kpi.passingGrade"),
+      value: `${passingPercentage}%`,
+      icon: Award,
+      tone: "bg-amber-500/10 text-amber-600",
+    },
+  ];
+
+  const metadataRows = (
+    <div className="space-y-3 text-xs">
+      {exam.instructor?.full_name && (
+        <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+          <span className="text-muted-foreground">{t("sidebar.teacher")}</span>
+          <span className="font-semibold text-foreground">{exam.instructor.full_name}</span>
+        </div>
+      )}
+
+      <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+        <span className="text-muted-foreground">{t("sidebar.subjectAndGrade")}</span>
+        <span className="font-semibold text-foreground">
+          {[
+            getLocalizedString(exam.subject?.name),
+            getLocalizedString(exam.educational_stage?.name),
+          ]
+            .filter(Boolean)
+            .join(" • ")}
+        </span>
+      </div>
+
+      {exam.classification && (
+        <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+          <span className="text-muted-foreground">{t("sidebar.category")}</span>
+          <span className="font-semibold text-foreground">
+            {formatCategory(exam.classification, exam.classification_label)}
+          </span>
+        </div>
+      )}
+
+      {exam.course ? (
+        <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+          <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
+          <Link
+            href={`/student-dashboard/courses/${exam.course.id}`}
+            className="font-semibold text-primary hover:underline flex items-center gap-1 line-clamp-1 max-lg:min-w-0 max-lg:text-end"
+          >
+            <ExternalLink className="size-3 max-lg:shrink-0" />
+            <span dir="auto" className="max-lg:line-clamp-2">
+              {getLocalizedString(exam.course.title)}
+            </span>
+          </Link>
+        </div>
+      ) : (
+        <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+          <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
+          <span className="font-semibold text-foreground">{t("sidebar.independent")}</span>
+        </div>
+      )}
+
+      <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+        <span className="text-muted-foreground">{t("sidebar.duration")}</span>
+        <span className="font-semibold text-foreground">
+          {t("kpi.durationSuffix", { count: exam.duration_minutes })}
+        </span>
+      </div>
+
+      <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
+        <span className="text-muted-foreground">{t("sidebar.passingPercentage")}</span>
+        <span className="font-bold text-amber-600">{passingPercentage}%</span>
+      </div>
+
+      <div className="flex justify-between items-center py-1">
+        <span className="text-muted-foreground">{t("sidebar.triesAllowed")}</span>
+        <span className="font-semibold text-foreground">{exam.max_attempts || 1}</span>
+      </div>
+    </div>
+  );
+
+  const sections = displayAttempt?.section_performance ?? [];
+  const sectionPercents = sections.map((sec) => Math.round(sec.percentage));
+  const bestPercent = Math.max(...sectionPercents);
+  const worstPercent = Math.min(...sectionPercents);
+  const sectionRows =
+    sections.length > 0 ? (
+      <ul className="space-y-2.5">
+        {sections.map((sec, idx) => {
+          const secPct = sectionPercents[idx];
+          const passed = secPct >= passingPercentage;
+          // Point out the strongest and the weakest, when there is a difference to speak of.
+          const tag =
+            bestPercent === worstPercent
+              ? null
+              : secPct === worstPercent && !passed
+                ? {
+                    label: t("sidebar.sectionWeakest"),
+                    tone: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
+                  }
+                : secPct === bestPercent && passed
+                  ? {
+                      label: t("sidebar.sectionStrongest"),
+                      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
+                    }
+                  : null;
+
+          return (
+            <li
+              key={sec.exam_section_id || idx}
+              className="rounded-xl border border-border/60 bg-muted/30 p-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p dir="auto" className="line-clamp-2 text-sm leading-snug font-bold">
+                    {getLocalizedString(sec.title) || `${isAr ? "القسم" : "Section"} ${idx + 1}`}
+                  </p>
+                  {tag && (
+                    <span
+                      className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${tag.tone}`}
+                    >
+                      {tag.label}
+                    </span>
+                  )}
+                </div>
+                <bdi
+                  dir="ltr"
+                  className={`shrink-0 text-lg leading-none font-extrabold tabular-nums ${
+                    passed
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-rose-600 dark:text-rose-400"
+                  }`}
+                >
+                  {secPct}%
+                </bdi>
+              </div>
+
+              {/* The notch is the exam's pass mark. */}
+              <div className="relative mt-3 h-1.5 rounded-full bg-foreground/10">
+                <div
+                  className={`h-full rounded-full ${passed ? "bg-emerald-500" : "bg-rose-500"}`}
+                  style={{ width: `${Math.min(100, secPct)}%` }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute -inset-y-0.5 w-0.5 rounded-full bg-foreground/50"
+                  style={{ insetInlineStart: `${Math.min(99, passingPercentage)}%` }}
+                />
+              </div>
+
+              <p className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                  {t("sidebar.sectionCorrect", {
+                    correct: sec.correct_answers_count,
+                    total: sec.questions_count,
+                  })}
+                </span>
+                <span>{t("sidebar.sectionScore", { score: sec.score, total: sec.max_score })}</span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    ) : null;
 
   const reviewView = (
     <div className="space-y-6 pb-12 w-full max-sm:space-y-5">
@@ -840,351 +1114,143 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         )}
       </div>
 
-      {/* ── 2. Hero Results Banner Card ──────────────────────────────────── */}
-      <div
-        className={`relative overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-xs max-lg:hidden ${
+      {/* ── 2. Result card (desktop): the verdict, the score and the numbers behind it ── */}
+      <section
+        className={`relative overflow-hidden rounded-2xl border bg-card shadow-xs max-lg:hidden ${
           isUnderReview
-            ? "bg-linear-to-br from-amber-500/10 via-card to-background border-amber-500/30"
+            ? "border-amber-500/30"
             : isPassed
-              ? "bg-linear-to-br from-emerald-500/10 via-card to-background border-emerald-500/30"
-              : "bg-linear-to-br from-rose-500/10 via-card to-background border-rose-500/30"
+              ? "border-emerald-500/30"
+              : "border-rose-500/30"
         }`}
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10 max-sm:gap-5">
-          {/* Left Hero Title & Description */}
-          <div className="space-y-2 text-center md:text-start max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-background/80 backdrop-blur-xs border shadow-2xs">
-              <Sparkles
-                className={`size-3.5 ${isUnderReview ? "text-amber-600" : isPassed ? "text-emerald-600" : "text-rose-600"}`}
-              />
-              <span>
-                {t("attemptInfo", {
-                  current: displayAttempt?.attempt_number || exam.attempts_used || 1,
-                  max: exam.max_attempts || 1,
-                })}
-              </span>
-            </div>
+        <div
+          className={`flex items-center gap-6 bg-linear-to-l p-6 rtl:bg-linear-to-r ${
+            isUnderReview
+              ? "from-transparent to-amber-500/10"
+              : isPassed
+                ? "from-transparent to-emerald-500/10"
+                : "from-transparent to-rose-500/10"
+          }`}
+        >
+          <div className="relative size-24 shrink-0">
+            <svg viewBox="0 0 96 96" className="size-full -rotate-90" aria-hidden>
+              <circle cx="48" cy="48" r="41" fill="none" strokeWidth="9" className="stroke-muted" />
+              {!isUnderReview && (
+                <>
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="41"
+                    fill="none"
+                    strokeWidth="9"
+                    strokeLinecap={percentage ? "round" : "butt"}
+                    className={isPassed ? "stroke-emerald-500" : "stroke-rose-500"}
+                    strokeDasharray={`${(Math.min(100, Math.max(0, percentage ?? 0)) / 100) * 257.6} 257.6`}
+                  />
+                  {/* Where the pass mark sits on the ring. */}
+                  <line
+                    x1="84"
+                    y1="48"
+                    x2="94"
+                    y2="48"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    className="stroke-foreground"
+                    transform={`rotate(${passingPercentage * 3.6} 48 48)`}
+                  />
+                </>
+              )}
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center">
+              {isUnderReview ? (
+                <Clock className="size-8 text-amber-600" />
+              ) : (
+                <span className="text-2xl leading-none font-black tabular-nums" dir="ltr">
+                  {percentage !== null ? Math.round(percentage) : 0}%
+                </span>
+              )}
+            </span>
+          </div>
 
-            <h2 className="text-xl sm:text-2xl font-black text-foreground">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+              {t("attemptInfo", {
+                current: displayAttempt?.attempt_number || exam.attempts_used || 1,
+                max: exam.max_attempts || 1,
+              })}
+            </span>
+            <h2 className="text-xl font-extrabold text-foreground xl:text-2xl">
               {isUnderReview
                 ? t("hero.pendingTitle")
                 : isPassed
                   ? t("hero.passedTitle")
                   : t("hero.failedTitle")}
             </h2>
-
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
               {isUnderReview
                 ? t("hero.pendingSubtitle")
                 : isPassed
                   ? t("hero.passedSubtitle")
                   : t("hero.failedSubtitle")}
             </p>
-
-            {isPassed && exam.course?.id && (
-              <div className="pt-2">
-                <Button
-                  asChild
-                  className="rounded-xl text-xs sm:text-sm font-bold gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs max-sm:h-11 max-sm:w-full"
-                >
-                  <Link
-                    href={`/student-dashboard/courses/${exam.course.id}`}
-                    onClick={() => {
-                      if (exam.course?.id) {
-                        queryClient.invalidateQueries({
-                          queryKey: queryKeys.student.courseContent(exam.course.id),
-                        });
-                        queryClient.invalidateQueries({
-                          queryKey: queryKeys.student.courseDetail(exam.course.id),
-                        });
-                      }
-                    }}
-                  >
-                    <BookOpen className="size-4" />
-                    <span>
-                      {isAr ? "متابعة دراسة محتوى الدورة الآن" : "Continue Course Learning Now"}
-                    </span>
-                  </Link>
-                </Button>
-              </div>
-            )}
           </div>
 
-          {/* Right Hero Score Badge */}
-          <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-card border border-border/80 shadow-xs min-w-56 text-center max-sm:w-full max-sm:p-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-              {t("kpi.totalScore")}
-            </span>
-
-            <div className="flex items-baseline gap-1 text-4xl sm:text-5xl font-black text-foreground">
-              {isUnderReview ? (
-                <span className="text-amber-600 text-2xl font-bold">
-                  {t("statusPendingReview")}
+          {!isUnderReview && (
+            <div className="shrink-0 text-center">
+              <p className="text-xs font-semibold text-muted-foreground">{t("kpi.totalScore")}</p>
+              <p className="mt-1 text-5xl leading-none font-black tabular-nums" dir="ltr">
+                <span className={isPassed ? "text-emerald-600" : "text-rose-600"}>
+                  {earnedScore ?? 0}
                 </span>
-              ) : (
-                <>
-                  <span className={isPassed ? "text-emerald-600" : "text-rose-600"}>
-                    {earnedScore ?? 0}
-                  </span>
-                  <span className="text-2xl text-muted-foreground font-semibold">
-                    / {totalScore}
-                  </span>
-                </>
-              )}
+                <span className="text-xl font-bold text-muted-foreground"> / {totalScore}</span>
+              </p>
+              <p className="mt-2 text-xs font-medium text-muted-foreground">
+                {t("review.passMark", { percent: passingPercentage })}
+              </p>
             </div>
-
-            <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-bold bg-muted text-foreground max-lg:whitespace-nowrap">
-              {isUnderReview ? (
-                <span>
-                  {t("kpi.passingGrade")}: {passingPercentage}%
-                </span>
-              ) : (
-                <>
-                  <span className="text-base font-black text-primary">
-                    {percentage !== null ? Math.round(percentage) : 0}%
-                  </span>
-                  <span className="text-xs text-muted-foreground font-medium">
-                    ({t("kpi.passingGrade")}: {passingPercentage}%)
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+          )}
         </div>
-      </div>
 
-      {/* ── 3. KPI Statistics Grid (4 Cards) ─────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-lg:hidden">
-        {/* Metric 1: Passing Grade */}
-        <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("kpi.passingGrade")}
-            </span>
-            <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Award className="size-4" />
+        <dl className="grid auto-cols-fr grid-flow-col divide-x divide-border/60 border-t border-border/60 rtl:divide-x-reverse">
+          {stats.map(({ label, value, icon: Icon, tone }) => (
+            <div key={label} className="flex min-w-0 items-center gap-3 px-4 py-3.5 xl:px-5">
+              <span
+                className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${tone} max-xl:hidden`}
+              >
+                <Icon className="size-4.5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+                <dd className="truncate text-base font-extrabold text-foreground tabular-nums">
+                  {value}
+                </dd>
+              </div>
             </div>
-          </div>
-          <div>
-            <p className="text-2xl sm:text-3xl font-black text-foreground">{passingPercentage}%</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              {isUnderReview
-                ? t("statusPendingReview")
-                : isPassed
-                  ? t("statusPassed")
-                  : t("statusFailed")}
-            </p>
-          </div>
-        </DashboardCard>
+          ))}
+        </dl>
+      </section>
 
-        {/* Metric 2: Time Taken / Duration */}
-        <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">{t("kpi.timeSpent")}</span>
-            <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
-              <Clock className="size-4" />
-            </div>
-          </div>
-          <div>
-            <p className="text-xl sm:text-2xl font-black text-foreground lg:max-xl:text-lg">
-              {displayAttempt?.elapsed_seconds
-                ? isAr
-                  ? `${Math.max(1, Math.round(displayAttempt.elapsed_seconds / 60))} من ${exam.duration_minutes || 0} دقيقة`
-                  : `${Math.max(1, Math.round(displayAttempt.elapsed_seconds / 60))} of ${exam.duration_minutes || 0} min`
-                : t("kpi.durationSuffix", { count: exam.duration_minutes })}
-            </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{t("sidebar.duration")}</p>
-          </div>
-        </DashboardCard>
-
-        {isUnderReview ? (
-          <>
-            {/* Metric 3: Pending Review Status */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-amber-500/40 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {isAr ? "حالة التصحيح" : "Grading Status"}
-                </span>
-                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                  <Clock className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-xl sm:text-2xl font-black text-amber-600">
-                  {t("statusPendingReview")}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? "بانتظار مراجعة وتصحيح المعلم" : "Awaiting teacher review"}
-                </p>
-              </div>
-            </DashboardCard>
-
-            {/* Metric 4: Total Questions Under Review */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {isAr ? "الأسئلة المسلمة" : "Submitted Questions"}
-                </span>
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
-                  <FileQuestion className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-black text-foreground">
-                  {totalQuestionsCount}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? "سيتم إعلان النتيجة بعد التصحيح" : "Scores revealed after full grading"}
-                </p>
-              </div>
-            </DashboardCard>
-          </>
-        ) : !showCorrectAnswers ? (
-          <>
-            {/* Metric 3: Total Questions (neutral) */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-primary/40 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {isAr ? "إجمالي الأسئلة" : "Total Questions"}
-                </span>
-                <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                  <FileQuestion className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-black text-foreground">
-                  {totalQuestionsCount}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? "تم تسليم الامتحان بنجاح" : "Exam submitted successfully"}
-                </p>
-              </div>
-            </DashboardCard>
-
-            {/* Metric 4: Answers Hidden Notice */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-muted-foreground/30 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {isAr ? "مراجعة الإجابات" : "Answers Review"}
-                </span>
-                <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
-                  <CheckCircle2 className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-base font-bold text-muted-foreground">
-                  {isAr ? "غير مفعلة" : "Disabled"}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? "تم حجب الإجابات النموذجية" : "Model answers are hidden"}
-                </p>
-              </div>
-            </DashboardCard>
-          </>
-        ) : (
-          <>
-            {/* Metric 3: Correct Questions Count */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-emerald-500/40 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t("kpi.questionsAccuracy")}
-                </span>
-                <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                  <CheckCircle2 className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-black text-emerald-600">
-                  {correctCount}
-                  <span className="text-sm font-semibold text-muted-foreground ms-1">
-                    / {totalQuestionsCount}
-                  </span>
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {t("kpi.correctCount", { count: correctCount })}
-                </p>
-              </div>
-            </DashboardCard>
-
-            {/* Metric 4: Wrong Questions Count */}
-            <DashboardCard className="p-4 flex flex-col justify-between gap-3 bg-card hover:border-rose-500/40 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t("kpi.questionsIncorrect")}
-                </span>
-                <div className="size-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center">
-                  <XCircle className="size-4" />
-                </div>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-black text-rose-600">
-                  {wrongCount}
-                  <span className="text-sm font-semibold text-muted-foreground ms-1">
-                    / {totalQuestionsCount}
-                  </span>
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {t("kpi.wrongCount", { count: wrongCount })}
-                </p>
-              </div>
-            </DashboardCard>
-          </>
-        )}
-      </div>
-
-      {/* ── 4. Main 2-Column Grid (8 Cols Questions / 4 Cols Sidebar) ─────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-5 lg:max-xl:grid-cols-1">
-        {/* ── Left Column: Questions Review & Answers Comparison (8 Cols) ─ */}
-        <div className="lg:col-span-8 space-y-6 max-sm:space-y-4 lg:max-xl:col-span-full">
-          {/* Questions Header & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
-            <div>
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <FileQuestion className="size-4 text-primary" />
-                <span>{t("questions.title")}</span>
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">{t("questions.subtitle")}</p>
-            </div>
-
-            {/* Filter Toggle Buttons: All / Correct / Incorrect */}
-            {!isPendingReview && showCorrectAnswers && (
-              <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0 max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:px-1.5 max-sm:[&>button]:py-2 max-sm:[&>button]:leading-tight">
-                <button
-                  type="button"
-                  onClick={() => setFilterType("all")}
-                  className={`px-2.5 py-1.5 rounded-md transition-all cursor-pointer ${
-                    filterType === "all"
-                      ? "bg-primary text-white shadow-xs font-bold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t("filters.all", { count: totalQuestionsCount })}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("correct")}
-                  className={`px-2.5 py-1.5 rounded-md transition-all cursor-pointer ${
-                    filterType === "correct"
-                      ? "bg-emerald-600 text-white shadow-xs font-bold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t("filters.correct", { count: correctCount })}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("incorrect")}
-                  className={`px-2.5 py-1.5 rounded-md transition-all cursor-pointer ${
-                    filterType === "incorrect"
-                      ? "bg-rose-600 text-white shadow-xs font-bold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t("filters.incorrect", { count: wrongCount })}
-                </button>
-              </div>
-            )}
-          </div>
+      {/* ── 3. Questions, with the pinned map beside them on wide screens ─────── */}
+      <div className="grid grid-cols-1 items-start gap-6 max-sm:gap-5 xl:grid-cols-[minmax(0,1fr)_19.5rem]">
+        <div className="min-w-0">
+          <ReviewToolbar
+            items={reviewItems}
+            visibleItems={visibleItems}
+            filter={filterType}
+            onFilterChange={changeFilter}
+            canFilter={canFilter}
+            scoreLine={
+              isUnderReview
+                ? null
+                : t("review.scoreLine", {
+                    score: earnedScore ?? 0,
+                    total: totalScore,
+                    percent: percentage !== null ? Math.round(percentage) : 0,
+                  })
+            }
+            onJump={jumpToQuestion}
+          />
 
           {/* Questions Stream */}
           {filteredQuestions.length === 0 ? (
@@ -1193,8 +1259,8 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
               <p>{t("questions.noQuestionsFound")}</p>
             </DashboardCard>
           ) : (
-            <div className="space-y-4">
-              {filteredQuestions.map((q: BackendStudentAttemptQuestion, index: number) => {
+            <div data-review-list className="space-y-4">
+              {filteredQuestions.map((q: BackendStudentAttemptQuestion) => {
                 const isCorrect = !isPendingReview && q.is_correct === true;
                 const isIncorrect = !isPendingReview && q.is_correct === false;
                 const isQuestionPending =
@@ -1202,8 +1268,13 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                 const points = q.score || 5;
                 const earnedPoints = q.awarded_score ?? (isCorrect ? points : 0);
 
-                const questionTitle = getLocalizedString(q.title);
-                const questionBody = getLocalizedString(q.body);
+                // Many questions are written in the title alone: that is then the question itself,
+                // not a caption for an empty body.
+                const titleText = getLocalizedString(q.title);
+                const bodyText = getLocalizedString(q.body);
+                const hasBody = /<img|!\[/i.test(bodyText) || !isBlankContent(bodyText);
+                const questionTitle = hasBody ? titleText : "";
+                const questionBody = hasBody ? bodyText : titleText;
                 const questionExplanation = !isPendingReview
                   ? getLocalizedString(q.explanation)
                   : null;
@@ -1221,7 +1292,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                 return (
                   <DashboardCard
                     key={q.id}
-                    className={`p-5 space-y-4 border transition-all max-sm:p-4 ${
+                    id={reviewQuestionDomId(q.id)}
+                    data-question-id={q.id}
+                    className={`p-5 space-y-4 border transition-all duration-300 data-flash:ring-4 data-flash:ring-primary/35 max-sm:p-4 ${
                       !showCorrectAnswers
                         ? "border-border/60 bg-card hover:border-primary/40"
                         : isCorrect
@@ -1258,13 +1331,13 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                         </div>
 
                         <span className="text-xs font-bold text-foreground">
-                          {t("questions.questionNumber", { number: index + 1 })}
+                          {t("questions.questionNumber", { number: numberById.get(q.id) ?? 0 })}
                         </span>
 
                         {questionTitle && (
-                          <span className="text-xs font-medium text-muted-foreground">
-                            • {questionTitle}
-                          </span>
+                          <bdi className="text-xs font-medium text-muted-foreground">
+                            {questionTitle}
+                          </bdi>
                         )}
 
                         <Badge variant="secondary" className="text-[10px]">
@@ -1279,7 +1352,12 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                       </div>
 
                       {/* Earned Points Badge */}
-                      <div className="self-end sm:self-auto">
+                      <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+                        {isUnansweredQuestion(q) && (
+                          <span className="text-xs font-semibold text-muted-foreground">
+                            {t("review.notAnswered")}
+                          </span>
+                        )}
                         <Badge
                           variant="outline"
                           className={`text-xs font-bold ${
@@ -1363,10 +1441,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                     ) : (
                                       <span className="size-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
                                     )}
-                                    <span
-                                      dir="auto"
-                                      className="truncate max-lg:whitespace-normal max-lg:leading-relaxed lg:max-xl:whitespace-normal lg:max-xl:leading-relaxed"
-                                    >
+                                    <span dir="auto" className="leading-relaxed">
                                       {optText}
                                     </span>
                                   </div>
@@ -1560,132 +1635,47 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           )}
         </div>
 
-        {/* ── Right Column: Exam Information & Metadata Sidebar (4 Cols) ─── */}
-        <div className="lg:col-span-4 space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2 lg:max-xl:col-span-full lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-6 lg:max-xl:space-y-0 sm:max-xl:[&>*:only-child]:col-span-2">
-          {/* Metadata Card */}
+        {/* ── Side: question map and exam details. Wide screens pin it beside the questions;
+            below that the details follow the questions and the map opens from the toolbar. ── */}
+        <ReviewSidePanel
+          items={reviewItems}
+          visibleItems={visibleItems}
+          filter={filterType}
+          onJump={jumpToQuestion}
+          details={metadataRows}
+          sections={sectionRows}
+          action={
+            canRetry ? (
+              <Button
+                onClick={handleRetakeExam}
+                disabled={startAttemptMutation.isPending}
+                className="h-10 w-full gap-2 rounded-xl text-sm font-bold"
+              >
+                {startAttemptMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-4 rtl:rotate-180" />
+                )}
+                {t("sidebar.retakeButton")}
+              </Button>
+            ) : undefined
+          }
+        />
+        <div className="space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2 lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-6 lg:max-xl:space-y-0 sm:max-xl:[&>*:only-child]:col-span-2 xl:hidden">
           <DashboardCard className="p-6 space-y-4 max-sm:p-4">
             <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
               <FileCheck2 className="size-4 text-primary" />
               <span>{t("sidebar.metadataTitle")}</span>
             </h3>
-
-            <div className="space-y-3 text-xs">
-              {exam.instructor?.full_name && (
-                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                  <span className="text-muted-foreground">{t("sidebar.teacher")}</span>
-                  <span className="font-semibold text-foreground">{exam.instructor.full_name}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                <span className="text-muted-foreground">{t("sidebar.subjectAndGrade")}</span>
-                <span className="font-semibold text-foreground">
-                  {[
-                    getLocalizedString(exam.subject?.name),
-                    getLocalizedString(exam.educational_stage?.name),
-                  ]
-                    .filter(Boolean)
-                    .join(" • ")}
-                </span>
-              </div>
-
-              {exam.classification && (
-                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                  <span className="text-muted-foreground">{t("sidebar.category")}</span>
-                  <span className="font-semibold text-foreground">
-                    {formatCategory(exam.classification, exam.classification_label)}
-                  </span>
-                </div>
-              )}
-
-              {exam.course ? (
-                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                  <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
-                  <Link
-                    href={`/student-dashboard/courses/${exam.course.id}`}
-                    className="font-semibold text-primary hover:underline flex items-center gap-1 line-clamp-1 max-lg:min-w-0 max-lg:text-end"
-                  >
-                    <ExternalLink className="size-3 max-lg:shrink-0" />
-                    <span dir="auto" className="max-lg:line-clamp-2">
-                      {getLocalizedString(exam.course.title)}
-                    </span>
-                  </Link>
-                </div>
-              ) : (
-                <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                  <span className="text-muted-foreground">{t("sidebar.sourceCourse")}</span>
-                  <span className="font-semibold text-foreground">{t("sidebar.independent")}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                <span className="text-muted-foreground">{t("sidebar.duration")}</span>
-                <span className="font-semibold text-foreground">
-                  {t("kpi.durationSuffix", { count: exam.duration_minutes })}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center py-1 border-b border-border/40 max-lg:gap-3">
-                <span className="text-muted-foreground">{t("sidebar.passingPercentage")}</span>
-                <span className="font-bold text-amber-600">{passingPercentage}%</span>
-              </div>
-
-              <div className="flex justify-between items-center py-1">
-                <span className="text-muted-foreground">{t("sidebar.triesAllowed")}</span>
-                <span className="font-semibold text-foreground">{exam.max_attempts || 1}</span>
-              </div>
-            </div>
+            {metadataRows}
           </DashboardCard>
-
-          {/* Performance by Section Card */}
-          {displayAttempt?.section_performance && displayAttempt.section_performance.length > 0 && (
+          {sectionRows && (
             <DashboardCard className="p-6 space-y-4 max-sm:p-4">
               <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
                 <ListFilter className="size-4 text-primary" />
                 <span>{t("sidebar.sectionsBreakdownTitle")}</span>
               </h3>
-
-              <div className="space-y-3">
-                {displayAttempt.section_performance.map((sec, idx) => {
-                  const secTitle =
-                    getLocalizedString(sec.title) || `${isAr ? "القسم" : "Section"} ${idx + 1}`;
-                  const secPct = Math.round(sec.percentage);
-
-                  return (
-                    <div
-                      key={sec.exam_section_id || idx}
-                      className="p-3 rounded-xl border border-border/50 bg-muted/20 space-y-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span dir="auto" className="font-bold text-foreground truncate max-w-44">
-                          {secTitle}
-                        </span>
-                        <span className="font-bold text-primary">{secPct}%</span>
-                      </div>
-
-                      {/* Progress bar */}
-                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            secPct >= passingPercentage ? "bg-emerald-500" : "bg-rose-500"
-                          }`}
-                          style={{ width: `${secPct}%` }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>
-                          {t("sidebar.sectionQuestionsCount", { count: sec.questions_count })}
-                        </span>
-                        <span>
-                          {sec.correct_answers_count} / {sec.questions_count}{" "}
-                          {isAr ? "صحيح" : "correct"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              {sectionRows}
             </DashboardCard>
           )}
         </div>

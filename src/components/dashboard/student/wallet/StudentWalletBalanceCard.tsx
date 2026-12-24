@@ -1,18 +1,14 @@
 import React from "react";
-import { DashboardCard } from "@/components/dashboard/overview/dashboard-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import {
   Wallet,
   ArrowDownRight,
   ArrowUpRight,
-  History,
   ShoppingBag,
   Compass,
   CheckCircle2,
   ShieldAlert,
 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { StudentWalletData } from "@/lib/api/student-wallet-service";
 import type { BackendWalletTransaction } from "@/types/api-contracts";
@@ -23,6 +19,8 @@ interface StudentWalletBalanceCardProps {
   isLoadingWallet: boolean;
   transactions: BackendWalletTransaction[];
   isLoadingTransactions: boolean;
+  /** False when the student has more transactions than the ones the totals were added up from. */
+  hasAllTransactions: boolean;
 }
 
 export function StudentWalletBalanceCard({
@@ -30,6 +28,7 @@ export function StudentWalletBalanceCard({
   isLoadingWallet,
   transactions,
   isLoadingTransactions,
+  hasAllTransactions,
 }: StudentWalletBalanceCardProps) {
   const t = useTranslations("studentDashboard.wallet");
   const tm = useTranslations("studentDashboard.wallet.mobile");
@@ -47,6 +46,10 @@ export function StudentWalletBalanceCard({
   const totalDebits = transactions
     .filter((tx) => tx.direction === "debit")
     .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+  // How much of everything ever added to the wallet has been spent.
+  const spentShare =
+    totalCredits > 0 ? Math.min(100, Math.round((totalDebits / totalCredits) * 100)) : 0;
 
   // ── Phones/tablets ──────────────────────────────────────────────────────────
   const fmt = (value: number) =>
@@ -128,171 +131,109 @@ export function StudentWalletBalanceCard({
   return (
     <>
       {mobileHero}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-sm:gap-4 max-lg:hidden lg:max-xl:grid-cols-1">
-        {/* Primary Hero Balance Card */}
-        <DashboardCard className="theme-fixed lg:col-span-2 lg:max-xl:col-span-1 p-6 sm:p-8 max-sm:p-5 bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
-          {/* Background decorative glows */}
-          <div className="absolute -end-12 -top-12 size-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-          <div className="absolute end-16 bottom-0 size-32 rounded-full bg-teal-400/10 blur-xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="size-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-inner">
-                <Wallet className="size-6 text-white" />
-              </div>
-              <div>
-                <p className="text-emerald-100 text-sm font-medium">{t("availableBalance")}</p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  {isActive ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-100 border border-emerald-400/30">
-                      <CheckCircle2 className="size-3" />
-                      {t("statusActive")}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-100 border border-amber-400/30">
-                      <ShieldAlert className="size-3" />
-                      {t("statusInactive")}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Link href="/student-dashboard/courses/explore">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="bg-white/10 hover:bg-white/20 text-white border-white/20 hover:border-white/40 backdrop-blur-xs text-xs font-semibold"
-                >
-                  <Compass className="size-3.5 me-1.5" />
-                  {t("browseCourses")}
-                </Button>
-              </Link>
-              <Link href="/student-dashboard/orders">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="bg-white/10 hover:bg-white/20 text-white border-white/20 hover:border-white/40 backdrop-blur-xs text-xs font-semibold"
-                >
-                  <ShoppingBag className="size-3.5 me-1.5" />
-                  {t("viewOrders")}
-                </Button>
-              </Link>
-            </div>
+      {/* Desktop: the balance, then money in and money out, as one row of figures. */}
+      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 max-lg:hidden xl:gap-5">
+        <section className="theme-fixed relative flex min-h-44 flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 p-5 text-white shadow-lg shadow-emerald-900/20 xl:p-6">
+          <div className="pointer-events-none absolute -end-14 -top-20 size-56 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -end-4 -bottom-24 size-44 rounded-full bg-white/5" />
+          <div className="relative flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-sm font-semibold text-emerald-50">
+              <Wallet className="size-4.5" />
+              {t("availableBalance")}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                isActive ? "bg-white/15 text-white" : "bg-amber-400/25 text-amber-50"
+              }`}
+            >
+              {isActive ? <CheckCircle2 className="size-3" /> : <ShieldAlert className="size-3" />}
+              {isActive ? t("statusActive") : t("statusInactive")}
+            </span>
           </div>
-
-          {/* Balance amount display */}
-          <div className="relative z-10 my-4">
+          <div className="relative">
             {isLoadingWallet ? (
-              <Skeleton className="h-14 w-48 bg-white/20 rounded-xl" />
+              <Skeleton className="h-12 w-52 rounded-xl bg-white/20" />
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight" dir="ltr">
-                  {balance.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-4xl leading-none font-black tracking-tight tabular-nums xl:text-5xl">
+                  {fmt(balance)}
                 </span>
-                <span className="text-lg sm:text-xl font-bold text-emerald-200">{currency}</span>
+                <span className="text-lg font-bold text-emerald-100">{currencyLabel}</span>
+              </p>
+            )}
+            {!isLoadingTransactions && hasAllTransactions && totalCredits > 0 && (
+              <div className="mt-5">
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full bg-emerald-50"
+                    style={{ width: `${spentShare}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-xs text-emerald-50/90">
+                  {t("spentShare", { percent: spentShare })}
+                </p>
               </div>
             )}
           </div>
+        </section>
 
-          {/* Mini stats footer inside Hero card */}
-          <div className="relative z-10 pt-4 border-t border-white/15 grid grid-cols-2 gap-4">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-                <ArrowDownRight className="size-4 text-emerald-200" />
-              </div>
+        {(
+          [
+            {
+              label: tm("credits"),
+              value: totalCredits,
+              count: transactions.filter((tx) => tx.direction === "credit").length,
+              sign: "+",
+              icon: ArrowDownRight,
+              tile: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+              amount: "text-emerald-600 dark:text-emerald-400",
+            },
+            {
+              label: tm("debits"),
+              value: totalDebits,
+              count: transactions.filter((tx) => tx.direction === "debit").length,
+              sign: "-",
+              icon: ArrowUpRight,
+              tile: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+              amount: "text-rose-600 dark:text-rose-400",
+            },
+          ] as const
+        ).map(({ label, value, count, sign, icon: Icon, tile, amount }) => (
+          <section
+            key={label}
+            className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-5 shadow-xs xl:p-6"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-muted-foreground">{label}</h2>
+              <span className={`flex size-10 items-center justify-center rounded-xl ${tile}`}>
+                <Icon className="size-5" />
+              </span>
+            </div>
+            {isLoadingTransactions ? (
+              <Skeleton className="h-8 w-28" />
+            ) : (
               <div>
-                <p className="text-[11px] text-emerald-100/80 font-medium">{t("totalCredits")}</p>
-                {isLoadingTransactions ? (
-                  <Skeleton className="h-4 w-16 bg-white/20 mt-1" />
-                ) : (
-                  <p className="text-xs sm:text-sm font-bold text-white" dir="ltr">
-                    +{totalCredits.toLocaleString("en-US", { minimumFractionDigits: 2 })} {currency}
-                  </p>
-                )}
+                <p className={`flex flex-wrap items-baseline gap-x-1.5 ${amount}`}>
+                  <bdi
+                    dir="ltr"
+                    className="text-xl leading-tight font-extrabold tabular-nums xl:text-[1.75rem]"
+                  >
+                    {value > 0 && sign}
+                    {fmt(value)}
+                  </bdi>
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {currencyLabel}
+                  </span>
+                </p>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {hasAllTransactions
+                    ? t("transactionsCount", { count })
+                    : t("latestOnly", { count: transactions.length })}
+                </p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-                <ArrowUpRight className="size-4 text-rose-200" />
-              </div>
-              <div>
-                <p className="text-[11px] text-emerald-100/80 font-medium">{t("totalDebits")}</p>
-                {isLoadingTransactions ? (
-                  <Skeleton className="h-4 w-16 bg-white/20 mt-1" />
-                ) : (
-                  <p className="text-xs sm:text-sm font-bold text-white" dir="ltr">
-                    -{totalDebits.toLocaleString("en-US", { minimumFractionDigits: 2 })} {currency}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </DashboardCard>
-
-        {/* Quick Summary / Highlights Card */}
-        <DashboardCard className="p-6 flex flex-col justify-between gap-4 bg-card border-border/80 max-sm:p-4 lg:max-xl:grid lg:max-xl:grid-cols-[minmax(0,1fr)_auto] lg:max-xl:items-center lg:max-xl:gap-x-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-foreground font-bold">
-              <History className="size-4.5 text-primary" />
-              <h3>{t("quickActions")}</h3>
-            </div>
-            <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
-          </div>
-
-          <div className="space-y-3 max-lg:grid max-lg:grid-cols-3 max-lg:gap-2 max-lg:space-y-0 lg:max-xl:order-last lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-3 lg:max-xl:gap-3 lg:max-xl:space-y-0">
-            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/60 flex items-center justify-between max-lg:flex-col-reverse max-lg:items-start max-lg:justify-end max-lg:gap-1 max-lg:p-3">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t("totalTransactions")}
-              </span>
-              {isLoadingTransactions ? (
-                <Skeleton className="h-5 w-8" />
-              ) : (
-                <span className="text-sm font-bold text-foreground">{transactions.length}</span>
-              )}
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/60 flex items-center justify-between max-lg:flex-col-reverse max-lg:items-start max-lg:justify-end max-lg:gap-1 max-lg:p-3">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t("directions.credit")}
-              </span>
-              {isLoadingTransactions ? (
-                <Skeleton className="h-5 w-8" />
-              ) : (
-                <span className="text-sm font-bold text-emerald-600">
-                  {transactions.filter((tx) => tx.direction === "credit").length}
-                </span>
-              )}
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/60 flex items-center justify-between max-lg:flex-col-reverse max-lg:items-start max-lg:justify-end max-lg:gap-1 max-lg:p-3">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t("directions.debit")}
-              </span>
-              {isLoadingTransactions ? (
-                <Skeleton className="h-5 w-8" />
-              ) : (
-                <span className="text-sm font-bold text-rose-600">
-                  {transactions.filter((tx) => tx.direction === "debit").length}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-border/60 lg:max-xl:border-t-0 lg:max-xl:pt-0">
-            <Link href="/student-dashboard/courses/explore" className="w-full lg:max-xl:w-auto">
-              <Button className="w-full font-bold text-xs gap-2 max-sm:h-10 lg:max-xl:w-auto lg:max-xl:px-4">
-                <Compass className="size-4" />
-                {t("browseCourses")}
-              </Button>
-            </Link>
-          </div>
-        </DashboardCard>
+            )}
+          </section>
+        ))}
       </div>
     </>
   );

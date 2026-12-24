@@ -619,6 +619,28 @@ html {
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * Jump to top / end buttons (<ScrollJumpButtons />): centred on the WhatsApp bubble's line, and
+ * lifted over a page's own bottom action bar. Gone while an exam owns the screen.
+ * ------------------------------------------------------------------------- */
+[data-scroll-jump] {
+  bottom: calc(
+    1.375rem + var(--mobile-bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px) +
+      var(--bottom-bar-lift, 0px)
+  );
+}
+html:has([data-bottom-bar="always"]) {
+  --bottom-bar-lift: 4.5rem;
+}
+@media (max-width: 1023.98px) {
+  html:has([data-bottom-bar="mobile"]) {
+    --bottom-bar-lift: 4.5rem;
+  }
+  html[data-exam-focus] [data-scroll-jump] {
+    display: none;
+  }
+}
+
 /* Native-feeling press feedback on touch screens. */
 @media (hover: none) and (pointer: coarse) {
   [data-slot="button"]:not(:disabled):active {

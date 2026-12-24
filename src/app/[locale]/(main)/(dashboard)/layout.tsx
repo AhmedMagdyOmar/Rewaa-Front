@@ -2,6 +2,7 @@ import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
 import { MobileBottomNav } from "@/components/dashboard/layout/MobileBottomNav";
+import { ScrollJumpButtons } from "@/components/layout/ScrollJumpButtons";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { UserProfile } from "@/types/auth";
 import { cookies } from "next/headers";
@@ -76,6 +77,7 @@ export default async function DashboardLayout({
         </main>
       </div>
       <MobileBottomNav initialProfileData={initialProfileData} />
+      <ScrollJumpButtons />
       <InstallAppPrompt />
     </SidebarProvider>
   );

@@ -39,7 +39,10 @@ export function MobileActionBar({ children, className, spacer = true }: MobileAc
   return (
     <>
       {spacer && <MobileActionBarSpacer />}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-card/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.875rem)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] backdrop-blur-md lg:hidden">
+      <div
+        data-bottom-bar="mobile"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-card/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.875rem)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] backdrop-blur-md lg:hidden"
+      >
         <div className={cn("mx-auto flex max-w-2xl items-center gap-3", className)}>{children}</div>
       </div>
     </>

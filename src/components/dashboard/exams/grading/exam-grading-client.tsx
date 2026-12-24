@@ -668,7 +668,10 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
       )}
 
       {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] inset-x-0 lg:start-(--sidebar-width) lg:group-has-data-[collapsible=icon]/sidebar-wrapper:start-(--sidebar-width-icon) lg:end-2 lg:bottom-2 lg:rounded-b-2xl bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg">
+      <div
+        data-bottom-bar="always"
+        className="fixed bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] inset-x-0 lg:start-(--sidebar-width) lg:group-has-data-[collapsible=icon]/sidebar-wrapper:start-(--sidebar-width-icon) lg:end-2 lg:bottom-2 lg:rounded-b-2xl bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg"
+      >
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 max-sm:gap-3 xl:max-w-[76rem]">
           <div className="flex items-center gap-3 max-sm:flex-1">
             <Link
