@@ -5,9 +5,6 @@ import { Bell, CheckCheck, Loader2, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { ExpandableText } from "@/components/ui/expandable-text";
 import {
   Sheet,
@@ -39,7 +36,6 @@ import { toPlainText } from "@/lib/rich-content";
 export function NotificationsPopover({ role = "provider" }: { role?: NotificationsRole }) {
   const t = useTranslations("dashboard.notifications");
   const locale = useLocale();
-  const dir = locale === "ar" ? "rtl" : "ltr";
 
   const [open, setOpen] = useState(false);
   // Notifications whose full text is shown (long messages start clamped).
@@ -118,7 +114,8 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
     <Button
       variant="ghost"
       size="icon"
-      className="relative h-9 w-9 rounded-full transition-transform active:scale-95"
+      // Desktop: an outlined round button, matching the language button beside it.
+      className="relative h-9 w-9 rounded-full transition-transform active:scale-95 lg:size-10 lg:border lg:border-border/70 lg:bg-card lg:data-[state=open]:bg-accent"
       aria-label={t("openAriaLabel")}
     >
       <Bell className="h-5 w-5" />
@@ -290,113 +287,133 @@ export function NotificationsPopover({ role = "provider" }: { role?: Notificatio
   return (
     <>
       {pushInvite}
+      {/* Desktop: the same cards as the phone sheet, in a dropdown panel under the bell. */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>{bellButton}</PopoverTrigger>
-        <PopoverContent className="w-80 p-0 shadow-lg" align="end">
-          <div className="flex items-center justify-between px-4 py-3 border-b">
-            <div className="flex items-center gap-2">
-              <h4 className="text-sm font-semibold">{t("title")}</h4>
+        <PopoverContent
+          align="end"
+          sideOffset={10}
+          className="flex w-[25rem] flex-col overflow-hidden rounded-2xl border-border/70 p-0 shadow-[0_24px_60px_-20px_rgb(15_23_42/0.35)]"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <h4 className="text-base font-bold">{t("title")}</h4>
               {unreadCount > 0 && (
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                <span className="rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] font-semibold text-white">
                   {t("newBadge", { count: unreadCount })}
-                </Badge>
+                </span>
               )}
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 shrink-0 rounded-full px-3 text-xs font-medium text-primary hover:text-primary"
+              onClick={() => markAllReadMutation.mutate()}
+              disabled={unreadCount === 0 || markAllReadMutation.isPending}
+            >
+              <CheckCheck className="size-4" />
+              {t("markAllRead")}
+            </Button>
           </div>
 
-          <PushNotificationsPrompt push={push} className="m-2 mb-0" />
-
-          <ScrollArea className="h-75" dir={dir}>
-            <div className="grid gap-1 p-1">
-              {isLoading ? (
-                <div className="flex h-32 items-center justify-center">
-                  <Loader2 className="size-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : notifications.length > 0 ? (
-                notifications.map((notification) => {
+          <div className="max-h-[min(30rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain p-2">
+            <PushNotificationsPrompt push={push} className="mb-2" />
+            {isLoading ? (
+              <div className="flex h-40 items-center justify-center">
+                <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : notifications.length > 0 ? (
+              <ul className="flex flex-col gap-1">
+                {notifications.map((notification) => {
                   const title = getTitle(notification);
                   const message = getMessage(notification);
                   const isUnread = !notification.is_read;
 
                   return (
-                    <div
-                      key={notification.id}
-                      onClick={() => handleOpenNotification(notification)}
-                      className={cn(
-                        "group flex flex-col items-start gap-1 rounded-md p-3 text-start text-sm transition-all hover:bg-accent cursor-pointer relative",
-                        isUnread && "bg-accent/40",
-                      )}
-                    >
-                      <div className="flex w-full items-center justify-between">
+                    <li key={notification.id}>
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => handleOpenNotification(notification)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleOpenNotification(notification);
+                        }}
+                        className={cn(
+                          "group flex cursor-pointer items-start gap-3 rounded-xl p-3 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                          isUnread ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/70",
+                        )}
+                      >
                         <span
-                          dir="auto"
                           className={cn(
-                            "font-medium transition-colors",
-                            !expandedIds.has(notification.id) && "line-clamp-2",
-                            isUnread ? "text-foreground font-semibold" : "text-muted-foreground",
+                            "flex size-9 shrink-0 items-center justify-center rounded-full",
+                            isUnread ? "bg-primary text-white" : "bg-muted text-muted-foreground",
                           )}
                         >
-                          {title}
+                          <Bell className="size-4" />
                         </span>
-                        <div className="flex items-center gap-1">
-                          {isUnread && <span className="h-2 w-2 rounded-full bg-primary" />}
-                          <button
-                            type="button"
-                            onClick={(e) => handleDelete(e, notification.id)}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity"
-                            title={t("delete")}
-                            aria-label={t("delete")}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              dir="auto"
+                              className={cn(
+                                "text-sm",
+                                !expandedIds.has(notification.id) && "line-clamp-2",
+                                isUnread
+                                  ? "font-semibold text-foreground"
+                                  : "font-medium text-foreground/80",
+                              )}
+                            >
+                              {title}
+                            </span>
+                            {isUnread && (
+                              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                            )}
+                          </div>
+                          {message && (
+                            <ExpandableText
+                              text={toPlainText(message)}
+                              expanded={expandedIds.has(notification.id)}
+                              onExpandedChange={(v) => setExpanded(notification.id, v)}
+                              className="mt-0.5 text-xs leading-relaxed text-muted-foreground"
+                            />
+                          )}
+                          <div className="mt-1.5 flex h-6 items-center justify-between gap-2">
+                            {notification.created_at && (
+                              <span className="text-[0.6875rem] text-muted-foreground">
+                                {new Date(notification.created_at).toLocaleDateString(locale, {
+                                  month: "short",
+                                  day: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            )}
+                            {/* Delete appears on hover/focus (phones swipe instead). */}
+                            <button
+                              type="button"
+                              onClick={(e) => handleDelete(e, notification.id)}
+                              className="ms-auto flex size-6 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100"
+                              title={t("delete")}
+                              aria-label={t("delete")}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
-
-                      {message && (
-                        <ExpandableText
-                          text={toPlainText(message)}
-                          expanded={expandedIds.has(notification.id)}
-                          onExpandedChange={(v) => setExpanded(notification.id, v)}
-                          className={cn(
-                            "w-full text-xs transition-colors",
-                            isUnread ? "text-foreground/80" : "text-muted-foreground/70",
-                          )}
-                        />
-                      )}
-
-                      {notification.created_at && (
-                        <span className="text-[10px] text-muted-foreground mt-1">
-                          {new Date(notification.created_at).toLocaleDateString(locale, {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      )}
-                    </div>
+                    </li>
                   );
-                })
-              ) : (
-                <div className="flex h-32 flex-col items-center justify-center gap-1 text-center">
-                  <Bell className="h-8 w-8 text-muted-foreground/50" />
-                  <p className="text-sm text-muted-foreground">{t("empty")}</p>
-                </div>
-              )}
-            </div>
-          </ScrollArea>
-
-          <Separator />
-          <div className="p-2">
-            <Button
-              variant="ghost"
-              className="w-full justify-center text-xs font-medium h-8"
-              onClick={() => markAllReadMutation.mutate()}
-              disabled={unreadCount === 0 || markAllReadMutation.isPending}
-            >
-              <CheckCheck className="size-3.5 me-1.5" />
-              {t("markAllRead")}
-            </Button>
+                })}
+              </ul>
+            ) : (
+              <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-center">
+                <span className="flex size-16 items-center justify-center rounded-full bg-primary/10">
+                  <Bell className="size-7 text-primary" />
+                </span>
+                <p className="text-sm font-medium text-muted-foreground">{t("empty")}</p>
+              </div>
+            )}
           </div>
         </PopoverContent>
       </Popover>

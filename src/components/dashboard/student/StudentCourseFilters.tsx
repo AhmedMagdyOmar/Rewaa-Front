@@ -18,6 +18,7 @@ import { BottomSheet, SheetChipGroup, SheetRadioList } from "@/components/ui/bot
 import { ArrowUpDown, GraduationCap, Layers, Search, Tag, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
+import { cn } from "@/lib/utils";
 import { ChipScroller, MobileSearchFilterBar } from "./MobileFilterBar";
 
 export interface SortOptionItem {
@@ -106,6 +107,10 @@ export function StudentCourseFilters({
   const showGrades = Boolean(onGradeChange && grades.length > 0);
   const showSubjects = Boolean(onSubjectChange && subjects.length > 0);
   const hasSheet = showGrades || showSubjects || sortOptions.length > 0;
+  // Laptops/desktops: search and filters share one row once it fits (sort only: from xl; with
+  // dropdown filters: from 2xl). It still wraps if the row runs out of room.
+  const inlineAt: "xl" | "2xl" = showGrades || showSubjects || onCategoryChange ? "2xl" : "xl";
+
   const activeSheetFilters =
     Number(Boolean(selectedGradeId && selectedGradeId !== "all")) +
     Number(Boolean(selectedSubjectId && selectedSubjectId !== "all")) +
@@ -213,11 +218,23 @@ export function StudentCourseFilters({
   return (
     <>
       {mobile}
-      <div className="bg-card rounded-2xl p-4 sm:p-5 border border-border/80 shadow-xs space-y-4 max-lg:hidden">
+      <div
+        className={cn(
+          "bg-card rounded-2xl p-4 sm:p-5 border border-border/80 shadow-xs space-y-4 max-lg:hidden",
+          inlineAt === "xl"
+            ? "xl:flex xl:flex-wrap xl:items-center xl:gap-3 xl:space-y-0"
+            : "2xl:flex 2xl:flex-wrap 2xl:items-center 2xl:gap-3 2xl:space-y-0",
+        )}
+      >
         {/* ────────────────────────────────────────────────────────────────────────
           Top Row: Landing-style Search Input Box
       ──────────────────────────────────────────────────────────────────────── */}
-        <div className="relative flex items-center">
+        <div
+          className={cn(
+            "relative flex items-center",
+            inlineAt === "xl" ? "xl:flex-[1_1_20rem]" : "2xl:flex-[1_1_20rem]",
+          )}
+        >
           <Search className="absolute start-4 size-5 text-muted-foreground pointer-events-none" />
           <input
             type="text"
@@ -244,7 +261,12 @@ export function StudentCourseFilters({
         {/* ────────────────────────────────────────────────────────────────────────
           Bottom Row: Dropdown Filters & Sort & Reset
       ──────────────────────────────────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 pt-1",
+            inlineAt === "xl" ? "xl:flex-none xl:pt-0" : "2xl:flex-none 2xl:pt-0",
+          )}
+        >
           <div className="flex flex-wrap items-center gap-2.5 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
             {/* Grade / Stage Filter */}
             {onGradeChange && grades.length > 0 && (

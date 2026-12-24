@@ -128,9 +128,9 @@ export function StudentWalletBalanceCard({
   return (
     <>
       {mobileHero}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-sm:gap-4 max-lg:hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-sm:gap-4 max-lg:hidden lg:max-xl:grid-cols-1">
         {/* Primary Hero Balance Card */}
-        <DashboardCard className="theme-fixed lg:col-span-2 p-6 sm:p-8 max-sm:p-5 bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+        <DashboardCard className="theme-fixed lg:col-span-2 lg:max-xl:col-span-1 p-6 sm:p-8 max-sm:p-5 bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
           {/* Background decorative glows */}
           <div className="absolute -end-12 -top-12 size-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
           <div className="absolute end-16 bottom-0 size-32 rounded-full bg-teal-400/10 blur-xl pointer-events-none" />
@@ -236,7 +236,7 @@ export function StudentWalletBalanceCard({
         </DashboardCard>
 
         {/* Quick Summary / Highlights Card */}
-        <DashboardCard className="p-6 flex flex-col justify-between gap-4 bg-card border-border/80 max-sm:p-4">
+        <DashboardCard className="p-6 flex flex-col justify-between gap-4 bg-card border-border/80 max-sm:p-4 lg:max-xl:grid lg:max-xl:grid-cols-[minmax(0,1fr)_auto] lg:max-xl:items-center lg:max-xl:gap-x-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-foreground font-bold">
               <History className="size-4.5 text-primary" />
@@ -245,7 +245,7 @@ export function StudentWalletBalanceCard({
             <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
           </div>
 
-          <div className="space-y-3 max-lg:grid max-lg:grid-cols-3 max-lg:gap-2 max-lg:space-y-0">
+          <div className="space-y-3 max-lg:grid max-lg:grid-cols-3 max-lg:gap-2 max-lg:space-y-0 lg:max-xl:order-last lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-3 lg:max-xl:gap-3 lg:max-xl:space-y-0">
             <div className="p-3.5 rounded-xl bg-muted/50 border border-border/60 flex items-center justify-between max-lg:flex-col-reverse max-lg:items-start max-lg:justify-end max-lg:gap-1 max-lg:p-3">
               <span className="text-xs font-medium text-muted-foreground">
                 {t("totalTransactions")}
@@ -284,9 +284,9 @@ export function StudentWalletBalanceCard({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-border/60">
-            <Link href="/student-dashboard/courses/explore" className="w-full">
-              <Button className="w-full font-bold text-xs gap-2 max-sm:h-10">
+          <div className="pt-2 border-t border-border/60 lg:max-xl:border-t-0 lg:max-xl:pt-0">
+            <Link href="/student-dashboard/courses/explore" className="w-full lg:max-xl:w-auto">
+              <Button className="w-full font-bold text-xs gap-2 max-sm:h-10 lg:max-xl:w-auto lg:max-xl:px-4">
                 <Compass className="size-4" />
                 {t("browseCourses")}
               </Button>

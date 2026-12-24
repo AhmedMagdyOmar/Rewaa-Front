@@ -212,7 +212,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 p-4 md:p-8 max-w-6xl mx-auto w-full pb-28 max-md:px-0 max-md:pt-0 max-sm:gap-5 max-lg:pb-36"
+      className="flex flex-col gap-6 px-0 pt-0 pb-28 lg:p-8 max-w-6xl mx-auto w-full max-sm:gap-5 max-lg:pb-36 xl:max-w-none xl:px-0 xl:pt-0"
     >
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -499,7 +499,7 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
                           placeholder={t("question.scorePlaceholder", { max: q.score })}
                           value={currentScore}
                           onChange={(e) => handleScoreChange(q.id, q.score, e.target.value)}
-                          className={`bg-background font-bold text-sm text-end ${
+                          className={`bg-background font-bold text-sm text-end [:root[dir=ltr]_&]:pe-10 ${
                             error ? "border-destructive focus-visible:ring-destructive" : ""
                           }`}
                         />
@@ -668,8 +668,8 @@ export function ExamGradingClient({ examId, attemptId }: ExamGradingClientProps)
       )}
 
       {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] inset-x-0 bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 max-sm:gap-3">
+      <div className="fixed bottom-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] inset-x-0 lg:start-(--sidebar-width) lg:group-has-data-[collapsible=icon]/sidebar-wrapper:start-(--sidebar-width-icon) lg:end-2 lg:bottom-2 lg:rounded-b-2xl bg-card/95 backdrop-blur-md border-t border-border/60 py-3 px-4 md:px-8 z-40 shadow-lg">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 max-sm:gap-3 xl:max-w-[76rem]">
           <div className="flex items-center gap-3 max-sm:flex-1">
             <Link
               href={`/${locale}/dashboard/exams/${examId}/submissions`}

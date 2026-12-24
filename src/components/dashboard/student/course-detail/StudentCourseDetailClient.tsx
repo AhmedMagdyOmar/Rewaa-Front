@@ -303,15 +303,19 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
 
   return (
     <div className="w-full space-y-6">
-      {/* 2-Column Responsive Workspace Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* 2-Column Responsive Workspace Grid. Small laptops (lg–xl, sidebar open): the lesson/overview
+          gets the full width and the content list follows it, as on tablets. */}
+      <div
+        className={cn(
+          "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
+          // Laptops/desktops: a content list of fixed, readable width beside a fluid lesson/overview.
+          isSidebarCollapsed
+            ? "xl:grid-cols-[4.5rem_minmax(0,1fr)]"
+            : "xl:grid-cols-[22rem_minmax(0,1fr)] 2xl:grid-cols-[25rem_minmax(0,1fr)]",
+        )}
+      >
         {/* Sidebar: Course Content Navigation */}
-        <aside
-          className={cn(
-            "order-2 lg:order-1 lg:sticky lg:top-20 max-h-none lg:max-h-[calc(100vh-6rem)] flex flex-col transition-all duration-300",
-            isSidebarCollapsed ? "lg:col-span-1" : "lg:col-span-5 xl:col-span-4",
-          )}
-        >
+        <aside className="order-2 xl:order-1 xl:sticky xl:top-20 max-h-none xl:max-h-[calc(100vh-6rem)] flex flex-col transition-all duration-300 lg:col-span-12 xl:col-span-1">
           {backendContent && (
             <StudentCourseContentSidebar
               content={backendContent}
@@ -326,13 +330,8 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
         </aside>
 
         {/* Main Content Workspace: Course Details OR Active Lesson */}
-        <main
-          className={cn(
-            // Phones/tablets: the overview sections interleave with the content list (see StudentCourseMainView).
-            "order-1 lg:order-2 space-y-6 transition-all duration-300 max-lg:contents",
-            isSidebarCollapsed ? "lg:col-span-11" : "lg:col-span-7 xl:col-span-8",
-          )}
-        >
+        {/* Phones/tablets: the overview sections interleave with the content list (see StudentCourseMainView). */}
+        <main className="order-1 xl:order-2 space-y-6 transition-all duration-300 max-lg:contents lg:col-span-12 xl:col-span-1">
           {selectedLessonId && isLessonLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-20 w-full rounded-2xl" />

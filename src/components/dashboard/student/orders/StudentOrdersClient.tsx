@@ -166,9 +166,10 @@ export function StudentOrdersClient() {
       <Link
         key={order.id}
         href={`/student-dashboard/orders/${order.id}`}
-        className="block rounded-3xl border border-border/60 bg-card p-4 shadow-sm transition-transform active:scale-[0.99]"
+        className="block rounded-3xl border border-border/60 bg-card p-4 shadow-sm transition-transform active:scale-[0.99] sm:flex sm:flex-col"
       >
-        <div className="flex items-start gap-3">
+        {/* Tablets: grows so the price rows line up across a grid row. */}
+        <div className="flex items-start gap-3 sm:flex-1">
           <span
             className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", tone)}
           >
@@ -229,7 +230,7 @@ export function StudentOrdersClient() {
 
   const mobileView = (
     <div className="space-y-3 lg:hidden">
-      <h1 className="text-xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t("title")}</h1>
       <MobileSearchFilterBar
         value={searchQuery}
         onChange={setSearchQuery}
@@ -241,9 +242,14 @@ export function StudentOrdersClient() {
       />
       <ChipScroller options={statusChips} value={statusFilter} onChange={setStatusFilter} />
       {isLoading ? (
-        Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-40 w-full rounded-3xl" />
-        ))
+        <div className="space-y-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton
+              key={i}
+              className={cn("h-40 w-full rounded-3xl", i === 3 && "hidden sm:block")}
+            />
+          ))}
+        </div>
       ) : isError ? (
         <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-center">
           <AlertCircle className="mx-auto mb-3 size-10 text-destructive" />
@@ -263,13 +269,16 @@ export function StudentOrdersClient() {
           </Button>
         </div>
       ) : (
-        orders.map(renderMobileOrder)
+        // Tablets: two cards per row.
+        <div className="space-y-3 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
+          {orders.map(renderMobileOrder)}
+        </div>
       )}
     </div>
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-6xl mx-auto max-sm:pt-0 py-4 max-lg:space-y-0 max-lg:py-0">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-6xl mx-auto max-sm:pt-0 py-4 xl:max-w-none max-lg:space-y-0 max-lg:py-0">
       {mobileView}
 
       {/* Header */}
@@ -345,11 +354,12 @@ export function StudentOrdersClient() {
             </Button>
           </Card>
         ) : orders.length === 0 ? (
-          <Card className="border-border/60 border-dashed text-center p-12">
+          <Card className="border-border/60 border-dashed text-center p-12 xl:py-16">
             <ShoppingBag className="size-12 text-muted-foreground/50 mx-auto mb-3" />
             <h3 className="font-semibold text-foreground text-lg mb-1">{t("emptyTitle")}</h3>
             <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-6">{t("emptyDesc")}</p>
-            <Button asChild>
+            {/* self-center: the card is a flex column, which stretched this button across it. */}
+            <Button asChild className="self-center">
               <Link href="/student-dashboard/courses/explore">{t("exploreCourses")}</Link>
             </Button>
           </Card>
@@ -378,9 +388,9 @@ export function StudentOrdersClient() {
               return (
                 <Card
                   key={order.id}
-                  className="border-border/60 hover:border-border transition-all duration-200 shadow-2xs hover:shadow-xs max-md:py-0 max-md:rounded-2xl"
+                  className="border-border/60 hover:border-border transition-all duration-200 shadow-2xs hover:shadow-xs max-md:py-0 max-md:rounded-2xl xl:py-0"
                 >
-                  <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+                  <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4 xl:gap-8 xl:py-4">
                     <div className="space-y-1.5 flex-1 min-w-0 max-md:w-full max-md:space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                         <span className="font-bold text-foreground text-base">
@@ -411,18 +421,33 @@ export function StudentOrdersClient() {
                         <span>
                           {t("itemsCount")} <strong className="text-foreground">{itemCount}</strong>
                         </span>
-                        <span>
+                        <span className="xl:hidden">
                           {t("total")}{" "}
                           <strong className="text-foreground">
                             {Number(order.total_amount).toFixed(2)} {currency}
                           </strong>
                         </span>
                         {order.status !== "paid" && Number(order.remaining_amount) > 0 && (
-                          <span className="text-amber-600 font-medium">
+                          <span className="text-amber-600 font-medium xl:hidden">
                             {t("remaining")} {Number(order.remaining_amount).toFixed(2)} {currency}
                           </span>
                         )}
                       </div>
+                    </div>
+
+                    {/* Laptops/desktops: the amount gets its own column instead of hiding in the meta line. */}
+                    <div className="hidden xl:flex shrink-0 flex-col items-end gap-0.5 text-end">
+                      <span className="text-lg font-bold tabular-nums text-foreground">
+                        {Number(order.total_amount).toFixed(2)}{" "}
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {currency}
+                        </span>
+                      </span>
+                      {order.status !== "paid" && Number(order.remaining_amount) > 0 && (
+                        <span className="text-xs font-medium text-amber-600">
+                          {t("remaining")} {Number(order.remaining_amount).toFixed(2)} {currency}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-border/40 max-md:border-t-0 max-md:pt-0">
@@ -430,7 +455,7 @@ export function StudentOrdersClient() {
                         <Button
                           asChild
                           size="sm"
-                          className="gap-1.5 font-semibold max-md:h-10 max-md:flex-1 max-md:rounded-xl"
+                          className="gap-1.5 font-semibold max-md:h-10 max-md:flex-1 max-md:rounded-xl xl:min-w-36"
                         >
                           <Link href={`/student-dashboard/orders/${order.id}`}>
                             {t("completePayment")}
@@ -441,7 +466,7 @@ export function StudentOrdersClient() {
                           asChild
                           variant="outline"
                           size="sm"
-                          className="gap-1.5 max-md:h-10 max-md:flex-1 max-md:rounded-xl"
+                          className="gap-1.5 max-md:h-10 max-md:flex-1 max-md:rounded-xl xl:min-w-36"
                         >
                           <Link href={`/student-dashboard/orders/${order.id}`}>
                             <Eye className="size-4" />

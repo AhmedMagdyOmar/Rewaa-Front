@@ -241,7 +241,7 @@ export function QuestionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden w-full max-lg:grid-cols-1 max-md:max-w-[calc(100%-2rem)] max-sm:max-h-[90dvh] max-sm:max-w-[calc(100%-1.5rem)]">
+      <DialogContent className="sm:max-w-3xl md:max-lg:max-w-[min(48rem,calc(100%-3rem))] max-h-[90vh] overflow-y-auto overflow-x-hidden w-full max-lg:grid-cols-1 max-md:max-w-[calc(100%-2rem)] max-sm:max-h-[90dvh] max-sm:max-w-[calc(100%-1.5rem)]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold max-sm:text-lg max-sm:pe-8">
             <Sparkles className="size-5 text-primary" />

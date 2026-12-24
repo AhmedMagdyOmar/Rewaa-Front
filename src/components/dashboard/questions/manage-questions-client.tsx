@@ -213,20 +213,21 @@ export function ManageQuestionsClient() {
       </div>
 
       {/* Filters Bar: Search Box, Grade Select, Subject Select, Type Select, Exam Select, Sort Dropdown & Reset button */}
-      <div className="flex flex-col xl:flex-row items-stretch xl:items-start justify-between gap-4 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5">
+      {/* Tablets & small laptops: search + sort on the first row, the four selects on an even grid below. */}
+      <div className="flex flex-col xl:flex-row items-stretch xl:items-start justify-between gap-4 bg-card p-4 rounded-xl border border-border/60 shadow-xs sm:max-xl:grid sm:max-xl:grid-cols-4 sm:max-xl:gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5 sm:max-xl:contents">
           {/* Search Box */}
           <DebouncedSearchInput
-            containerClassName="max-sm:col-span-2 max-sm:min-w-0"
+            containerClassName="max-sm:col-span-2 max-sm:min-w-0 sm:max-xl:col-span-3 sm:max-xl:min-w-0"
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onValueChange={(val) => updateUrlParams({ search: val, page: 1 })}
           />
 
           {/* Educational Stage Select */}
-          <div className="w-full sm:w-44">
+          <div className="w-full sm:w-44 sm:max-xl:order-1 sm:max-xl:w-full sm:max-xl:min-w-0 sm:max-md:col-span-2">
             <Select value={selectedGrade} onValueChange={handleGradeChange}>
-              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9 sm:max-lg:h-9">
                 <SelectValue placeholder={t("allGrades")} />
               </SelectTrigger>
               <SelectContent>
@@ -241,9 +242,9 @@ export function ManageQuestionsClient() {
           </div>
 
           {/* Subject Select */}
-          <div className="w-full sm:w-44">
+          <div className="w-full sm:w-44 sm:max-xl:order-1 sm:max-xl:w-full sm:max-xl:min-w-0 sm:max-md:col-span-2">
             <Select value={selectedSubject} onValueChange={handleSubjectChange}>
-              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9 sm:max-lg:h-9">
                 <SelectValue placeholder={t("allSubjects")} />
               </SelectTrigger>
               <SelectContent>
@@ -258,9 +259,9 @@ export function ManageQuestionsClient() {
           </div>
 
           {/* Question Type Select */}
-          <div className="w-full sm:w-44">
+          <div className="w-full sm:w-44 sm:max-xl:order-1 sm:max-xl:w-full sm:max-xl:min-w-0 sm:max-md:col-span-2">
             <Select value={selectedType} onValueChange={handleTypeChange}>
-              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9 sm:max-lg:h-9">
                 <SelectValue placeholder={t("allTypes")} />
               </SelectTrigger>
               <SelectContent>
@@ -290,9 +291,9 @@ export function ManageQuestionsClient() {
           </div>
 
           {/* Exam Select */}
-          <div className="w-full sm:w-44">
+          <div className="w-full sm:w-44 sm:max-xl:order-1 sm:max-xl:w-full sm:max-xl:min-w-0 sm:max-md:col-span-2">
             <Select value={selectedExam} onValueChange={handleExamChange}>
-              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9">
+              <SelectTrigger className="h-8 text-xs bg-background max-sm:h-9 sm:max-lg:h-9">
                 <SelectValue placeholder={t("allExams")} />
               </SelectTrigger>
               <SelectContent className="max-h-72">
@@ -308,10 +309,10 @@ export function ManageQuestionsClient() {
         </div>
 
         {/* Right Controls: Sort Dropdown & Clear Filters */}
-        <div className="flex items-center gap-2 self-start shrink-0">
+        <div className="flex items-center gap-2 self-start shrink-0 sm:max-xl:self-center sm:max-xl:justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 h-8">
+              <Button variant="outline" size="sm" className="gap-2 h-8 sm:max-lg:h-9">
                 <ArrowUpDown className="h-3.5 w-3.5" />
                 <span>{currentSortObj?.label || sortBy}</span>
               </Button>
@@ -354,10 +355,12 @@ export function ManageQuestionsClient() {
                   t("table.columns.difficulty"),
                   t("table.columns.timesUsed"),
                   t("table.columns.actions"),
-                ].map((col) => (
+                ].map((col, colIndex) => (
                   <th
                     key={col}
-                    className="px-4 py-3 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap"
+                    className={`px-4 py-3 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap lg:max-xl:px-3 ${
+                      colIndex === 2 || colIndex === 3 ? "lg:max-xl:hidden" : ""
+                    }`}
                   >
                     {col}
                   </th>
@@ -399,7 +402,7 @@ export function ManageQuestionsClient() {
                       className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
                     >
                       {/* Question Name & Content preview */}
-                      <td className="px-4 py-3 max-w-xs">
+                      <td className="px-4 py-3 max-w-xs lg:max-xl:max-w-56 lg:max-xl:px-3">
                         <div className="flex flex-col gap-0.5 max-lg:w-full max-lg:min-w-0">
                           <span
                             dir="auto"
@@ -423,23 +426,26 @@ export function ManageQuestionsClient() {
                         </div>
                       </td>
 
-                      {/* Subject */}
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      {/* Subject (small laptops: the grade sits under it instead of its own column) */}
+                      <td className="px-4 py-3 whitespace-nowrap lg:max-xl:px-3">
                         <Badge
                           variant="outline"
                           className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold"
                         >
                           {formatSubject(q)}
                         </Badge>
+                        <span className="hidden lg:max-xl:block mt-1 text-[11px] font-medium text-muted-foreground">
+                          {formatGrade(q)}
+                        </span>
                       </td>
 
                       {/* Grade */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-foreground">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-foreground lg:max-xl:hidden">
                         {formatGrade(q)}
                       </td>
 
                       {/* Classification */}
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap lg:max-xl:hidden">
                         <Badge
                           variant="outline"
                           className="text-xs font-medium bg-muted/50 border-border/70 text-foreground"
@@ -448,15 +454,18 @@ export function ManageQuestionsClient() {
                         </Badge>
                       </td>
 
-                      {/* Question Type */}
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      {/* Question Type (small laptops: the classification sits under it) */}
+                      <td className="px-4 py-3 whitespace-nowrap lg:max-xl:px-3">
                         <Badge variant="secondary" className="text-xs font-medium">
                           {q.type_label || q.type}
                         </Badge>
+                        <span className="hidden lg:max-xl:block mt-1 text-[11px] font-medium text-muted-foreground">
+                          {q.classification_label || q.classification}
+                        </span>
                       </td>
 
                       {/* Difficulty */}
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap lg:max-xl:px-3">
                         <Badge
                           variant="outline"
                           className={`text-xs font-semibold ${DIFFICULTY_COLORS[q.difficulty] || ""}`}
@@ -466,12 +475,12 @@ export function ManageQuestionsClient() {
                       </td>
 
                       {/* Times Used */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground lg:max-xl:px-3">
                         {t("table.timesUsedCount", { count: q.usage_count || 0 })}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap lg:max-xl:px-3">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon-xs" className="h-8 w-8">

@@ -417,34 +417,37 @@ export function StudentManualPaymentForm({
             </div>
           </div>
 
-          {/* Sender Phone */}
-          <div className="space-y-2">
-            <Label htmlFor="sender_phone" className="text-sm font-medium">
-              {t("senderPhone")}
-            </Label>
-            <Input
-              id="sender_phone"
-              type="tel"
-              value={submittedPhone}
-              onChange={(e) => setSubmittedPhone(e.target.value)}
-              placeholder={t("senderPhonePlaceholder")}
-              className="h-11"
-            />
-          </div>
+          {/* Tablets: the two optional fields side by side. */}
+          <div className="space-y-4 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-3 sm:max-lg:space-y-0">
+            {/* Sender Phone */}
+            <div className="space-y-2">
+              <Label htmlFor="sender_phone" className="text-sm font-medium">
+                {t("senderPhone")}
+              </Label>
+              <Input
+                id="sender_phone"
+                type="tel"
+                value={submittedPhone}
+                onChange={(e) => setSubmittedPhone(e.target.value)}
+                placeholder={t("senderPhonePlaceholder")}
+                className="h-11"
+              />
+            </div>
 
-          {/* Reference Number */}
-          <div className="space-y-2">
-            <Label htmlFor="ref_number" className="text-sm font-medium">
-              {t("reference")}
-            </Label>
-            <Input
-              id="ref_number"
-              type="text"
-              value={transactionRef}
-              onChange={(e) => setTransactionRef(e.target.value)}
-              placeholder={t("referencePlaceholder")}
-              className="h-11"
-            />
+            {/* Reference Number */}
+            <div className="space-y-2">
+              <Label htmlFor="ref_number" className="text-sm font-medium">
+                {t("reference")}
+              </Label>
+              <Input
+                id="ref_number"
+                type="text"
+                value={transactionRef}
+                onChange={(e) => setTransactionRef(e.target.value)}
+                placeholder={t("referencePlaceholder")}
+                className="h-11"
+              />
+            </div>
           </div>
 
           {/* Receipt Proof Upload */}

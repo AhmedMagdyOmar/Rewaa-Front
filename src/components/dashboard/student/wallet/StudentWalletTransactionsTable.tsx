@@ -150,7 +150,9 @@ export function StudentWalletTransactionsTable({
         </div>
         <div className="space-y-1">
           <h4 className="text-base font-bold text-foreground">{t("empty.title")}</h4>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">{t("empty.description")}</p>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto xl:text-balance">
+            {t("empty.description")}
+          </p>
         </div>
       </div>
     );
@@ -295,7 +297,9 @@ export function StudentWalletTransactionsTable({
             <TableRow className="hover:bg-transparent *:rtl:text-start">
               <TableHead className="w-24 text-xs font-bold">{t("table.id")}</TableHead>
               <TableHead className="text-xs font-bold">{t("table.reason")}</TableHead>
-              <TableHead className="text-xs font-bold">{t("table.type")}</TableHead>
+              <TableHead className="text-xs font-bold lg:max-xl:hidden">
+                {t("table.type")}
+              </TableHead>
               <TableHead className="text-xs font-bold text-end">{t("table.amount")}</TableHead>
               <TableHead className="text-xs font-bold text-end">
                 {t("table.balanceAfter")}
@@ -343,8 +347,8 @@ export function StudentWalletTransactionsTable({
                     </div>
                   </TableCell>
 
-                  {/* Direction */}
-                  <TableCell>
+                  {/* Direction (laptops 1024–1279: the amount sign and colour already say it) */}
+                  <TableCell className="lg:max-xl:hidden">
                     <div className="flex items-center gap-1.5">
                       {isCredit ? (
                         <div className="size-6 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">

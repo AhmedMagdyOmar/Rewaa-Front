@@ -119,7 +119,7 @@ export function StudentCourseLessonView({
     <TooltipProvider delayDuration={200}>
       <div className="space-y-6 max-lg:space-y-3">
         {/* Phones/tablets: back + lesson title above the player, like a native video app */}
-        <div className="flex items-start gap-3 lg:hidden">
+        <div className="flex items-start gap-3 lg:hidden sm:items-center">
           <Button
             type="button"
             variant="outline"
@@ -152,6 +152,22 @@ export function StudentCourseLessonView({
               )}
             </p>
           </div>
+          {/* Tablets: the completion toggle sits beside the title instead of a full-width bar. */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onToggleCompletion(lesson.id)}
+            disabled={isTogglingCompletion}
+            aria-pressed={isCompleted}
+            className={`hidden h-10 shrink-0 gap-2 rounded-full px-4 text-sm font-bold sm:inline-flex ${
+              isCompleted
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400"
+                : ""
+            }`}
+          >
+            <CheckCircle2 className={`size-4 ${isCompleted ? "" : "text-muted-foreground"}`} />
+            {isCompleted ? t("mobile.lessonDone") : t("lesson.markAsCompleted")}
+          </Button>
         </div>
 
         {/* Top Header: Back to Overview & Completion Status */}
@@ -309,7 +325,7 @@ export function StudentCourseLessonView({
           onClick={() => onToggleCompletion(lesson.id)}
           disabled={isTogglingCompletion}
           aria-pressed={isCompleted}
-          className={`h-11 w-full gap-2 rounded-2xl text-sm font-bold lg:hidden ${
+          className={`h-11 w-full gap-2 rounded-2xl text-sm font-bold sm:hidden ${
             isCompleted
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400"
               : ""
@@ -324,10 +340,11 @@ export function StudentCourseLessonView({
           <Tabs defaultValue="description" className="w-full">
             {/* Tabs Header */}
             <div className="p-3 sm:p-4 border-b border-border/80 bg-muted/20">
-              <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {/* Laptops beside the content list: tighter tabs (text only below 1366px) so all of them fit. */}
+              <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:max-[1365px]:[&_svg]:hidden">
                 <TabsTrigger
                   value="description"
-                  className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground xl:max-2xl:gap-1.5 xl:max-2xl:px-2.5"
                 >
                   <FileText className="size-4" />
                   <span>{t("lesson.description")}</span>
@@ -335,7 +352,7 @@ export function StudentCourseLessonView({
 
                 <TabsTrigger
                   value="attachments"
-                  className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground xl:max-2xl:gap-1.5 xl:max-2xl:px-2.5"
                 >
                   <Paperclip className="size-4" />
                   <span>{t("lesson.attachedFiles")}</span>
@@ -349,7 +366,7 @@ export function StudentCourseLessonView({
                 {explanatoryImages.length > 0 && (
                   <TabsTrigger
                     value="images"
-                    className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                    className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground xl:max-2xl:gap-1.5 xl:max-2xl:px-2.5"
                   >
                     <ImageIcon className="size-4" />
                     <span>{locale === "ar" ? "الصور التوضيحية" : "Images"}</span>
@@ -362,7 +379,7 @@ export function StudentCourseLessonView({
                 {hasLinkedExam && (
                   <TabsTrigger
                     value="exams"
-                    className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                    className="gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg shrink-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground xl:max-2xl:gap-1.5 xl:max-2xl:px-2.5"
                   >
                     <FileSpreadsheet className="size-4" />
                     <span>{t("lesson.linkedExam")}</span>
@@ -463,7 +480,7 @@ export function StudentCourseLessonView({
               {/* Tab 3: Explanatory Images */}
               {explanatoryImages.length > 0 && (
                 <TabsContent value="images" className="space-y-4 mt-0 focus-visible:outline-hidden">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {explanatoryImages.map((img, imgIndex) => (
                       <div
                         key={img.id}

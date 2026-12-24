@@ -31,14 +31,18 @@ export function AuthBanner() {
         aria-hidden="true"
       />
 
+      {/* Short laptop screens (1366×768 / 1280×720 leave ~650/600px of viewport): a smaller
+          illustration, then none, so the logo and the last feature are never cut off. */}
       <div className="relative flex w-full max-w-md flex-col items-center text-center text-white">
         <span className="flex size-16 items-center justify-center rounded-2xl bg-white/12 shadow-lg shadow-black/10 ring-1 ring-white/25 backdrop-blur-sm">
           <LogoIcon width={44} height={44} variant="white" />
         </span>
-        <h1 className="mt-5 text-4xl font-bold tracking-tight xl:text-5xl">{t("title")}</h1>
+        <h1 className="mt-5 text-4xl font-bold tracking-tight xl:text-5xl [@media(max-height:760px)]:text-4xl">
+          {t("title")}
+        </h1>
         <p className="mt-3 text-base leading-relaxed text-white/85 xl:text-lg">{t("subtitle")}</p>
 
-        <div className="relative mt-8 w-full max-w-[280px] xl:max-w-[320px] [@media(max-height:860px)]:max-w-[200px]">
+        <div className="relative mt-8 w-full max-w-[280px] xl:max-w-[320px] [@media(max-height:860px)]:max-w-[200px] [@media(max-height:760px)]:mt-6 [@media(max-height:760px)]:max-w-[150px]! [@media(max-height:640px)]:hidden">
           <div
             className="absolute inset-4 -z-10 rounded-[2.5rem] bg-white/20 blur-2xl"
             aria-hidden="true"
@@ -55,7 +59,7 @@ export function AuthBanner() {
           </div>
         </div>
 
-        <ul className="mt-8 grid w-full gap-2.5 text-start">
+        <ul className="mt-8 grid w-full gap-2.5 text-start [@media(max-height:760px)]:mt-6">
           {FEATURES.map(({ key, icon: Icon }) => (
             <li
               key={key}

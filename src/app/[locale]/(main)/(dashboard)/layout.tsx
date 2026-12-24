@@ -64,12 +64,14 @@ export default async function DashboardLayout({
   const initialProfileData = profileData;
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider defaultOpen={defaultOpen} className="lg:bg-sidebar">
       <AppSidebar initialProfileData={initialProfileData} />
-      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip">
-        <DashboardNavbar initialProfileData={initialProfileData} />
+      {/* Desktop: the page is a rounded panel set on the sidebar's colour (the app frame); the top
+          bar is the panel's top edge. Phones/tablets keep the plain full-width page. */}
+      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip lg:pe-2">
+        <DashboardNavbar />
         {/* On phones/tablets leave room for the fixed bottom tab bar (var is 0px on lg+ / when hidden). */}
-        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))]">
+        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] lg:mb-2 lg:rounded-b-2xl lg:bg-background dark:lg:border-x dark:lg:border-b dark:lg:border-white/[0.07]">
           <PageContainer>{children}</PageContainer>
         </main>
       </div>

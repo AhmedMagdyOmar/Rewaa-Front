@@ -189,7 +189,7 @@ export function CodeGroupsClient() {
   if (isForbiddenError(groupsError)) return <PermissionDenied className="m-4 sm:m-6" />;
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 xl:p-0 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -215,9 +215,9 @@ export function CodeGroupsClient() {
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STAT CARDS (4 CARDS)
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalCodes")}
@@ -233,7 +233,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Sold Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.soldCodes")}
@@ -249,7 +249,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Used Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.usedCodes")}
@@ -265,7 +265,7 @@ export function CodeGroupsClient() {
         </DashboardCard>
 
         {/* Available Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.availableCodes")}
@@ -285,9 +285,9 @@ export function CodeGroupsClient() {
           3. FILTERS SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-card border border-border/80 p-4 rounded-xl shadow-2xs">
-        <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5">
+        <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2.5 sm:max-md:grid sm:max-md:grid-cols-2">
           {/* Search Input */}
-          <div className="relative w-full sm:w-72 max-sm:col-span-2">
+          <div className="relative w-full sm:w-72 max-sm:col-span-2 sm:max-md:col-span-2 sm:max-md:w-full md:max-xl:w-auto md:max-xl:min-w-0 md:max-xl:flex-1">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               type="search"
@@ -300,7 +300,7 @@ export function CodeGroupsClient() {
 
           {/* Course Filter Select */}
           <CourseSelect
-            className="w-full sm:w-60 max-sm:min-w-0"
+            className="w-full sm:w-60 max-sm:min-w-0 sm:max-md:w-full sm:max-md:min-w-0 md:max-xl:w-52"
             triggerClassName="h-10 w-full"
             value={selectedCourseFilter}
             onValueChange={(val) => updateUrlParams({ courseId: val, page: 1 })}
@@ -312,7 +312,7 @@ export function CodeGroupsClient() {
 
           {/* Sort Select */}
           <Select value={sortBy} onValueChange={(val) => updateUrlParams({ sort: val, page: 1 })}>
-            <SelectTrigger className="h-10 w-full sm:w-52 max-sm:min-w-0">
+            <SelectTrigger className="h-10 w-full sm:w-52 max-sm:min-w-0 sm:max-md:w-full sm:max-md:min-w-0 md:max-xl:w-44">
               <SelectValue placeholder={t("filters.sortBy")} />
             </SelectTrigger>
             <SelectContent>
@@ -346,7 +346,7 @@ export function CodeGroupsClient() {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/40 hover:bg-muted/40 *:text-start">
+              <TableRow className="bg-muted/40 hover:bg-muted/40 *:text-start lg:max-xl:*:h-auto lg:max-xl:*:py-2 lg:max-xl:*:whitespace-normal">
                 <TableHead className="font-bold">{t("table.courseName")}</TableHead>
                 <TableHead className="font-bold">{t("table.codePrice")}</TableHead>
                 <TableHead className="font-bold">{t("table.totalCodes")}</TableHead>
@@ -367,10 +367,10 @@ export function CodeGroupsClient() {
               ) : (
                 paginatedGroups.map((group) => (
                   <TableRow key={group.id} className="hover:bg-muted/20 transition-colors">
-                    {/* Course Name */}
+                    {/* Course Name (as a card below lg it follows the page direction, so the corner "view" icon keeps its reserved space) */}
                     <TableCell
                       dir="auto"
-                      className="font-semibold text-foreground max-w-xs truncate"
+                      className="font-semibold text-foreground max-w-xs truncate lg:max-xl:max-w-40 max-lg:rtl:[direction:rtl] max-lg:ltr:[direction:ltr]"
                     >
                       {group.courseTitle}
                     </TableCell>
@@ -410,7 +410,7 @@ export function CodeGroupsClient() {
                     </TableCell>
 
                     {/* Date of Creation */}
-                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap lg:max-xl:whitespace-normal">
                       {formatDate(group.createdAt, locale)}
                     </TableCell>
 

@@ -216,6 +216,8 @@ export function StudentExamDetailsMobile({
 
   const isFinalAttempt = canStart && maxAttempts > 1 && remaining === 1;
   const percentage = adopted ? Math.round(adopted.percentage) : null;
+  // The hero shows the counted score (rather than the exam facts or the pending note).
+  const showsScore = hasResult && !isPending && !isResume && adopted != null;
 
   const facts = [
     { value: exam.questions_count, label: t("facts.questions") },
@@ -312,6 +314,105 @@ export function StudentExamDetailsMobile({
     );
   }
 
+  // Below the hero: the attempts and the link on one side, about and the guidelines on the
+  // other (two columns on tablets, one stack on phones in the same order).
+  const historyBlock = showHistory ? (
+    <section key="history">
+      <div className="mt-2 mb-2 flex items-baseline justify-between gap-2 px-1">
+        <h3 className="text-[15px] font-bold">{t("history.title")}</h3>
+        {onViewAnswers && finishedAttempts.length > 0 && (
+          <span className="text-xs text-muted-foreground">{t("history.hint")}</span>
+        )}
+      </div>
+      <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
+        {isAttemptsLoading ? (
+          <div className="space-y-3 p-4">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+        ) : isAttemptsError ? (
+          <p className="p-4 text-sm text-muted-foreground">{t("history.error")}</p>
+        ) : (
+          finishedAttempts.map((attempt) => (
+            <AttemptRow
+              key={attempt.id}
+              attempt={attempt}
+              isAdopted={attempt.is_best_attempt === true || adopted?.attempt_id === attempt.id}
+              locale={locale}
+              onOpen={onViewAnswers ? () => onViewAnswers(attempt.id) : undefined}
+            />
+          ))
+        )}
+      </div>
+    </section>
+  ) : null;
+  const linkedBlock =
+    !isGeneral && courseTitle && lessonHref ? (
+      <section key="linked">
+        <h3 className="mt-2 mb-2 px-1 text-[15px] font-bold">{t("linked.title")}</h3>
+        <Link
+          href={lessonHref}
+          className="flex items-center gap-3 rounded-3xl border border-border/60 bg-card p-3.5 shadow-sm active:bg-muted/50"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <LinkedIcon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span
+              dir="auto"
+              className="block truncate text-sm font-bold md:line-clamp-2 md:whitespace-normal"
+            >
+              {courseTitle}
+            </span>
+            <span className="block text-xs text-muted-foreground">{linkedSubtitle}</span>
+          </span>
+          <ChevronLeft className="size-5 shrink-0 text-muted-foreground ltr:rotate-180" />
+        </Link>
+      </section>
+    ) : null;
+  const aboutBlock = description ? (
+    <section key="about" className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm">
+      <h3 className="mb-1.5 text-[15px] font-bold">{t("about")}</h3>
+      <RichText
+        content={description}
+        className="max-w-full text-[13px] leading-relaxed text-muted-foreground"
+      />
+    </section>
+  ) : null;
+  const guideBlock =
+    !hasResult && !isLocked && !isNotEnrolled ? (
+      <section key="guide">
+        <h3 className="mt-2 mb-2 px-1 text-[15px] font-bold">{t("beforeStart")}</h3>
+        <div className="divide-y divide-border/60 rounded-3xl border border-border/60 bg-card px-4 shadow-sm">
+          {guidelines.map(({ icon: Icon, text: line }) => (
+            <div key={line} className="flex items-start gap-3 py-3">
+              <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="text-[13px] leading-relaxed">{line}</p>
+            </div>
+          ))}
+          {exam.ends_at && (
+            <div className="flex items-start gap-3 py-3">
+              <Calendar className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="text-[13px] leading-relaxed">
+                {t("availableUntil", { date: formatDay(exam.ends_at, locale) })}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    ) : null;
+  let sideA = [historyBlock, linkedBlock].filter(Boolean);
+  let sideB = [aboutBlock, guideBlock].filter(Boolean);
+  if (sideA.length === 0) {
+    sideA = sideB.slice(0, 1);
+    sideB = sideB.slice(1);
+  } else if (sideB.length === 0 && sideA.length > 1) {
+    sideB = sideA.slice(1);
+    sideA = sideA.slice(0, 1);
+  }
+  // A section heading opening a column loses its top margin so both columns start level.
+  const columnClass = "space-y-3 md:[&>section:first-child>:first-child]:mt-0";
+
   return (
     <div className="space-y-3 lg:hidden">
       {/* Title row */}
@@ -336,26 +437,32 @@ export function StudentExamDetailsMobile({
       {/* Hero */}
       <section
         className={cn(
-          "relative overflow-hidden rounded-3xl bg-linear-to-br p-5 text-white shadow-lg",
+          "relative overflow-hidden rounded-3xl bg-linear-to-br p-5 text-white shadow-lg md:p-6",
           heroClass[tone],
         )}
       >
         <div className="absolute -end-12 -top-16 size-44 rounded-full bg-white/10" />
-        <div className="relative">
-          <div className="flex flex-wrap gap-1.5">
-            {[category, text(exam.subject?.name)].filter(Boolean).map((tag) => (
-              <span key={tag} className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold">
-                {tag}
-              </span>
-            ))}
+        {/* Tablets: the title and the score sit side by side instead of far apart in a wide card */}
+        <div className={cn("relative", showsScore && "md:flex md:items-center md:gap-8")}>
+          <div className="md:min-w-0 md:flex-1">
+            <div className="flex flex-wrap gap-1.5">
+              {[category, text(exam.subject?.name)].filter(Boolean).map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold md:text-xs"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <h2 dir="auto" className="mt-2 text-xl leading-snug font-extrabold md:text-2xl">
+              {text(exam.title)}
+            </h2>
+            {byLine && <p className="mt-1 text-xs text-white/80 md:text-sm">{byLine}</p>}
           </div>
-          <h2 dir="auto" className="mt-2 text-xl leading-snug font-extrabold">
-            {text(exam.title)}
-          </h2>
-          {byLine && <p className="mt-1 text-xs text-white/80">{byLine}</p>}
 
-          {hasResult && adopted && !isPending && !isResume ? (
-            <div className="mt-4 flex items-center justify-between gap-4">
+          {showsScore && adopted ? (
+            <div className="mt-4 flex items-center justify-between gap-4 md:mt-0 md:shrink-0 md:justify-end md:gap-6 md:rounded-2xl md:bg-white/12 md:py-3 md:ps-5 md:pe-3">
               <div className="min-w-0">
                 <p className="text-xs text-white/85">
                   {t("bestResult", { number: adopted.attempt_number })}
@@ -399,7 +506,7 @@ export function StudentExamDetailsMobile({
               </div>
             </div>
           ) : isPending && !isResume ? (
-            <div className="mt-4 flex items-start gap-3 rounded-2xl bg-white/15 p-3">
+            <div className="mt-4 flex items-start gap-3 rounded-2xl bg-white/15 p-3 md:p-4">
               <Hourglass className="mt-0.5 size-5 shrink-0" />
               <div>
                 <p className="text-sm font-bold">{t("pendingTitle")}</p>
@@ -407,13 +514,16 @@ export function StudentExamDetailsMobile({
               </div>
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+            <div className="mt-4 grid grid-cols-4 gap-2 text-center md:mt-5 md:gap-3">
               {facts.map((fact) => (
-                <div key={fact.label} className="rounded-2xl bg-white/12 px-1 py-2.5">
-                  <div dir="ltr" className="text-lg leading-tight font-extrabold tabular-nums">
+                <div key={fact.label} className="rounded-2xl bg-white/12 px-1 py-2.5 md:py-3">
+                  <div
+                    dir="ltr"
+                    className="text-lg leading-tight font-extrabold tabular-nums md:text-xl"
+                  >
                     {fact.value}
                   </div>
-                  <div className="text-[11px] text-white/80">{fact.label}</div>
+                  <div className="text-[11px] text-white/80 md:text-xs">{fact.label}</div>
                 </div>
               ))}
             </div>
@@ -423,7 +533,7 @@ export function StudentExamDetailsMobile({
 
       {/* Quick facts once the exam has a result (the hero then shows the score) */}
       {hasResult && !isResume && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 md:gap-3">
           {[
             {
               value: `${Math.min(attemptsUsed, maxAttempts)} / ${maxAttempts}`,
@@ -437,12 +547,12 @@ export function StudentExamDetailsMobile({
           ].map((fact) => (
             <div
               key={fact.label}
-              className="rounded-2xl border border-border/60 bg-card p-3 text-center shadow-sm"
+              className="rounded-2xl border border-border/60 bg-card p-3 text-center shadow-sm md:p-3.5"
             >
-              <p dir="ltr" className="text-base font-extrabold tabular-nums">
+              <p dir="ltr" className="text-base font-extrabold tabular-nums md:text-lg">
                 {fact.value}
               </p>
-              <p className="text-[11px] text-muted-foreground">{fact.label}</p>
+              <p className="text-[11px] text-muted-foreground md:text-xs">{fact.label}</p>
             </div>
           ))}
         </div>
@@ -469,91 +579,13 @@ export function StudentExamDetailsMobile({
         </div>
       )}
 
-      {/* Attempt history */}
-      {showHistory && (
-        <section>
-          <div className="mt-2 mb-2 flex items-baseline justify-between gap-2 px-1">
-            <h3 className="text-[15px] font-bold">{t("history.title")}</h3>
-            {onViewAnswers && finishedAttempts.length > 0 && (
-              <span className="text-xs text-muted-foreground">{t("history.hint")}</span>
-            )}
-          </div>
-          <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
-            {isAttemptsLoading ? (
-              <div className="space-y-3 p-4">
-                <Skeleton className="h-10 w-full rounded-xl" />
-                <Skeleton className="h-10 w-full rounded-xl" />
-              </div>
-            ) : isAttemptsError ? (
-              <p className="p-4 text-sm text-muted-foreground">{t("history.error")}</p>
-            ) : (
-              finishedAttempts.map((attempt) => (
-                <AttemptRow
-                  key={attempt.id}
-                  attempt={attempt}
-                  isAdopted={attempt.is_best_attempt === true || adopted?.attempt_id === attempt.id}
-                  locale={locale}
-                  onOpen={onViewAnswers ? () => onViewAnswers(attempt.id) : undefined}
-                />
-              ))
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Linked lesson / section / course */}
-      {!isGeneral && courseTitle && lessonHref && (
-        <section>
-          <h3 className="mt-2 mb-2 px-1 text-[15px] font-bold">{t("linked.title")}</h3>
-          <Link
-            href={lessonHref}
-            className="flex items-center gap-3 rounded-3xl border border-border/60 bg-card p-3.5 shadow-sm active:bg-muted/50"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <LinkedIcon className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span dir="auto" className="block truncate text-sm font-bold">
-                {courseTitle}
-              </span>
-              <span className="block text-xs text-muted-foreground">{linkedSubtitle}</span>
-            </span>
-            <ChevronLeft className="size-5 shrink-0 text-muted-foreground ltr:rotate-180" />
-          </Link>
-        </section>
-      )}
-
-      {description && (
-        <section className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm">
-          <h3 className="mb-1.5 text-[15px] font-bold">{t("about")}</h3>
-          <RichText
-            content={description}
-            className="max-w-full text-[13px] leading-relaxed text-muted-foreground"
-          />
-        </section>
-      )}
-
-      {/* Guidelines, while the exam is still ahead */}
-      {!hasResult && !isLocked && !isNotEnrolled && (
-        <section>
-          <h3 className="mt-2 mb-2 px-1 text-[15px] font-bold">{t("beforeStart")}</h3>
-          <div className="divide-y divide-border/60 rounded-3xl border border-border/60 bg-card px-4 shadow-sm">
-            {guidelines.map(({ icon: Icon, text: line }) => (
-              <div key={line} className="flex items-start gap-3 py-3">
-                <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
-                <p className="text-[13px] leading-relaxed">{line}</p>
-              </div>
-            ))}
-            {exam.ends_at && (
-              <div className="flex items-start gap-3 py-3">
-                <Calendar className="mt-0.5 size-4 shrink-0 text-primary" />
-                <p className="text-[13px] leading-relaxed">
-                  {t("availableUntil", { date: formatDay(exam.ends_at, locale) })}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
+      {sideB.length > 0 ? (
+        <div className="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
+          <div className={columnClass}>{sideA}</div>
+          <div className={columnClass}>{sideB}</div>
+        </div>
+      ) : (
+        sideA
       )}
 
       <MobileActionBar>{action}</MobileActionBar>

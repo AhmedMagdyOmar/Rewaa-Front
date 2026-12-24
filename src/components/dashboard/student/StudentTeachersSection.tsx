@@ -77,6 +77,8 @@ export function StudentTeachersSection() {
   };
 
   const showControls = !isLoading && teachers.length > 0;
+  // Tablets / small laptops: the cards stretch to fill the row, so the arrows only show when it scrolls.
+  const canScroll = canScrollPrev || canScrollNext;
 
   // In RTL, "prev" points right and "next" points left. In LTR, "prev" points left and "next" points right.
   const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
@@ -100,7 +102,9 @@ export function StudentTeachersSection() {
 
         {/* Navigation Forward / Backward Buttons */}
         {showControls && (
-          <div className="flex items-center gap-2">
+          <div
+            className={cn("flex items-center gap-2", !canScroll && "sm:max-xl:hidden xl:hidden")}
+          >
             <Button
               type="button"
               variant="outline"
@@ -172,6 +176,11 @@ export function StudentTeachersSection() {
                     href={`/student-dashboard/teachers/${teacher.id}`}
                     className={cn(
                       "w-44 sm:w-52 shrink-0 snap-start flex flex-col items-center text-center",
+                      // Tablets / small laptops: share the row (176–256px each), centred when few.
+                      "sm:max-xl:w-auto sm:max-xl:min-w-44 sm:max-xl:max-w-64 sm:max-xl:flex-1 sm:max-xl:first:ms-auto sm:max-xl:last:me-auto",
+                      // Laptops/desktops: up to 5 (6 on wide screens) share the row; one or two stay centred
+                      // at a third of the row; more than that scroll.
+                      "xl:w-auto xl:min-w-[calc((100%-5rem)/5)] xl:max-w-[calc((100%-2.5rem)/3)] xl:flex-1 xl:first:ms-auto xl:last:me-auto 2xl:min-w-[calc((100%-6.25rem)/6)]",
                       "p-5 rounded-2xl bg-card border border-border/70 shadow-2xs",
                       "transition-all duration-200 hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5",
                       "group cursor-pointer select-none",

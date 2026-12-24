@@ -259,7 +259,7 @@ export function BillingSummaryClient() {
       </div>
 
       {/* SECTION 2: 3 STAT CARDS (Today, This Week, This Month) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-sm:gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-sm:gap-3">
         <BillingPeriodStatCard
           title={t("stats.todayPayments")}
           amount={todayAmount}

@@ -220,7 +220,7 @@ export function ManageLessonsClient() {
 
       {/* Lessons Grid or Skeleton Loader */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 xl:gap-6">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
@@ -245,7 +245,7 @@ export function ManageLessonsClient() {
           <p className="text-sm text-muted-foreground mt-1 max-w-md">{t("empty.description")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 xl:gap-6">
           {paginatedLessons.map((lesson) => (
             <LessonCard key={lesson.id} lesson={lesson} onDeleteRequest={setLessonToDelete} />
           ))}

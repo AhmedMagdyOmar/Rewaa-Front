@@ -160,12 +160,13 @@ export function LastBillingRequestsCard({ onSelectInvoice }: LastBillingRequests
     if (m.includes("card") || m.includes("credit") || m.includes("stripe") || m.includes("paymob"))
       return "Credit Card";
     if (m.includes("fawry")) return "Fawry";
+    if (m.includes("bank")) return locale === "ar" ? "تحويل بنكي" : "Bank Transfer";
     return method;
   };
 
   return (
     <>
-      <DashboardCard className="md:col-span-2 lg:col-span-6 overflow-hidden max-sm:p-4">
+      <DashboardCard className="md:col-span-2 lg:col-span-6 overflow-hidden max-sm:p-4 lg:max-xl:col-span-2">
         <div className="w-full flex flex-col h-full justify-between">
           <div>
             <DashboardCardHeader

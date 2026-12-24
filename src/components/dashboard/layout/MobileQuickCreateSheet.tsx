@@ -91,13 +91,13 @@ export function MobileQuickCreateSheet({
         side="bottom"
         showCloseButton={false}
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className="max-h-[88dvh] gap-0 overflow-y-auto outline-none overscroll-contain rounded-t-[1.75rem] border-0 bg-background p-0 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)] lg:hidden"
+        className="max-h-[88dvh] gap-0 overflow-y-auto outline-none overscroll-contain rounded-t-[1.75rem] border-0 bg-background p-0 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-[0_-12px_40px_-12px_rgb(15_23_42/0.3)] sm:mx-auto sm:max-w-[40rem] lg:hidden"
       >
         <div className="sticky top-0 z-10 flex justify-center bg-background pt-3 pb-2">
           <span className="h-1.5 w-10 rounded-full bg-muted-foreground/25" aria-hidden="true" />
         </div>
 
-        <div className="mx-auto w-full max-w-lg px-4 pb-2">
+        <div className="mx-auto w-full max-w-lg px-4 pb-2 sm:max-w-none sm:px-5">
           <div className="mb-4 px-1">
             <SheetTitle className="text-lg font-bold">{t("title")}</SheetTitle>
             <SheetDescription className="mt-0.5 text-sm text-muted-foreground">

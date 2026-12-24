@@ -77,7 +77,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
     : "";
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full max-md:p-0 max-sm:gap-5">
+    <div className="flex flex-col gap-6 p-0 max-w-7xl mx-auto w-full max-sm:gap-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -154,7 +154,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
       {/* Submissions Table */}
       <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm lg:max-xl:[&_td]:px-2.5 lg:max-xl:[&_th]:px-2.5 xl:[&_td]:px-3 xl:[&_th]:px-3">
             <thead>
               <tr className="border-b border-border/60 bg-muted/40 text-xs font-semibold text-muted-foreground">
                 <th className="px-4 py-3 text-start whitespace-nowrap">{t("columns.student")}</th>
@@ -167,7 +167,9 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
                 <th className="px-4 py-3 text-start whitespace-nowrap">
                   {t("columns.submittedAt")}
                 </th>
-                <th className="px-4 py-3 text-end whitespace-nowrap">{t("columns.actions")}</th>
+                <th className="px-4 py-3 text-end whitespace-nowrap lg:max-xl:sticky lg:max-xl:end-0 lg:max-xl:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]">
+                  {t("columns.actions")}
+                </th>
               </tr>
             </thead>
 
@@ -264,7 +266,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
 
                       {/* Exam (if global view) */}
                       {!examId && (
-                        <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-foreground max-lg:col-span-full">
+                        <td className="px-4 py-3 lg:min-w-44 xl:min-w-40 text-xs font-medium text-foreground max-lg:col-span-full sm:max-lg:order-last sm:max-lg:col-span-2">
                           {examAttemptTitle}
                         </td>
                       )}
@@ -336,7 +338,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
                       </td>
 
                       {/* Submitted At */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-lg:font-sans">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground lg:max-xl:whitespace-normal lg:max-xl:min-w-28 xl:whitespace-normal xl:min-w-28">
                         {attempt.submitted_at
                           ? new Date(attempt.submitted_at).toLocaleString(locale, {
                               year: "numeric",
@@ -349,7 +351,7 @@ export function ExamSubmissionsClient({ examId }: ExamSubmissionsClientProps) {
                       </td>
 
                       {/* Action */}
-                      <td className="px-4 py-3 whitespace-nowrap text-end">
+                      <td className="px-4 py-3 whitespace-nowrap text-end sm:max-lg:order-last lg:max-xl:sticky lg:max-xl:end-0 lg:max-xl:bg-card lg:max-xl:shadow-[0_0_12px_-6px_rgb(0_0_0/0.25)]">
                         <Link
                           href={`/${locale}/dashboard/exams/${attempt.exam_id}/submissions/${attempt.id}/grade`}
                         >

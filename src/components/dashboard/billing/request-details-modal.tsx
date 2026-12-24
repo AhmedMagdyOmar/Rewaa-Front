@@ -123,6 +123,7 @@ export function RequestDetailsModal({
     if (m.includes("card") || m.includes("credit") || m.includes("stripe") || m.includes("paymob"))
       return tMethods("credit_card");
     if (m.includes("fawry")) return tMethods("fawry");
+    if (m.includes("bank")) return tMethods("bank_transfer");
     return method;
   };
 
@@ -143,7 +144,7 @@ export function RequestDetailsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-4xl max-h-[90vh] p-0 flex flex-col overflow-hidden">
+      <DialogContent className="sm:max-w-4xl sm:max-lg:max-w-[calc(100%-3rem)] max-h-[90vh] p-0 flex flex-col overflow-hidden">
         {/* Header */}
         <DialogHeader className="p-6 pb-4 max-sm:p-4 max-sm:pe-12 border-b border-border/80 flex flex-row items-center justify-between">
           <div className="space-y-1 text-start">

@@ -183,7 +183,7 @@ export function StudentCoursesClient() {
       {/* Courses List */}
       {isLoading ? (
         <>
-          <div className="space-y-3 lg:hidden">
+          <div className="space-y-3 lg:hidden sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
             {Array.from({ length: 4 }).map((_, index) => (
               <CompactCourseSkeleton key={index} />
             ))}

@@ -441,7 +441,7 @@ export function StudentExamsClient() {
       return (
         <article
           key={exam.id}
-          className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm"
+          className="rounded-3xl border border-border/60 bg-card p-4 shadow-sm min-[560px]:flex min-[560px]:flex-col"
         >
           <Link href={`/student-dashboard/exams/${exam.id}`} className="flex items-start gap-3">
             <span
@@ -489,9 +489,12 @@ export function StudentExamsClient() {
               </span>
             )}
           </div>
-          <div className="mt-3.5 flex gap-2">
+          <div className="mt-3.5 flex gap-2 min-[560px]:mt-auto min-[560px]:flex-wrap min-[560px]:pt-3.5">
             {exam.action === "retry" && (
-              <Button asChild className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-bold">
+              <Button
+                asChild
+                className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-bold min-[560px]:min-w-fit"
+              >
                 <Link href={`/student-dashboard/exams/${exam.id}?show=retake`}>
                   <RotateCcw className="size-4" />
                   {t("table.actions.retakeExam")}
@@ -501,7 +504,7 @@ export function StudentExamsClient() {
             <Button
               asChild
               variant="outline"
-              className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-semibold"
+              className="h-11 flex-1 gap-1.5 rounded-2xl text-sm font-semibold min-[560px]:min-w-fit"
             >
               <Link href={`/student-dashboard/exams/${exam.id}?show=answers`}>
                 <FileCheck2 className="size-4" />
@@ -533,7 +536,7 @@ export function StudentExamsClient() {
     return (
       <article
         key={exam.id}
-        className={`rounded-3xl border bg-card p-4 shadow-sm ${
+        className={`rounded-3xl border bg-card p-4 shadow-sm min-[560px]:flex min-[560px]:flex-col ${
           isResume ? "border-amber-500/50" : "border-border/60"
         }`}
       >
@@ -557,9 +560,16 @@ export function StudentExamsClient() {
               {titleStr}
             </h3>
             {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
+            {/* Narrow two-column cards (560–767px): the category moves under the title so the
+                title keeps the width */}
+            {category && (
+              <span className="mt-1.5 hidden w-fit rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70 min-[560px]:max-md:block">
+                {category}
+              </span>
+            )}
           </div>
           {category && (
-            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70">
+            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70 min-[560px]:max-md:hidden">
               {category}
             </span>
           )}
@@ -591,12 +601,12 @@ export function StudentExamsClient() {
               ? t("table.attemptProgress", { used, max: maxAttempts })
               : t("table.maxAttemptsCount", { count: maxAttempts })}
           </span>
-          {maxAttempts <= 6 && (
+          {used > 0 && maxAttempts <= 6 && (
             <span className="ms-auto flex gap-1" aria-hidden>
               {Array.from({ length: maxAttempts }).map((_, i) => (
                 <span
                   key={i}
-                  className={`size-2 rounded-full ${i < used ? "bg-primary" : "bg-muted-foreground/25"}`}
+                  className={`h-1.5 w-4 rounded-full ${i < used ? "bg-primary" : "bg-muted-foreground/25"}`}
                 />
               ))}
             </span>
@@ -614,7 +624,7 @@ export function StudentExamsClient() {
           </p>
         )}
 
-        <div className="mt-3.5">
+        <div className="mt-3.5 min-[560px]:mt-auto min-[560px]:pt-3.5">
           {isNotEnrolled ? (
             courseHref ? (
               <Button asChild className="h-11 w-full gap-1.5 rounded-2xl text-sm font-bold">
@@ -665,13 +675,13 @@ export function StudentExamsClient() {
   return (
     <div className="space-y-6 w-full max-sm:space-y-5">
       {/* ── Top Header with 2 Primary Scope Tabs ───────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:max-md:flex-col sm:max-md:items-stretch">
+        <div className="sm:max-lg:min-w-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl sm:max-lg:text-2xl sm:max-lg:whitespace-nowrap">
               {t("title")}
             </h1>
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary sm:max-lg:shrink-0 sm:max-lg:whitespace-nowrap">
               {isRequiredTab
                 ? t("totalRequired", { count: tabCounts.required })
                 : t("totalCompleted", { count: tabCounts.completed })}
@@ -683,11 +693,11 @@ export function StudentExamsClient() {
         </div>
 
         {/* Primary Scope Tabs: General Exams (Default) vs Course Exams */}
-        <div className="inline-flex p-1 bg-muted/80 rounded-xl border border-border/60 shadow-xs shrink-0 self-start max-sm:flex max-sm:w-full sm:self-auto">
+        <div className="inline-flex p-1 bg-muted/80 rounded-xl border border-border/60 shadow-xs shrink-0 self-start max-sm:flex max-sm:w-full sm:self-auto sm:max-md:flex sm:max-md:w-full">
           <button
             type="button"
             onClick={() => handleScopeChange("general")}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center ${
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center sm:max-md:flex-1 sm:max-md:justify-center md:max-lg:whitespace-nowrap ${
               isGeneralScope
                 ? "bg-primary text-white shadow-xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -701,7 +711,7 @@ export function StudentExamsClient() {
           <button
             type="button"
             onClick={() => handleScopeChange("course")}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center ${
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 max-sm:flex-1 max-sm:justify-center sm:max-md:flex-1 sm:max-md:justify-center md:max-lg:whitespace-nowrap ${
               !isGeneralScope
                 ? "bg-primary text-white shadow-xs font-bold"
                 : "text-muted-foreground hover:text-foreground"
@@ -716,21 +726,24 @@ export function StudentExamsClient() {
       </div>
 
       {/* ── Phones/tablets: search + filter sheet, status chips ─────────────── */}
-      <div className="space-y-3 lg:hidden">
-        <MobileSearchFilterBar
-          value={searchTerm}
-          onChange={setSearchTerm}
-          onClear={() => {
-            setSearchTerm("");
-            updateUrlParams({ search: null, page: 1 });
-          }}
-          placeholder={t("searchPlaceholder")}
-          clearLabel={t("clearFilters")}
-          filterLabel={t("mobile.filterButton")}
-          activeCount={activeSheetFilters}
-          onOpenFilters={() => setIsFilterSheetOpen(true)}
-        />
+      <div className="space-y-3 md:flex md:items-center md:gap-3 md:space-y-0 xl:hidden">
+        <div className="md:min-w-0 md:flex-1">
+          <MobileSearchFilterBar
+            value={searchTerm}
+            onChange={setSearchTerm}
+            onClear={() => {
+              setSearchTerm("");
+              updateUrlParams({ search: null, page: 1 });
+            }}
+            placeholder={t("searchPlaceholder")}
+            clearLabel={t("clearFilters")}
+            filterLabel={t("mobile.filterButton")}
+            activeCount={activeSheetFilters}
+            onOpenFilters={() => setIsFilterSheetOpen(true)}
+          />
+        </div>
         <ChipScroller
+          className="md:mx-0 md:shrink-0 md:overflow-visible md:px-0 md:pb-0"
           options={[
             {
               value: "required",
@@ -747,7 +760,7 @@ export function StudentExamsClient() {
           onOpenChange={setIsFilterSheetOpen}
           title={t("mobile.sheetTitle")}
           closeLabel={t("mobile.close")}
-          className="lg:hidden"
+          className="xl:hidden"
           headerAction={
             isFilterActive ? (
               <button
@@ -813,11 +826,11 @@ export function StudentExamsClient() {
       </div>
 
       {/* ── Filter Bar & Sub-Tabs (desktop) ─────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs max-lg:hidden">
-        {/* Search Box, Dropdown Filters & Status Tabs */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+      <div className="space-y-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs max-xl:hidden">
+        {/* Search Box & Dropdown Filters */}
+        <div className="flex items-center gap-2.5">
           {/* Search Box */}
-          <div className="relative col-span-2 flex-1 min-w-50">
+          <div className="relative flex-1 min-w-50">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
@@ -829,7 +842,7 @@ export function StudentExamsClient() {
           </div>
 
           {/* Subject Filter Dropdown */}
-          <div className="w-full sm:w-44">
+          <div className="w-44 shrink-0 2xl:w-52">
             <Select value={selectedSubjectId || "all"} onValueChange={handleSubjectChange}>
               <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/80">
                 <div className="flex items-center gap-1.5 truncate">
@@ -850,7 +863,7 @@ export function StudentExamsClient() {
 
           {/* Course Filter Dropdown (Active for Course Exams Scope) */}
           {!isGeneralScope && (
-            <div className="w-full sm:w-48">
+            <div className="w-48 shrink-0 2xl:w-60">
               <Select value={selectedCourseId || "all"} onValueChange={handleCourseChange}>
                 <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/80">
                   <div className="flex items-center gap-1.5 truncate">
@@ -881,7 +894,7 @@ export function StudentExamsClient() {
           )}
 
           {/* Teacher Filter Dropdown */}
-          <div className="w-full sm:w-44">
+          <div className="w-44 shrink-0 2xl:w-52">
             <Select value={selectedInstructorId || "all"} onValueChange={handleTeacherChange}>
               <SelectTrigger className="h-9 text-xs sm:text-sm bg-background border-border/80">
                 <div className="flex items-center gap-1.5 truncate">
@@ -899,13 +912,15 @@ export function StudentExamsClient() {
               </SelectContent>
             </Select>
           </div>
+        </div>
 
-          {/* Sub-Tab Selectors: Required vs Completed */}
-          <div className="col-span-2 flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto shrink-0">
+        {/* Status Tabs (Required vs Completed), Reset & Sort */}
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+          <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium shrink-0">
             <button
               type="button"
               onClick={() => handleTabChange("required")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "required"
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -918,7 +933,7 @@ export function StudentExamsClient() {
             <button
               type="button"
               onClick={() => handleTabChange("completed")}
-              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 max-sm:flex-1 max-sm:justify-center ${
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "completed"
                   ? "bg-primary text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -929,54 +944,54 @@ export function StudentExamsClient() {
               <span className="opacity-80">({tabCounts.completed})</span>
             </button>
           </div>
-        </div>
 
-        {/* Sort & Reset Actions */}
-        <div className="flex items-center gap-2 self-end lg:self-auto shrink-0">
-          {isFilterActive && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleResetFilters}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted text-xs h-9 px-2.5"
-            >
-              <X className="h-3.5 w-3.5 me-1.5" />
-              {t("clearFilters")}
-            </Button>
-          )}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 h-9 text-xs sm:text-sm">
-                <ArrowUpDown className="h-3.5 w-3.5" />
-                <span>{currentSortObj?.label || sortBy}</span>
+          {/* Sort & Reset Actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isFilterActive && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleResetFilters}
+                className="text-muted-foreground hover:text-foreground hover:bg-muted text-xs h-9 px-2.5"
+              >
+                <X className="h-3.5 w-3.5 me-1.5" />
+                {t("clearFilters")}
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align={isAr ? "start" : "end"} className="w-52">
-              {sortOptions.map((opt) => (
-                <DropdownMenuItem
-                  key={opt.value}
-                  onClick={() => handleSortChange(opt.value)}
-                  className={sortBy === opt.value ? "font-semibold bg-accent/60" : ""}
-                >
-                  {opt.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            )}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 h-9 text-xs sm:text-sm">
+                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  <span>{currentSortObj?.label || sortBy}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align={isAr ? "start" : "end"} className="w-52">
+                {sortOptions.map((opt) => (
+                  <DropdownMenuItem
+                    key={opt.value}
+                    onClick={() => handleSortChange(opt.value)}
+                    className={sortBy === opt.value ? "font-semibold bg-accent/60" : ""}
+                  >
+                    {opt.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
 
       {/* ── Table Container ─────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
+      <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none lg:max-xl:overflow-visible lg:max-xl:rounded-none lg:max-xl:border-0 lg:max-xl:bg-transparent lg:max-xl:shadow-none">
         {/* Phones/tablets: one card per exam with its state-based action */}
-        <div className="space-y-3 lg:hidden">
+        <div className="space-y-3 min-[560px]:grid min-[560px]:grid-cols-2 min-[560px]:gap-3 min-[560px]:space-y-0 md:gap-4 xl:hidden">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-52 w-full rounded-3xl" />
             ))
           ) : exams.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 px-4 py-14 text-center">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 px-4 py-14 text-center min-[560px]:col-span-2">
               {isRequiredTab ? (
                 <FileQuestion className="mb-3 size-12 text-muted-foreground/40" />
               ) : (
@@ -990,7 +1005,7 @@ export function StudentExamsClient() {
           )}
         </div>
 
-        <div className="overflow-x-auto max-lg:hidden">
+        <div className="overflow-x-auto max-xl:hidden">
           {isLoading ? (
             <div className="p-6 space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -1009,7 +1024,7 @@ export function StudentExamsClient() {
             /* ─────────────────────────────────────────────────────────────────
                REQUIRED / AVAILABLE EXAMS TABLE
                ───────────────────────────────────────────────────────────────── */
-            <table className="w-full text-sm">
+            <table className="w-full text-sm [&_:is(th,td)]:px-3 xl:max-[1366px]:[&_:is(th,td)]:px-2.5 [&_:is(th,td):first-child]:ps-4 [&_:is(th,td):last-child]:pe-4 [&_th]:whitespace-normal">
               <thead>
                 <tr className="border-b border-border/60 bg-muted/40">
                   <th className="px-4 py-3.5 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap">
@@ -1097,7 +1112,7 @@ export function StudentExamsClient() {
                         } ${rowBg}`}
                       >
                         {/* Title & Teacher */}
-                        <td className={`px-4 py-3.5 min-w-56 max-w-80`}>
+                        <td className="px-4 py-3.5 min-w-40 max-w-80 min-[1366px]:min-w-48 2xl:min-w-56">
                           <div className="space-y-0.5">
                             <p
                               dir="auto"
@@ -1127,7 +1142,7 @@ export function StudentExamsClient() {
                         </td>
 
                         {/* Subject & Grade */}
-                        <td className={`px-4 py-3.5 whitespace-nowrap ${mutedCls}`}>
+                        <td className={`px-4 py-3.5 min-w-24 ${mutedCls}`}>
                           <div className="flex flex-col">
                             <span className="text-xs font-semibold text-foreground">
                               {subjectStr || "-"}
@@ -1138,17 +1153,16 @@ export function StudentExamsClient() {
 
                         {/* Source Course (if course scope) */}
                         {!isGeneralScope && (
-                          <td className={`px-4 py-3.5 min-w-44 ${mutedCls}`}>
+                          <td
+                            className={`px-4 py-3.5 w-36 min-w-36 max-w-36 min-[1366px]:w-44 min-[1366px]:min-w-44 min-[1366px]:max-w-44 2xl:w-52 2xl:min-w-52 2xl:max-w-52 ${mutedCls}`}
+                          >
                             {courseHref && (exam.scope === "course" || isLinkedExam) ? (
                               <Link
                                 href={courseHref}
-                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
+                                className="flex items-start gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 group"
                               >
-                                <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
-                                <span
-                                  dir="auto"
-                                  className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2"
-                                >
+                                <BookOpen className="size-3.5 shrink-0 mt-0.5" />
+                                <span dir="auto" className="min-w-0 leading-snug line-clamp-2">
                                   {sourceCourseTitle || courseId}
                                 </span>
                               </Link>
@@ -1251,7 +1265,7 @@ export function StudentExamsClient() {
                                     : exam.action === "resume"
                                       ? tExams("actions.resume") || t("table.actions.takeExam")
                                       : exam.action === "retry"
-                                        ? tExams("table.actions.retakeExam") ||
+                                        ? t("table.actions.retakeExam") ||
                                           t("table.actions.takeExam")
                                         : t("table.actions.takeExam")}
                                 </span>
@@ -1270,7 +1284,7 @@ export function StudentExamsClient() {
             /* ─────────────────────────────────────────────────────────────────
                COMPLETED EXAMS TABLE
                ───────────────────────────────────────────────────────────────── */
-            <table className="w-full text-sm">
+            <table className="w-full text-sm [&_:is(th,td)]:px-3 xl:max-[1366px]:[&_:is(th,td)]:px-2.5 [&_:is(th,td):first-child]:ps-4 [&_:is(th,td):last-child]:pe-4 [&_th]:whitespace-normal">
               <thead>
                 <tr className="border-b border-border/60 bg-muted/40">
                   <th className="px-4 py-3.5 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap">
@@ -1293,7 +1307,7 @@ export function StudentExamsClient() {
                   <th className="px-4 py-3.5 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap">
                     {t("table.columns.status")}
                   </th>
-                  <th className="px-4 py-3.5 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                  <th className="px-4 py-3.5 text-start text-xs font-semibold text-muted-foreground whitespace-nowrap xl:max-2xl:hidden">
                     {t("table.columns.completedDate")}
                   </th>
                   <th className="px-4 py-3.5 text-end text-xs font-semibold text-muted-foreground whitespace-nowrap">
@@ -1347,7 +1361,7 @@ export function StudentExamsClient() {
                         className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
                       >
                         {/* Title & Teacher */}
-                        <td className="px-4 py-3.5 min-w-56 max-w-80">
+                        <td className="px-4 py-3.5 min-w-40 max-w-80 min-[1366px]:min-w-48 2xl:min-w-56">
                           <div className="space-y-0.5">
                             <p
                               dir="auto"
@@ -1362,7 +1376,7 @@ export function StudentExamsClient() {
                         </td>
 
                         {/* Subject & Grade */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className="px-4 py-3.5 min-w-24">
                           <div className="flex flex-col">
                             <span className="text-xs font-semibold text-foreground">
                               {subjectStr || "-"}
@@ -1373,17 +1387,14 @@ export function StudentExamsClient() {
 
                         {/* Source Course (if course scope) */}
                         {!isGeneralScope && (
-                          <td className="px-4 py-3.5 min-w-44">
+                          <td className="px-4 py-3.5 w-36 min-w-36 max-w-36 min-[1366px]:w-44 min-[1366px]:min-w-44 min-[1366px]:max-w-44 2xl:w-52 2xl:min-w-52 2xl:max-w-52">
                             {exam.scope === "course" && exam.course ? (
                               <Link
                                 href={`/student-dashboard/courses/${exam.course.id}`}
-                                className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 line-clamp-1 group max-lg:max-w-full max-lg:items-start"
+                                className="flex items-start gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-2 group"
                               >
-                                <BookOpen className="size-3.5 shrink-0 max-lg:mt-0.5" />
-                                <span
-                                  dir="auto"
-                                  className="truncate max-lg:min-w-0 max-lg:whitespace-normal max-lg:line-clamp-2"
-                                >
+                                <BookOpen className="size-3.5 shrink-0 mt-0.5" />
+                                <span dir="auto" className="min-w-0 leading-snug line-clamp-2">
                                   {courseTitleStr || exam.course.id}
                                 </span>
                               </Link>
@@ -1452,10 +1463,15 @@ export function StudentExamsClient() {
                               <span>{t("table.statusFailed")}</span>
                             </Badge>
                           )}
+                          {/* Laptops: the date sits under the status (its own column from 1536px) */}
+                          <div className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground 2xl:hidden">
+                            <Clock className="size-3 text-muted-foreground/70" />
+                            <span>{formatDate(completedAt, locale)}</span>
+                          </div>
                         </td>
 
                         {/* Completed Date */}
-                        <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground">
+                        <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground xl:max-2xl:hidden">
                           <div className="flex items-center gap-1.5">
                             <Clock className="size-3.5 text-muted-foreground/70" />
                             <span>{formatDate(completedAt, locale)}</span>
@@ -1464,7 +1480,7 @@ export function StudentExamsClient() {
 
                         {/* Actions */}
                         <td className="px-4 py-3.5 text-end whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-2 max-lg:w-full">
+                          <div className="ms-auto flex w-fit flex-col items-stretch gap-1.5">
                             {exam.action === "retry" && (
                               <Button
                                 asChild
@@ -1501,7 +1517,11 @@ export function StudentExamsClient() {
         </div>
 
         {/* ── Table Footer & Pagination ─────────────────────────────────────── */}
-        <div className="px-4 py-3 border-t border-border/60 bg-muted/20 max-lg:mt-2 max-lg:border-0 max-lg:bg-transparent max-lg:px-0">
+        <div
+          className={`px-4 py-3 border-t border-border/60 bg-muted/20 max-lg:mt-2 max-lg:border-0 max-lg:bg-transparent max-lg:px-0 lg:max-xl:mt-2 lg:max-xl:border-0 lg:max-xl:bg-transparent lg:max-xl:px-0 ${
+            !isLoading && exams.length === 0 ? "xl:hidden" : ""
+          }`}
+        >
           <ContentPagination
             currentPage={pagination.current_page}
             totalPages={totalPages}

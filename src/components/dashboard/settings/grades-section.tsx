@@ -41,7 +41,7 @@ export function GradesSection() {
 
       {/* Grades Table */}
       <div className="rounded-lg border overflow-y-auto max-h-48 max-lg:max-h-none max-lg:-mx-3 max-lg:-my-3">
-        <Table>
+        <Table className="lg:max-xl:[&_td]:px-1.5 lg:max-xl:[&_th]:px-1.5">
           <TableHeader className="bg-muted/50 sticky top-0 z-10">
             <TableRow className="*:text-start">
               <TableHead>{t("columns.name")}</TableHead>

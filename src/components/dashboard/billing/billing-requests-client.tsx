@@ -175,6 +175,7 @@ export function BillingRequestsClient() {
     if (m.includes("card") || m.includes("credit") || m.includes("stripe") || m.includes("paymob"))
       return t("methods.credit_card");
     if (m.includes("fawry")) return t("methods.fawry");
+    if (m.includes("bank")) return t("methods.bank_transfer");
     return method;
   };
 
@@ -270,7 +271,7 @@ export function BillingRequestsClient() {
   return (
     <div className="space-y-6 max-sm:space-y-4">
       {/* SECTION 1: PAGE HEADER & TITLE */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl max-sm:text-xl font-bold tracking-tight text-foreground">
             {t("title")}
@@ -467,7 +468,7 @@ export function BillingRequestsClient() {
       {/* SECTION 4: BILLING REQUESTS TABLE */}
       <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="lg:max-xl:[&_td]:px-1.5 lg:max-xl:[&_th]:px-1.5">
             <TableHeader>
               <TableRow className="bg-muted/40 *:rtl:text-start">
                 <TableHead className="text-xs font-bold">
@@ -476,7 +477,9 @@ export function BillingRequestsClient() {
                 <TableHead className="text-xs font-bold">
                   {t("table.columns.studentPhoneNumber")}
                 </TableHead>
-                <TableHead className="text-xs font-bold">{t("table.columns.grade")}</TableHead>
+                <TableHead className="text-xs font-bold lg:max-xl:hidden">
+                  {t("table.columns.grade")}
+                </TableHead>
                 <TableHead className="text-xs font-bold">{t("table.columns.amount")}</TableHead>
                 <TableHead className="text-xs font-bold">
                   {t("table.columns.paymentMethod")}
@@ -579,7 +582,7 @@ export function BillingRequestsClient() {
                         )}
                       </TableCell>
 
-                      <TableCell className="text-xs text-muted-foreground max-lg:col-span-2">
+                      <TableCell className="text-xs text-muted-foreground max-sm:col-span-2 lg:max-xl:hidden">
                         {stageName}
                       </TableCell>
 
@@ -595,7 +598,7 @@ export function BillingRequestsClient() {
 
                       <TableCell
                         dir="auto"
-                        className="text-xs font-medium text-foreground max-w-50 truncate max-lg:col-span-full"
+                        className="text-xs font-medium text-foreground max-w-50 truncate max-lg:col-span-full sm:max-lg:col-span-1"
                         title={courseTitle}
                       >
                         {courseTitle}

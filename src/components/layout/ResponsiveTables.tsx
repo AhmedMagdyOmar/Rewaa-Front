@@ -52,6 +52,30 @@ function isEmptyValue(cell: HTMLTableCellElement) {
   return /^[-—–]?$/.test(text) && !cell.querySelector("img, svg, input, button, a, [role]");
 }
 
+/** A cell whose own classes place or hide it in the card grid (col-span…, hidden…). */
+const OWN_GRID_CLASS = /(^|[\s:])(col-(span|start|end)-|hidden(\s|$))|grid-column/;
+
+/**
+ * Tablets lay the plain fields out three per row: the last one gets `data-fill` (how many fields
+ * share the final row) so the CSS can widen it over the gap. Rows whose cells place or hide
+ * themselves are left alone, since the count would not match what is shown.
+ */
+function markLastField(row: HTMLTableRowElement) {
+  const cells = Array.from(row.cells);
+  const fields = cells.filter(
+    (cell) => !cell.dataset.cellRole && !cell.hasAttribute("data-cell-empty"),
+  );
+  const ownLayout = cells.some((cell) => OWN_GRID_CLASS.test(cell.className));
+  const rest = ownLayout ? 0 : fields.length % 3;
+  const last = fields[fields.length - 1];
+  for (const cell of cells) {
+    const fill = rest && cell === last ? String(rest) : null;
+    if (cell.getAttribute("data-fill") === fill) continue;
+    if (fill) cell.setAttribute("data-fill", fill);
+    else cell.removeAttribute("data-fill");
+  }
+}
+
 function labelTable(table: HTMLTableElement) {
   if (table.dataset.mobileTable === "scroll") return;
   const labels = headerLabels(table);
@@ -94,6 +118,7 @@ function labelTable(table: HTMLTableElement) {
         }
         col += span;
       }
+      markLastField(row);
     }
   }
 

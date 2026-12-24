@@ -183,7 +183,8 @@
     --chart-6: #c7d2fe;
     --chart-6-foreground: #0b1120;
     --inactive-gray: #8a98ae;
-    --sidebar: #0d1526;
+    /* Darker than the page, so the page panel stands out on the desktop frame. */
+    --sidebar: #070c18;
     --sidebar-primary: #2b8cff;
     --sidebar-ring: #2b8cff;
   }
@@ -393,11 +394,23 @@
   }
 }
 
-/* Scroll lock (dialogs, sheets, selects): react-remove-scroll-bar compensates for the hidden
- * scrollbar with margin-right, but RTL pages have the scrollbar on the left. */
-[dir="rtl"] body[data-scroll-locked] {
+/* Scroll lock (dialogs, sheets, selects, the search): the page scrollbar's space stays reserved
+ * even while the scrollbar is hidden, so opening one moves nothing (the fixed sidebar used to jump
+ * into the freed space). The margin react-remove-scroll-bar adds to make up for the hidden bar
+ * is therefore cancelled, on whichever side it lands. Overlay scrollbars (phones) take no space. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Lock on <html> itself: the reserved gutter only holds on the element that hides the overflow. */
+html:has(> body[data-scroll-locked]) {
+  overflow: hidden;
+}
+
+/* "html" outranks the library's own body[data-scroll-locked] rule, injected later. */
+html body[data-scroll-locked] {
+  margin-left: 0 !important;
   margin-right: 0 !important;
-  margin-left: var(--removed-body-scroll-bar-size, 0px) !important;
 }
 
 /* Scrollbars with a mouse or trackpad: a slim rounded thumb in the app's colours on a clear track,
@@ -557,6 +570,15 @@ html {
     24rem,
     calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right))
   );
+}
+/* Tablets: every tab shows its label (FloatingTabBar), so the bar gets the room for them. */
+@media (min-width: 640px) {
+  .app-bottom-nav {
+    max-width: min(
+      40rem,
+      calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right))
+    );
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -781,6 +803,18 @@ html {
     padding-inline-end: 2.5rem !important;
   }
 
+  /* A title cell with its own dir (dir="auto": an English title in the Arabic UI, or the reverse)
+     still reserves the corner on the card's side: the box follows the page, the text its own. */
+  [dir="rtl"] table[data-mobile-cards] > tbody > tr > td[data-cell-role="title"][dir] {
+    direction: rtl;
+    unicode-bidi: plaintext;
+  }
+
+  [dir="ltr"] table[data-mobile-cards] > tbody > tr > td[data-cell-role="title"][dir] {
+    direction: ltr;
+    unicode-bidi: plaintext;
+  }
+
   table[data-mobile-cards] > tbody > tr > td[data-cell-role="actions"]:empty {
     display: none;
   }
@@ -805,6 +839,16 @@ html {
     table[data-mobile-cards] > tbody > tr {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 1rem 1.125rem;
+    }
+
+    /* The last field widens to fill a short final row (data-fill: fields left in that row,
+       set by <ResponsiveTables />), so no tile sits alone beside an empty gap. */
+    table[data-mobile-cards] > tbody > tr > td[data-fill="1"] {
+      grid-column: 1 / -1;
+    }
+
+    table[data-mobile-cards] > tbody > tr > td[data-fill="2"] {
+      grid-column: span 2;
     }
 
     table[data-mobile-cards]
@@ -942,6 +986,38 @@ html {
   }
 }
 
+/* Tablets (640–1023px): the form is a floating card centred under the brand header instead of
+   a bottom panel stretched to the screen edge. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  [data-auth-content] {
+    flex: none;
+    padding: 0 2rem 3rem;
+  }
+
+  [data-auth-content] > div {
+    flex: none;
+    max-width: 30rem;
+  }
+
+  /* The long register form keeps a wider card (two fields per row). */
+  [data-auth-content] > div:has(form section) {
+    max-width: 42rem;
+  }
+
+  [data-auth-content] > div > [data-slot="card"] {
+    flex: none;
+    border-radius: 1.75rem;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+    padding-bottom: 0;
+  }
+
+  [data-auth-content] > div > [data-slot="card"] > [data-slot="card-footer"] {
+    margin-top: 0;
+    padding-bottom: 1.25rem;
+    border-top-color: var(--border);
+  }
+}
+
 /* Desktop: the form sits directly on the white half of the split screen (no floating card). */
 @media (min-width: 1024px) {
   [data-auth-content] > div > [data-slot="card"] {
@@ -1023,6 +1099,13 @@ html {
 @keyframes bottom-sheet-fade-out {
   to {
     opacity: 0;
+  }
+}
+/* Tablets: a sheet rises as a centred panel instead of a slab across the whole screen. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .bottom-sheet:not(.confirm-sheet) {
+    max-width: 40rem;
+    margin-inline: auto;
   }
 }
 /* ConfirmSheet: a bottom sheet on phones, a small centred card from `sm` up. */

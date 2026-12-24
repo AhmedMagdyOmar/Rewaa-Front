@@ -24,7 +24,7 @@ export default async function AuthLayout({
   const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || `/${locale}`;
 
   return (
-    <div className="relative min-h-dvh lg:min-h-screen lg:h-screen bg-[#2659aa] text-white overflow-hidden flex flex-col lg:flex-row">
+    <div className="relative min-h-dvh lg:min-h-screen lg:h-screen bg-[#2659aa] text-white overflow-hidden flex flex-col sm:max-lg:justify-center lg:flex-row">
       {/* Background Decorative Mesh & Ambient Lighting (matching landing footer) */}
       <div
         className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"

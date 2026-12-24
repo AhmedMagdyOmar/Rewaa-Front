@@ -466,7 +466,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
   const reviewView = (
     <div className="space-y-6 pb-12 w-full max-sm:space-y-5">
       {/* ── 1. Top Header Row with Back Button & Actions ─────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:max-xl:flex-col lg:max-xl:items-stretch">
         <div className="flex items-center gap-3 max-sm:items-start">
           <Button
             asChild
@@ -491,7 +491,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
 
           <div className="space-y-1 max-sm:min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl max-sm:leading-snug sm:max-lg:text-2xl sm:max-lg:leading-snug">
                 {getLocalizedString(exam.title)}
               </h1>
               <Badge
@@ -666,9 +666,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       </div>
 
       {/* ── Phones/tablets: coloured score hero, three numbers, then the actions ── */}
-      <div className="space-y-3 lg:hidden">
+      <div className="space-y-3 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-3 md:space-y-0 lg:hidden">
         <div
-          className={`rounded-3xl p-5 text-white shadow-lg ${
+          className={`rounded-3xl p-5 text-white shadow-lg md:row-span-2 md:flex md:flex-col md:justify-center ${
             isUnderReview
               ? "bg-linear-to-br from-amber-500 to-amber-700 shadow-amber-500/25"
               : isPassed
@@ -736,7 +736,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-3 gap-2 text-center md:self-start">
           {(isUnderReview || !showCorrectAnswers
             ? [
                 { value: totalQuestionsCount, label: t("mobile.questions"), cls: "" },
@@ -781,7 +781,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             ))}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 md:self-end">
           {canRetry && (
             <Button
               onClick={handleRetakeExam}
@@ -826,13 +826,14 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             size="icon"
             onClick={() => setComplaintOpen(true)}
             aria-label={t("mobile.complaint")}
-            className="size-11 shrink-0 rounded-2xl"
+            className="size-11 shrink-0 rounded-2xl md:w-auto md:min-w-0 md:flex-1 md:gap-1.5 md:px-4 md:text-sm md:font-semibold"
           >
             <MessageSquareWarning className="size-4 text-amber-600" />
+            <span className="hidden md:inline">{t("mobile.complaint")}</span>
           </Button>
         </div>
         {!canRetry && !isPendingReview && (
-          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground md:col-span-2">
             <AlertCircle className="size-3.5" />
             {t("sidebar.retakeUnavailable")}
           </p>
@@ -985,7 +986,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             </div>
           </div>
           <div>
-            <p className="text-xl sm:text-2xl font-black text-foreground">
+            <p className="text-xl sm:text-2xl font-black text-foreground lg:max-xl:text-lg">
               {displayAttempt?.elapsed_seconds
                 ? isAr
                   ? `${Math.max(1, Math.round(displayAttempt.elapsed_seconds / 60))} من ${exam.duration_minutes || 0} دقيقة`
@@ -1132,9 +1133,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
       </div>
 
       {/* ── 4. Main 2-Column Grid (8 Cols Questions / 4 Cols Sidebar) ─────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-5 lg:max-xl:grid-cols-1">
         {/* ── Left Column: Questions Review & Answers Comparison (8 Cols) ─ */}
-        <div className="lg:col-span-8 space-y-6 max-sm:space-y-4">
+        <div className="lg:col-span-8 space-y-6 max-sm:space-y-4 lg:max-xl:col-span-full">
           {/* Questions Header & Filter Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-xs">
             <div>
@@ -1364,7 +1365,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                                     )}
                                     <span
                                       dir="auto"
-                                      className="truncate max-lg:whitespace-normal max-lg:leading-relaxed"
+                                      className="truncate max-lg:whitespace-normal max-lg:leading-relaxed lg:max-xl:whitespace-normal lg:max-xl:leading-relaxed"
                                     >
                                       {optText}
                                     </span>
@@ -1560,7 +1561,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
         </div>
 
         {/* ── Right Column: Exam Information & Metadata Sidebar (4 Cols) ─── */}
-        <div className="lg:col-span-4 space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2">
+        <div className="lg:col-span-4 space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2 lg:max-xl:col-span-full lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-6 lg:max-xl:space-y-0 sm:max-xl:[&>*:only-child]:col-span-2">
           {/* Metadata Card */}
           <DashboardCard className="p-6 space-y-4 max-sm:p-4">
             <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">

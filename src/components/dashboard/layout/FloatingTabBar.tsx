@@ -18,6 +18,9 @@ import type * as React from "react";
  * The bar keeps one width: every tab has the same base width and the current tab grows into the
  * spare room (flex-grow, animated). Switching tabs hands that room from one tab to the other, so
  * the bar never stretches and shrinks back while one label folds and the other unfolds.
+ *
+ * Tablets (sm and up) have room for every label: the bar is wider (see .app-bottom-nav), the tabs
+ * share it evenly and each one shows its icon and label; the filled pill still marks the current.
  */
 /**
  * The fixed row that floats above the page; position, safe areas and its (capped) width come
@@ -37,14 +40,16 @@ export const floatingCapsuleClass =
  */
 export const floatingTabItemClass = (isActive: boolean, hasActive: boolean) =>
   cn(
-    "flex min-w-0 shrink-0 basis-12 justify-center transition-[flex-grow] duration-300 ease-out",
-    isActive || !hasActive ? "grow" : "grow-0",
+    "flex min-w-0 shrink-0 basis-12 justify-center transition-[flex-grow] duration-300 ease-out sm:basis-auto",
+    isActive || !hasActive ? "grow" : "grow-0 sm:grow",
   );
 
 export const floatingTabClass = (isActive: boolean) =>
   cn(
     "relative flex h-13 w-full min-w-0 items-center justify-center rounded-full px-3 outline-none transition-[color,padding,transform] duration-300 active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-primary/40",
-    isActive ? "px-3.5 text-white" : "text-slate-500 hover:text-slate-700",
+    isActive
+      ? "px-3.5 text-white"
+      : "text-slate-500 hover:text-slate-700 sm:dark:text-muted-foreground sm:dark:hover:text-foreground",
   );
 
 const indicatorTransition = { type: "spring", stiffness: 480, damping: 38, mass: 0.8 } as const;
@@ -71,14 +76,17 @@ export function FloatingTabContent({
           aria-hidden="true"
         />
       )}
-      <Icon className="relative size-[1.375rem] shrink-0" strokeWidth={isActive ? 2.3 : 1.8} />
+      <Icon
+        className="relative size-[1.375rem] shrink-0 sm:size-6"
+        strokeWidth={isActive ? 2.3 : 1.8}
+      />
       <span
         className={cn(
-          "relative overflow-hidden text-ellipsis whitespace-nowrap text-[0.8125rem] font-bold leading-none transition-[max-width,opacity,margin] duration-300",
+          "relative overflow-hidden text-ellipsis whitespace-nowrap text-[0.8125rem] font-bold leading-none transition-[max-width,opacity,margin] duration-300 sm:text-sm",
           // Very narrow phones (< 352px): no room for a label, the filled pill alone marks the tab.
           isActive
             ? "ms-2 max-w-[6.5rem] opacity-100 max-[22rem]:ms-0 max-[22rem]:max-w-0 max-[22rem]:opacity-0"
-            : "ms-0 max-w-0 opacity-0",
+            : "ms-0 max-w-0 opacity-0 sm:ms-2 sm:max-w-[6.5rem] sm:opacity-100",
         )}
       >
         {label}

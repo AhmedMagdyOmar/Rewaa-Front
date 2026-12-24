@@ -215,7 +215,7 @@ function PaymentSuccessMobile({
   ];
 
   return (
-    <div className="space-y-5 lg:hidden">
+    <div className="space-y-5 lg:hidden sm:mx-auto sm:max-w-xl sm:pt-6">
       {/* Outcome */}
       <div className="flex flex-col items-center px-2 pt-4 text-center">
         <div className="relative flex size-28 items-center justify-center">
@@ -246,7 +246,7 @@ function PaymentSuccessMobile({
             )}
           </span>
         </div>
-        <h1 className="mt-4 text-[22px] leading-snug font-extrabold text-foreground">
+        <h1 className="mt-4 text-[22px] leading-snug font-extrabold text-foreground sm:text-2xl">
           {isPending ? tm("pendingTitle") : tm("title")}
         </h1>
         <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">

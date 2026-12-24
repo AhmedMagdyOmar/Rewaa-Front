@@ -43,7 +43,7 @@ export function NewCourseClient({ initialCourseId }: NewCourseClientProps = {}) 
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto animate-in fade-in duration-500">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 xl:p-0 max-w-7xl mx-auto animate-in fade-in duration-500">
       {/* Header section */}
       <CourseFormHeader
         currentStep={form.currentStep}
@@ -61,15 +61,17 @@ export function NewCourseClient({ initialCourseId }: NewCourseClientProps = {}) 
         </div>
       )}
 
-      {/* Main layout: Sidebar (3 cols) + Content (9 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-        <div className="lg:col-span-3 lg:order-1">
+      {/* Main layout: Sidebar (3 cols) + Content (9 cols); 1024–1279px keeps the stacked
+          tablet layout (compact stepper above the form) so the form gets the full width. */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start lg:max-xl:grid-cols-1">
+        <div className="lg:col-span-3 lg:order-1 lg:max-xl:col-span-1 xl:sticky xl:top-24">
           <FormTimelineSidebar
             timelineTitle={t("timelineTitle")}
             steps={steps}
             currentStep={form.currentStep}
             disclaimerTitle={t("disclaimerTitle")}
             disclaimerDescription={t("disclaimerDescription")}
+            compactBelow="xl"
             onStepClick={
               initialCourseId || form.createdCourseId
                 ? (stepId) => form.setCurrentStep(stepId as 1 | 2)
@@ -78,7 +80,7 @@ export function NewCourseClient({ initialCourseId }: NewCourseClientProps = {}) 
           />
         </div>
 
-        <main className="lg:col-span-9 order-1 lg:order-2">
+        <main className="lg:col-span-9 order-1 lg:order-2 lg:max-xl:col-span-1">
           {form.currentStep === 1 ? (
             <CourseStep1Form form={form} initialCourseId={initialCourseId} />
           ) : (
