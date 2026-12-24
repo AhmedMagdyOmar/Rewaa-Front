@@ -10,7 +10,8 @@ import {
 import { StudentWalletBalanceCard } from "./StudentWalletBalanceCard";
 import { StudentWalletFilterBar, type WalletDirectionFilter } from "./StudentWalletFilterBar";
 import { StudentWalletTransactionsTable } from "./StudentWalletTransactionsTable";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, ShoppingBag } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { ChipScroller } from "@/components/dashboard/student/MobileFilterBar";
 
@@ -34,13 +35,16 @@ export function StudentWalletClient() {
     });
 
   // 3. Unfiltered transactions for calculating quick metrics/counts
-  const { data: allTransactionsData } = useStudentWebsiteWalletTransactions({
-    per_page: 100,
-  });
+  const { data: allTransactionsData, isLoading: isLoadingAll } =
+    useStudentWebsiteWalletTransactions({
+      per_page: 100,
+    });
 
   const allTxList = allTransactionsData?.transactions ?? [];
   const currentTxList = transactionsData?.transactions ?? [];
   const pagination = transactionsData?.pagination;
+
+  const hasAll = (allTransactionsData?.pagination?.total ?? 0) <= allTxList.length;
 
   const counts = {
     all: allTxList.length,
@@ -59,7 +63,7 @@ export function StudentWalletClient() {
   const endItem = Math.min(page * perPage, totalItems);
 
   return (
-    <div className="space-y-8 w-full max-w-7xl mx-auto max-sm:space-y-5">
+    <div className="space-y-8 w-full max-w-7xl mx-auto max-sm:space-y-5 lg:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -68,6 +72,21 @@ export function StudentWalletClient() {
           </h1>
           <p className="text-sm text-muted-foreground mt-1 max-lg:hidden">{t("subtitle")}</p>
         </div>
+        {/* Phones/tablets have these inside the balance card. */}
+        <div className="flex shrink-0 items-center gap-2 max-lg:hidden">
+          <Button asChild variant="outline" className="h-10 gap-2 rounded-xl px-4">
+            <Link href="/student-dashboard/orders">
+              <ShoppingBag className="size-4" />
+              {t("viewOrders")}
+            </Link>
+          </Button>
+          <Button asChild className="h-10 gap-2 rounded-xl px-4 font-semibold">
+            <Link href="/student-dashboard/courses/explore">
+              <Compass className="size-4" />
+              {t("browseCourses")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Hero Balance & Quick Stats */}
@@ -75,35 +94,41 @@ export function StudentWalletClient() {
         wallet={walletData}
         isLoadingWallet={isLoadingWallet}
         transactions={allTxList}
-        isLoadingTransactions={isLoadingTransactions}
+        isLoadingTransactions={isLoadingAll}
+        hasAllTransactions={hasAll}
       />
 
       {/* Transaction Ledger Card */}
-      <DashboardCard className="p-6 space-y-6 max-sm:space-y-4 max-sm:p-4 max-lg:space-y-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
+      <DashboardCard className="max-lg:space-y-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none max-sm:space-y-4 lg:justify-start lg:overflow-hidden lg:border-border/60 lg:p-0 lg:shadow-xs">
         {/* Phones/tablets: a plain title and the direction chips */}
         <div className="space-y-3 lg:hidden">
           <h2 className="text-base font-bold">{tm("transactions")}</h2>
           <ChipScroller
             options={[
-              { value: "all", label: tm("filters.all"), count: counts.all },
-              { value: "credit", label: tm("filters.credit"), count: counts.credit },
-              { value: "debit", label: tm("filters.debit"), count: counts.debit },
+              { value: "all", label: tm("filters.all"), count: hasAll ? counts.all : undefined },
+              {
+                value: "credit",
+                label: tm("filters.credit"),
+                count: hasAll ? counts.credit : undefined,
+              },
+              {
+                value: "debit",
+                label: tm("filters.debit"),
+                count: hasAll ? counts.debit : undefined,
+              },
             ]}
             value={directionFilter}
             onChange={(value) => handleFilterChange(value as WalletDirectionFilter)}
           />
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60 max-lg:hidden lg:max-xl:flex-col lg:max-xl:items-start">
-          <div>
-            <h3 className="text-lg font-bold text-foreground">{t("transactionsTitle")}</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">{t("transactionsSubtitle")}</p>
-          </div>
+        <div className="flex items-center justify-between gap-4 border-b border-border/60 px-6 py-4 max-lg:hidden">
+          <h2 className="text-lg font-bold text-foreground">{t("transactionsTitle")}</h2>
 
           <StudentWalletFilterBar
             currentFilter={directionFilter}
             onFilterChange={handleFilterChange}
-            counts={counts}
+            counts={hasAll ? counts : null}
           />
         </div>
 
@@ -116,7 +141,7 @@ export function StudentWalletClient() {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-border/60 max-lg:border-0 max-lg:pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/60 max-lg:border-0 max-lg:pt-1 lg:px-6 lg:py-3.5">
             <p className="text-xs text-muted-foreground">
               {t("pagination.showing", {
                 start: startItem,

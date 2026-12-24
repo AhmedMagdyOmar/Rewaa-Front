@@ -4,6 +4,7 @@ import { StudentMobileNav } from "@/components/dashboard/layout/StudentMobileNav
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
 import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInput";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { ScrollJumpButtons } from "@/components/layout/ScrollJumpButtons";
 import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { studentNavConfig } from "@/config/nav-config";
@@ -95,6 +96,7 @@ export default async function StudentDashboardLayout({
         </main>
       </div>
       <SupportWhatsAppButton name={supportName} phone={supportPhone} />
+      <ScrollJumpButtons besideWhatsApp />
       <StudentMobileNav />
       <InstallAppPrompt liftForWhatsApp />
     </SidebarProvider>

@@ -3407,7 +3407,11 @@
         "sectionQuestionsCount": "{count, plural, =0 {No questions} one {1 question} other {{count} questions}}",
         "retakeButton": "Retake Exam",
         "retakeUnavailable": "No remaining attempts",
-        "courseButton": "Go to Course"
+        "courseButton": "Go to Course",
+        "sectionWeakest": "Needs review",
+        "sectionStrongest": "Strongest",
+        "sectionCorrect": "{correct} of {total} correct",
+        "sectionScore": "Score {score} of {total}"
       },
       "mobile": {
         "passed": "Congratulations, you passed!",
@@ -3421,6 +3425,37 @@
         "time": "Time",
         "minutes": "{count} min",
         "complaint": "Submit a complaint"
+      },
+      "review": {
+        "position": "Question {number} of {total}",
+        "scoreLine": "Your score: {score} of {total} ({percent}%)",
+        "map": "Question map",
+        "close": "Close",
+        "filterLabel": "Filter questions",
+        "filter": {
+          "all": "All",
+          "correct": "Correct",
+          "incorrect": "Wrong",
+          "unanswered": "Unanswered"
+        },
+        "state": {
+          "correct": "Correct",
+          "wrong": "Wrong",
+          "unanswered": "Unanswered",
+          "pending": "Being graded",
+          "neutral": "Answered"
+        },
+        "cell": "Question {number}: {state}",
+        "nextMistake": "Next mistake",
+        "prevMistake": "Previous mistake",
+        "notAnswered": "You left this question unanswered",
+        "passMark": "Pass mark {percent}%",
+        "tabs": {
+          "map": "Questions",
+          "sections": "Sections",
+          "details": "Details"
+        },
+        "mistakes": "Mistakes"
       }
     },
     "examTakingPage": {
@@ -3886,7 +3921,10 @@
           "debit": "Payments"
         },
         "balanceAfter": "Balance {amount} {currency}"
-      }
+      },
+      "transactionsCount": "{count, plural, =0 {No transactions} one {1 transaction} other {{count} transactions}}",
+      "spentShare": "You have spent {percent}% of everything added to your wallet",
+      "latestOnly": "{count, plural, one {In the latest transaction} other {In the latest {count} transactions}}"
     },
     "activationCodeRedemption": {
       "button": "Redeem Code",
@@ -4078,7 +4116,15 @@
         "clearSearch": "Clear search",
         "moreItems": "{count, plural, one {+1 more course} other {+{count} more courses}}",
         "remainingValue": "{amount} {currency} left"
-      }
+      },
+      "pagination": {
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "noMatchTitle": "No matching orders",
+      "noMatchDesc": "Try another status or a different search.",
+      "clearFilters": "Show all orders"
     },
     "detail": {
       "backToOrders": "Back to Orders",
@@ -4362,5 +4408,9 @@
     "retry": "Try again",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
+  },
+  "scrollJump": {
+    "top": "Back to the top",
+    "end": "Go to the end"
   }
 }

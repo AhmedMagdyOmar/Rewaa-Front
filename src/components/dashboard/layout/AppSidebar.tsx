@@ -166,7 +166,11 @@ export function AppSidebar({
       </>
     );
     return (
-      <SidebarMenuItem key={item.href}>
+      // Folded: centred under the logo and in line with the account button.
+      <SidebarMenuItem
+        key={item.href}
+        className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
+      >
         <SidebarMenuButton
           asChild
           tooltip={translatedLabel}

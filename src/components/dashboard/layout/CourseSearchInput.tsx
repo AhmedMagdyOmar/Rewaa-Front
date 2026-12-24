@@ -17,22 +17,17 @@ import { cn } from "@/lib/utils";
 import { useMyCourses } from "@/hooks/use-my-courses";
 import { useExploreCourses } from "@/hooks/use-explore-courses";
 
-const subscribeNoop = () => () => {};
-const getModifierKey = () => (/Mac|iPhone|iPod|iPad/i.test(navigator.userAgent) ? "⌘" : "Ctrl");
-
 export function CourseSearchInput({ className }: { className?: string }) {
   const [open, setOpen] = React.useState(false);
   const locale = useLocale() as "ar" | "en";
   const router = useRouter();
   const tCommon = useTranslations("common");
 
-  // Server + hydration pass render "Ctrl"; the real value is applied right after
-  // hydration, so Apple devices no longer hit a hydration mismatch.
-  const modifier = React.useSyncExternalStore(subscribeNoop, getModifierKey, () => "Ctrl");
-
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+      // On an Arabic keyboard layout the K key types another letter, so go by the key itself there.
+      const isK = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() === "k" : e.code === "KeyK";
+      if (isK && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((prev) => !prev);
       }
@@ -76,16 +71,7 @@ export function CourseSearchInput({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
       >
         <Search className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" />
-        {/* Keep the label clear of the absolutely positioned shortcut hint. */}
-        <span className="truncate sm:pointer-fine:pe-14">{tCommon("search")}</span>
-        {/* Keyboard shortcut hint: only where there is a keyboard and mouse, never on touch. */}
-        <kbd
-          dir="ltr"
-          className="pointer-events-none absolute right-[0.4rem] rtl:right-auto rtl:left-[0.4rem] top-[0.35rem] hidden h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium opacity-100 sm:pointer-fine:flex sm:top-[0.625rem]"
-        >
-          <span className="text-[10px]">{modifier}+</span>
-          <span>K</span>
-        </kbd>
+        <span className="truncate">{tCommon("search")}</span>
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen} className="sm:max-lg:max-w-xl">
