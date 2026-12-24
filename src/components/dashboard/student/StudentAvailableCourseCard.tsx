@@ -45,6 +45,13 @@ export function renderSubjectIcon(subjectName: string, className = "size-3.5"): 
   return <BookOpen className={className} />;
 }
 
+/** Whole days until the discount really ends; null without a date, once over, or far away. */
+function discountDaysLeft(endsAt?: string | null): number | null {
+  if (!endsAt) return null;
+  const days = Math.ceil((new Date(endsAt).getTime() - Date.now()) / 86_400_000);
+  return days > 0 && days <= 14 ? days : null;
+}
+
 interface StudentAvailableCourseCardProps {
   course: AvailableCourse;
   enrollHref?: string;
@@ -66,8 +73,8 @@ export function StudentAvailableCourseCard({
 }: StudentAvailableCourseCardProps) {
   const locale = useLocale();
   const enrolled = isEnrolled || Boolean(course.is_enrolled);
-  const isAr = locale === "ar";
   const tCourses = useTranslations("courses");
+  const tCommon = useTranslations("common");
   const tStudent = useTranslations("studentDashboard.latestCourses");
   const [imageError, setImageError] = React.useState(false);
   const [avatarError, setAvatarError] = React.useState(false);
@@ -106,8 +113,11 @@ export function StudentAvailableCourseCard({
       : instructorName.slice(0, 2);
 
   const isPendingOrder = hasPendingOrder || Boolean(course.has_pending_order);
-  const price = (value: number) => value.toLocaleString("en-US");
-  const currencyLabel = isAr ? (currency === "EGP" ? tCourses("card.egp") : currency) : currency;
+  const saved = hasActiveDiscount ? course.base_price - course.final_price : 0;
+  const daysLeft = saved > 0 ? discountDaysLeft(course.discount_ends_at) : null;
+  // The server may send the amounts as text ("80.00").
+  const price = (value: number) => Number(value).toLocaleString("en-US");
+  const currencyLabel = currency === "EGP" ? tCommon("egp") : currency;
 
   const compactCard =
     compactOnMobile || compactOnTablet ? (
@@ -376,22 +386,34 @@ export function StudentAvailableCourseCard({
                   {tCourses("card.free")}
                 </span>
               ) : (
-                <div className="flex items-baseline gap-1">
-                  <span className="text-base sm:text-lg font-extrabold text-primary">
-                    {course.final_price.toLocaleString(isAr ? "ar-EG" : "en-US")}
-                  </span>
-                  <span className="text-[10px] font-bold text-muted-foreground">
-                    {isAr ? (currency === "EGP" ? tCourses("card.egp") : currency) : currency}
-                  </span>
+                <div className="flex items-baseline gap-1.5 tabular-nums">
                   {hasActiveDiscount && (
-                    <span className="text-[11px] text-muted-foreground line-through ms-1">
-                      {course.base_price.toLocaleString(isAr ? "ar-EG" : "en-US")}
+                    <span className="text-sm text-muted-foreground line-through">
+                      {price(course.base_price)}
                     </span>
                   )}
+                  <span className="text-xl font-extrabold text-foreground">
+                    {price(course.final_price)}
+                  </span>
+                  <span className="text-xs font-bold text-muted-foreground">{currencyLabel}</span>
                 </div>
+              )}
+              {/* Without an end date to tell, what the discount saves fits under the price. */}
+              {saved > 0 && !daysLeft && !enrolled && (
+                <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                  {tStudent("save", { amount: `${price(saved)} ${currencyLabel}` })}
+                </p>
               )}
             </div>
           </div>
+
+          {/* What the discount saves and its real end date, when that is near */}
+          {saved > 0 && daysLeft && !enrolled && (
+            <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-lg bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400">
+              <span>{tStudent("save", { amount: `${price(saved)} ${currencyLabel}` })}</span>
+              <span className="font-semibold">{tStudent("endsIn", { count: daysLeft })}</span>
+            </p>
+          )}
 
           {/* Action CTA Button */}
           <Button

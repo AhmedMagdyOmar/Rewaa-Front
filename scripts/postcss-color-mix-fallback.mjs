@@ -108,17 +108,28 @@ export default function colorMixFallback() {
         if (!isMixSupports(atRule)) return;
         atRule.walkDecls((decl) => {
           if (!decl.value.includes("color-mix(") || decl.parent?.type !== "rule") return;
-          const selector = decl.parent.selector;
+          const { selector, selectors } = decl.parent;
           let fallbackRule = atRule.prev();
           while (fallbackRule && fallbackRule.type === "comment")
             fallbackRule = fallbackRule.prev();
-          if (fallbackRule?.type !== "rule" || fallbackRule.selector !== selector) return;
+          if (fallbackRule?.type !== "rule") return;
+          // The minifier joins the first tint of a colour with the colour itself:
+          // `.bg-primary,.bg-primary\/5{…}`. That tint needs a rule of its own.
+          const shared = fallbackRule.selector !== selector;
+          if (shared && !selectors.every((one) => fallbackRule.selectors.includes(one))) return;
           let fallback;
           fallbackRule.each((node) => {
             if (node.type === "decl" && node.prop === decl.prop) fallback = node;
           });
           const value = fallback && convert(decl.value);
-          if (value) fallback.value = value;
+          if (!value) return;
+          if (!shared) {
+            fallback.value = value;
+            return;
+          }
+          const own = fallbackRule.clone({ selector, nodes: [] });
+          own.append(fallback.clone({ value }));
+          fallbackRule.after(own);
         });
       });
 
