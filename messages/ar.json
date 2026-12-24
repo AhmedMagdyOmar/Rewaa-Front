@@ -3107,7 +3107,8 @@
       "empty": "لم تشترك في أي دورات حتى الآن.",
       "finished": "مكتملة",
       "progressShort": "مكتمل",
-      "endsShort": "ينتهي {date}"
+      "endsShort": "ينتهي {date}",
+      "emptyHint": "اشترك في أول دورة، وهتلاقيها هنا تكمّل منها على طول."
     },
     "coursesPage": {
       "title": "دوراتي المشترك بها",
@@ -3646,7 +3647,9 @@
       "underReview": "قيد المراجعة",
       "empty": "لا توجد دورات جديدة متاحة حالياً.",
       "enrolled": "مشترك",
-      "openCourse": "افتح الدورة"
+      "openCourse": "افتح الدورة",
+      "save": "وفّر {amount}",
+      "endsIn": "{count, plural, one {ينتهي خلال يوم} two {ينتهي خلال يومين} few {ينتهي خلال {count} أيام} many {ينتهي خلال {count} يوماً} other {ينتهي خلال {count} يوم}}"
     },
     "courseDetails": {
       "backToCourses": "العودة إلى الدورات",
@@ -4022,6 +4025,23 @@
         "confirm": "ابدأ المحاولة",
         "cancel": "إلغاء"
       }
+    },
+    "pendingPayment": {
+      "title": "{count, plural, one {طلبك في انتظار الدفع} two {طلبين في انتظار الدفع} few {{count} طلبات في انتظار الدفع} many {{count} طلباً في انتظار الدفع} other {{count} طلب في انتظار الدفع}}",
+      "hint": "أكمل الدفع لتبدأ المذاكرة",
+      "pay": "أكمل الدفع",
+      "viewOrders": "عرض الطلبات",
+      "waiting": "في انتظار الدفع",
+      "moreCourses": "{count, plural, one {+ دورة أخرى} two {+ دورتين} few {+ {count} دورات} many {+ {count} دورة} other {+ {count} دورة}}"
+    },
+    "continueLearning": {
+      "title": "تابع من حيث توقفت",
+      "titleNew": "ابدأ دورتك الجديدة",
+      "continue": "متابعة",
+      "start": "ابدأ الآن",
+      "progress": "نسبة الإنجاز",
+      "titleDone": "ارجع لدورتك",
+      "open": "افتح الدورة"
     }
   },
   "publicStudentReport": {

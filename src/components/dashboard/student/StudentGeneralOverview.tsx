@@ -5,10 +5,10 @@ import { useMyCourses } from "@/hooks/use-my-courses";
 import { useStudentExams, useStudentGeneralExams } from "@/hooks/use-student-exams";
 import { useStudentWebsiteWallet } from "@/hooks/use-student-wallet";
 import { cn } from "@/lib/utils";
-import { BookOpen, FileCheck2, TrendingUp, Wallet } from "lucide-react";
-import Link from "next/link";
+import { BookOpen, ChevronRight, FileCheck2, TrendingUp, Wallet } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import type * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 interface StudentGeneralOverviewProps {
   generalPerformance?: number;
@@ -28,8 +28,7 @@ export function StudentGeneralOverview({
   wrongQuestions: propWrongQuestions,
 }: StudentGeneralOverviewProps) {
   const t = useTranslations("studentDashboard.overview");
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const tCommon = useTranslations("common");
 
   // 1. Fetch Enrolled Courses from live API
   const { data: myCoursesData, isLoading: isLoadingCourses } = useMyCourses();
@@ -42,7 +41,13 @@ export function StudentGeneralOverview({
   const liveWalletBalance = walletData?.balance !== undefined ? Number(walletData.balance) : 0;
   const displayedWalletBalance =
     propWalletBalance !== undefined ? propWalletBalance : liveWalletBalance;
-  const currency = walletData?.currency_code || (isAr ? t("currency") : "EGP");
+  const currencyCode = walletData?.currency_code || "EGP";
+  const currency =
+    currencyCode === "EGP"
+      ? tCommon("egp")
+      : currencyCode === "SAR"
+        ? tCommon("sar")
+        : currencyCode;
 
   // 3. Fetch Completed Exams from live API (both course-specific and general platform exams)
   const { data: courseExamsData, isLoading: isLoadingCourseExams } = useStudentExams({
@@ -195,7 +200,7 @@ export function StudentGeneralOverview({
         </div>
 
         {/* Compact tiles */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-1">
           <StatTile
             label={t("coursesEnrolled")}
             icon={<BookOpen className="size-5" />}
@@ -215,9 +220,13 @@ export function StudentGeneralOverview({
             label={t("walletBalance")}
             icon={<Wallet className="size-5" />}
             chipClass="bg-emerald-500/15 text-emerald-600"
-            tileClass="border-emerald-500/20 bg-linear-to-br from-emerald-500/10 via-card to-card"
+            // Phones: a row to itself, so a long balance always fits.
+            tileClass="max-sm:col-span-2 max-sm:flex-row max-sm:items-center border-emerald-500/20 bg-linear-to-br from-emerald-500/10 via-card to-card"
             loading={isLoadingWallet}
-            value={displayedWalletBalance.toLocaleString("en-US")}
+            value={displayedWalletBalance.toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
             unit={currency}
           />
         </div>
@@ -263,13 +272,16 @@ function StatTile({
         {loading ? (
           <Skeleton className="h-7 w-12" />
         ) : (
-          <p className="flex items-baseline gap-1 text-2xl font-black leading-tight text-foreground">
-            {unit && <span className="text-[11px] font-semibold text-emerald-600">{unit}</span>}
+          <p className="flex flex-wrap items-baseline gap-x-1.5 text-2xl font-black leading-tight text-foreground">
             {value}
+            {unit && <span className="text-xs font-semibold text-emerald-600">{unit}</span>}
           </p>
         )}
         <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{label}</p>
       </div>
+      {href && (
+        <ChevronRight className="ms-auto size-5 shrink-0 text-muted-foreground sm:max-md:hidden rtl:rotate-180" />
+      )}
     </>
   );
   return href ? (

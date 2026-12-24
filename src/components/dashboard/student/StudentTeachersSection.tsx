@@ -85,7 +85,7 @@ export function StudentTeachersSection() {
   const NextIcon = isRtl ? ChevronLeft : ChevronRight;
 
   return (
-    <section className="space-y-4 w-full">
+    <section className="space-y-4 max-sm:space-y-3 w-full">
       {/* Header with Title and Carousel Controls */}
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -176,11 +176,12 @@ export function StudentTeachersSection() {
                     href={`/student-dashboard/teachers/${teacher.id}`}
                     className={cn(
                       "w-44 sm:w-52 shrink-0 snap-start flex flex-col items-center text-center",
-                      // Tablets / small laptops: share the row (176–256px each), centred when few.
-                      "sm:max-xl:w-auto sm:max-xl:min-w-44 sm:max-xl:max-w-64 sm:max-xl:flex-1 sm:max-xl:first:ms-auto sm:max-xl:last:me-auto",
-                      // Laptops/desktops: up to 5 (6 on wide screens) share the row; one or two stay centred
-                      // at a third of the row; more than that scroll.
-                      "xl:w-auto xl:min-w-[calc((100%-5rem)/5)] xl:max-w-[calc((100%-2.5rem)/3)] xl:flex-1 xl:first:ms-auto xl:last:me-auto 2xl:min-w-[calc((100%-6.25rem)/6)]",
+                      // Tablets / small laptops: share the row, at least 176px each.
+                      "sm:w-auto sm:flex-1 sm:max-xl:min-w-44",
+                      // Laptops/desktops: up to 5 (6 on wide screens) share the row; more than that scroll.
+                      "xl:min-w-[calc((100%-5rem)/5)] 2xl:min-w-[calc((100%-6.25rem)/6)]",
+                      // One teacher keeps a card's width and starts under the title, like the courses.
+                      "sm:only:max-w-[calc((100%-1.25rem)/2)] xl:only:max-w-[calc((100%-2.5rem)/3)]",
                       "p-5 rounded-2xl bg-card border border-border/70 shadow-2xs",
                       "transition-all duration-200 hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5",
                       "group cursor-pointer select-none",

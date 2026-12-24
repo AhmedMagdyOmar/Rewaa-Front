@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { saveLastLesson } from "@/lib/last-lesson";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStudentCourseContent } from "@/hooks/use-student-course-content";
 import { useStudentCourseDetail } from "@/hooks/use-student-course-detail";
@@ -149,6 +151,14 @@ export function StudentCourseDetailClient({ courseId }: StudentCourseDetailClien
     const target = flatLessons.find((l) => l.id === id);
     if (target && !target.is_locked) setSelectedLessonId(target.id);
   }, [isCurrentlyActive, flatLessons]);
+
+  // Remembered for the home page's "continue where you left off".
+  const userId = useAuthStore((s) => s.user?.id);
+  React.useEffect(() => {
+    if (selectedLessonId && isCurrentlyActive) {
+      saveLastLesson(userId, { courseId: Number(courseId), lessonId: selectedLessonId });
+    }
+  }, [userId, courseId, selectedLessonId, isCurrentlyActive]);
 
   const currentLessonIndex = flatLessons.findIndex((l) => l.id === selectedLessonId);
   const hasPreviousLesson = currentLessonIndex > 0;

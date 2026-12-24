@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "@/i18n/routing";
 import { useIsSupportWhatsAppHidden } from "@/lib/support-whatsapp-visibility";
 import { cn } from "@/lib/utils";
 import { ChevronsDown, ChevronsUp } from "lucide-react";
@@ -15,15 +16,25 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+interface ScrollJumpButtonsProps {
+  besideWhatsApp?: boolean;
+}
+
 /**
  * Floating "to the top" / "to the end" control for long pages, in the bottom corner next to the
  * WhatsApp bubble: one pill with the two jumps and, between them, how much of the page is read.
  * The way down shows after a little scrolling, the way up once the start is well out of sight; at
  * the very end only the way up is left. Pages shorter than about a screen and a half never show it.
  *
- * Phones and tablets show one jump at a time, the one matching the scroll direction.
+ * Phones and tablets show one jump at a time, the one matching the scroll direction. The student
+ * home goes without it.
  */
-export function ScrollJumpButtons({ besideWhatsApp = false }: { besideWhatsApp?: boolean }) {
+export function ScrollJumpButtons(props: ScrollJumpButtonsProps) {
+  const pathname = usePathname();
+  return pathname === "/student-dashboard" ? null : <JumpPill {...props} />;
+}
+
+function JumpPill({ besideWhatsApp = false }: ScrollJumpButtonsProps) {
   const t = useTranslations("scrollJump");
   const whatsAppHidden = useIsSupportWhatsAppHidden();
   const percentRef = React.useRef<HTMLSpanElement>(null);

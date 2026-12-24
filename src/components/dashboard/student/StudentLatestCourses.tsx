@@ -8,13 +8,31 @@ import { Link } from "@/i18n/routing";
 import type { AvailableCourse } from "@/types/api-contracts";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+/**
+ * The part of the row a courses section takes on laptops, the rest being the other section's.
+ * "half" (a single course in each) already applies from tablets up.
+ */
+export type CourseRowShare = "full" | "half" | "third" | "twoThirds";
+
+export const courseRowShareClass: Record<CourseRowShare, string> = {
+  full: "",
+  half: "sm:w-[calc((100%-1.25rem)/2)] sm:shrink-0",
+  third: "xl:w-[calc((100%-2.5rem)/3)] xl:shrink-0",
+  twoThirds: "xl:w-[calc((200%-1.25rem)/3)] xl:shrink-0",
+};
 
 interface StudentLatestCoursesProps {
   courses?: AvailableCourse[];
+  share?: CourseRowShare;
 }
 
-export function StudentLatestCourses({ courses: propCourses }: StudentLatestCoursesProps) {
+export function StudentLatestCourses({
+  courses: propCourses,
+  share = "full",
+}: StudentLatestCoursesProps) {
   const locale = useLocale();
   const t = useTranslations("studentDashboard.latestCourses");
   const isRtl = locale === "ar";
@@ -60,7 +78,7 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
     checkScroll();
     window.addEventListener("resize", checkScroll);
     return () => window.removeEventListener("resize", checkScroll);
-  }, [checkScroll, latestCourses.length]);
+  }, [checkScroll, latestCourses.length, share]);
 
   const handleScroll = (direction: "start" | "end") => {
     const el = scrollContainerRef.current;
@@ -105,20 +123,28 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
   }
 
   return (
-    <section className="space-y-4 w-full">
+    <section className={cn("flex w-full min-w-0 flex-col gap-4", courseRowShareClass[share])}>
       {/* Header with Title, Navigation Controls, and View All */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          <h2
+            className={cn(
+              "text-xl sm:text-2xl font-bold tracking-tight text-foreground",
+              share !== "full" && "xl:max-2xl:text-xl xl:whitespace-nowrap",
+            )}
+          >
             {t("title")}
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Carousel Arrows */}
-          {/* Laptops/desktops: no arrows when every course already fits the row. */}
+          {/* No arrows when every course already fits the row. */}
           <div
-            className={`hidden sm:flex items-center gap-1.5 ${canScrollStart || canScrollEnd ? "" : "xl:hidden"}`}
+            className={cn(
+              "hidden items-center gap-1.5",
+              (canScrollStart || canScrollEnd) && "sm:flex",
+            )}
           >
             <Button
               variant="outline"
@@ -161,13 +187,28 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
         ref={scrollContainerRef}
         onScroll={checkScroll}
         dir={isRtl ? "rtl" : "ltr"}
-        className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none -mx-1 px-1 xl:scroll-px-1"
+        className={cn(
+          "flex gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none -mx-1 px-1 xl:scroll-px-1",
+          share !== "full" && "flex-1",
+        )}
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {latestCourses.map((course) => (
           <div
             key={course.id}
-            className="w-70 sm:w-[320px] shrink-0 snap-start flex flex-col xl:w-[calc((100%-2.5rem)/3)] 2xl:w-[calc((100%-3.75rem)/4)]"
+            className={cn(
+              "w-70 sm:w-[320px] shrink-0 snap-start flex flex-col max-sm:only:w-full",
+              // Two courses share the row, so that no empty third column is left beside them.
+              share === "full" &&
+                (latestCourses.length === 2
+                  ? "sm:w-[calc((100%-1.25rem)/2)]"
+                  : "xl:w-[calc((100%-2.5rem)/3)]"),
+              // Three courses fill three columns; four and more go four in a row on wide screens.
+              share === "full" && latestCourses.length > 3 && "2xl:w-[calc((100%-3.75rem)/4)]",
+              share === "twoThirds" && "xl:w-[calc((100%-1.25rem)/2)]",
+              share === "third" && "xl:w-full",
+              share === "half" && "sm:w-full",
+            )}
           >
             <StudentAvailableCourseCard
               course={course}

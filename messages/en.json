@@ -3106,7 +3106,8 @@
       "empty": "You have not enrolled in any courses yet.",
       "finished": "Completed",
       "progressShort": "done",
-      "endsShort": "Ends {date}"
+      "endsShort": "Ends {date}",
+      "emptyHint": "Enroll in your first course and it will be here, ready to continue."
     },
     "coursesPage": {
       "title": "My Enrolled Courses",
@@ -3645,7 +3646,9 @@
       "underReview": "Under Review",
       "empty": "No new courses available at the moment.",
       "enrolled": "Enrolled",
-      "openCourse": "Open course"
+      "openCourse": "Open course",
+      "save": "Save {amount}",
+      "endsIn": "{count, plural, one {Ends within a day} other {Ends in {count} days}}"
     },
     "courseDetails": {
       "backToCourses": "Back to Courses",
@@ -4021,6 +4024,23 @@
         "confirm": "Start attempt",
         "cancel": "Not now"
       }
+    },
+    "pendingPayment": {
+      "title": "{count, plural, one {Your order is waiting for payment} other {{count} orders waiting for payment}}",
+      "hint": "Pay to start studying",
+      "pay": "Pay now",
+      "viewOrders": "View orders",
+      "waiting": "Awaiting payment",
+      "moreCourses": "{count, plural, one {+1 more course} other {+{count} more courses}}"
+    },
+    "continueLearning": {
+      "title": "Continue where you left off",
+      "titleNew": "Start your new course",
+      "continue": "Continue",
+      "start": "Start now",
+      "progress": "Progress",
+      "titleDone": "Back to your course",
+      "open": "Open course"
     }
   },
   "publicStudentReport": {

@@ -39,8 +39,8 @@ export function StudentHeroProfile({ studentName: initialStudentName }: StudentH
 
   return (
     <>
-      <section className="relative w-full overflow-hidden rounded-xl bg-primary text-primary-foreground p-4 sm:p-5 lg:p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="relative w-full overflow-hidden rounded-xl bg-primary text-primary-foreground px-4 py-3.5 sm:p-5 lg:p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
           {/* Right / Start (in RTL): Profile Picture + Welcome Info */}
           <div className="flex items-center gap-3.5 sm:gap-4">
             {/* Student Profile Picture / Placeholder */}
@@ -82,7 +82,7 @@ export function StudentHeroProfile({ studentName: initialStudentName }: StudentH
               type="button"
               variant="secondary"
               onClick={() => setIsRedeemOpen(true)}
-              className="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/25 shadow-sm font-bold rounded-xl h-10 sm:h-11 px-4 sm:px-5 gap-2 transition-all cursor-pointer"
+              className="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/25 shadow-sm font-bold rounded-xl h-9 sm:h-11 px-4 sm:px-5 gap-2 transition-all cursor-pointer"
             >
               <KeyRound className="size-4 shrink-0 text-white" />
               <span>{t("activateCode")}</span>
