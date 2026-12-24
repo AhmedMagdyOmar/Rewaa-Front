@@ -173,9 +173,9 @@ export function ExamIndexPanel({
   return (
     <div className="space-y-4">
       {/* Summary */}
-      <div className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-3.5">
+      <div className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-3.5 lg:max-xl:flex-col lg:max-xl:gap-3">
         <ProgressRing percent={percent} label={t("index.done")} />
-        <div className="grid flex-1 grid-cols-3 gap-2 text-center">
+        <div className="grid flex-1 grid-cols-3 gap-2 text-center lg:max-xl:w-full">
           <div className="rounded-xl bg-primary/10 px-1 py-2 text-primary">
             <div className="text-lg leading-tight font-extrabold tabular-nums">{answered}</div>
             <div className="text-[11px] font-medium">{t("index.answered")}</div>
@@ -203,7 +203,7 @@ export function ExamIndexPanel({
             aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
             className={cn(
-              "flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors",
+              "flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors lg:max-xl:gap-1 lg:max-xl:whitespace-nowrap lg:max-xl:text-[11px]",
               filter === f.key
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
@@ -229,7 +229,7 @@ export function ExamIndexPanel({
           {filter === "unanswered" ? t("index.noneUnanswered") : t("index.noneFlagged")}
         </p>
       ) : (
-        <div className="grid grid-cols-6 gap-2 sm:grid-cols-8 lg:grid-cols-6">
+        <div className="grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-6">
           {items.map((item, idx) => {
             const dimmed = !matches(item);
             return (

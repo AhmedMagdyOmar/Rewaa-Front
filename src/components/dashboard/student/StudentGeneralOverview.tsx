@@ -118,7 +118,8 @@ export function StudentGeneralOverview({
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {/* From tablets (md) up: level card beside a column of tiles. */}
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {/* General level: blue gradient card with the answered-questions breakdown */}
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary via-primary to-primary-variant p-5 text-white shadow-lg shadow-primary/25 sm:p-6">
           <div
@@ -194,7 +195,7 @@ export function StudentGeneralOverview({
         </div>
 
         {/* Compact tiles */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-1">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 md:grid-cols-1">
           <StatTile
             label={t("coursesEnrolled")}
             icon={<BookOpen className="size-5" />}
@@ -247,7 +248,7 @@ function StatTile({
   tileClass,
 }: StatTileProps) {
   const cls = cn(
-    "flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-sm transition-colors sm:p-4 lg:flex-row lg:items-center lg:gap-4",
+    "flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-sm transition-colors sm:p-4 md:flex-row md:items-center md:gap-4",
     href && "hover:border-emerald-500/50",
     tileClass,
   );
@@ -258,7 +259,7 @@ function StatTile({
       >
         {icon}
       </div>
-      <div className="min-w-0 space-y-0.5 lg:flex-1">
+      <div className="min-w-0 space-y-0.5 md:flex-1">
         {loading ? (
           <Skeleton className="h-7 w-12" />
         ) : (

@@ -65,11 +65,11 @@ export function InstallInstructions({ mode = "auto" }: { mode?: "auto" | "all" }
   if (mode === "all") {
     return (
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="space-y-3 rounded-xl border p-4">
+        <section className="space-y-3 rounded-xl border p-4 xl:space-y-4 xl:bg-card xl:p-6 xl:shadow-xs">
           <h2 className="font-bold">{t("androidTitle")}</h2>
           <AndroidActions />
         </section>
-        <section className="space-y-3 rounded-xl border p-4">
+        <section className="space-y-3 rounded-xl border p-4 xl:space-y-4 xl:bg-card xl:p-6 xl:shadow-xs">
           <h2 className="font-bold">{t("iphoneTitle")}</h2>
           <IosSteps />
         </section>

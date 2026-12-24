@@ -285,9 +285,9 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
   return (
     <div className="space-y-6 pb-12 max-sm:space-y-5 max-sm:pb-4">
       {/* ── 1. HEADER ROW ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         {/* Left: Back button + Title & Subtitle */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 xl:min-w-0">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
             <Link href={`/${locale}/dashboard/exams`}>
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -305,7 +305,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </div>
 
         {/* Right: Last Updated Info + Refresh Button + Edit Exam Button */}
-        <div className="flex items-center gap-4 flex-wrap self-start md:self-auto max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:self-stretch">
+        <div className="flex items-center gap-4 flex-wrap self-start xl:self-auto xl:flex-nowrap xl:shrink-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:self-stretch sm:max-xl:ps-12">
           <div className="flex items-center gap-2 text-xs text-muted-foreground max-sm:col-span-2">
             <span>{tStats("lastUpdatedAt")}</span>
             <span className="font-semibold text-foreground">{timeAgoText}</span>
@@ -350,9 +350,9 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
       </div>
 
       {/* ── 2. 5 KEY STAT CARDS ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 max-sm:gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-4 max-sm:gap-3">
         {/* Stat 1: Total Students */}
-        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80">
+        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 sm:max-xl:col-span-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {tKpi("numberOfStudents")}
@@ -373,7 +373,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </DashboardCard>
 
         {/* Stat 2: Average Percentage */}
-        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80">
+        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 sm:max-xl:col-span-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {tKpi("averagePercentage")}
@@ -392,7 +392,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </DashboardCard>
 
         {/* Stat 3: Pass Rate */}
-        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80">
+        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 sm:max-xl:col-span-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">{tKpi("passRate")}</span>
             <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600">
@@ -408,7 +408,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </DashboardCard>
 
         {/* Stat 4: Highest Percentage */}
-        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80">
+        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 sm:max-xl:col-span-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {tKpi("highestPercentage")}
@@ -426,7 +426,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </DashboardCard>
 
         {/* Stat 5: Lowest Percentage */}
-        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 max-lg:col-span-2">
+        <DashboardCard className="p-4 gap-2 relative overflow-hidden bg-card border-border/80 max-sm:col-span-2 sm:max-xl:col-span-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {tKpi("lowestPercentage")}
@@ -445,9 +445,9 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
       </div>
 
       {/* ── 3. 2-COLUMN SECTION (2/3 & 1/3) ────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 max-sm:gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-10 gap-6 max-sm:gap-4">
         {/* Left Column (2/3 width = 8 cols): Horizontal Bar Chart */}
-        <DashboardCard className="lg:col-span-6 p-6 space-y-4 max-sm:p-4">
+        <DashboardCard className="xl:col-span-6 p-6 space-y-4 max-sm:p-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -572,7 +572,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         </DashboardCard>
 
         {/* Right Column (1/3 width = 4 cols): Analysis by difficulty */}
-        <DashboardCard className="lg:col-span-4 p-6 space-y-4 max-sm:p-4">
+        <DashboardCard className="xl:col-span-4 p-6 space-y-4 max-sm:p-4">
           <div className="flex items-center gap-2 border-b border-border/60 pb-3">
             <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
               <Sliders className="size-4" />
@@ -583,7 +583,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 justify-center py-2 flex-1">
+          <div className="flex flex-col gap-3 justify-center py-2 flex-1 md:max-xl:grid md:max-xl:grid-cols-3">
             {stats.difficultyStats.map((item) => {
               const config = difficultyConfig[item.difficulty];
               return (
@@ -628,7 +628,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         {/* Filter Toolbar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border/60 shadow-2xs">
           {/* Search Box & Status Tabs */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 flex-1">
             {/* Search Input */}
             <div className="relative flex-1 min-w-56 max-sm:min-w-0">
               <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -645,7 +645,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </div>
 
             {/* Status Tabs */}
-            <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto max-sm:self-stretch max-sm:*:flex-1 max-sm:*:px-1.5">
+            <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto sm:*:whitespace-nowrap max-sm:self-stretch max-sm:*:flex-1 max-sm:*:px-1.5">
               <button
                 onClick={() => {
                   setResultFilter("all");
@@ -730,7 +730,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
         {/* Results Table */}
         <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm lg:max-xl:[&_td]:px-2.5 lg:max-xl:[&_th]:px-2.5 lg:max-xl:[&_th]:whitespace-normal">
               <thead>
                 <tr className="border-b border-border/60 bg-muted/40 text-xs font-semibold text-muted-foreground">
                   <th className="px-4 py-3 text-start whitespace-nowrap">
@@ -798,7 +798,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                         </td>
 
                         {/* 2. Phone Number */}
-                        <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-lg:font-sans">
+                        <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-xl:font-sans">
                           <PhoneLink phone={result.phoneNumber} className="hover:text-emerald-600">
                             {result.phoneNumber}
                           </PhoneLink>

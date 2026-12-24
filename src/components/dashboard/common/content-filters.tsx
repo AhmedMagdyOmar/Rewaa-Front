@@ -96,7 +96,7 @@ export function ContentFilters<TTab extends string = string, TSort extends strin
         />
 
         {/* Tab Selector */}
-        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto max-lg:empty:hidden max-sm:w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto empty:hidden max-sm:w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
             <button
               key={tab.value}

@@ -8,7 +8,7 @@ import { Link } from "@/i18n/routing";
 import type { AvailableCourse } from "@/types/api-contracts";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface StudentLatestCoursesProps {
   courses?: AvailableCourse[];
@@ -55,6 +55,13 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
     }
   }, [isRtl]);
 
+  // Set the arrows from the start (not only after the first scroll) and when the width changes.
+  useEffect(() => {
+    checkScroll();
+    window.addEventListener("resize", checkScroll);
+    return () => window.removeEventListener("resize", checkScroll);
+  }, [checkScroll, latestCourses.length]);
+
   const handleScroll = (direction: "start" | "end") => {
     const el = scrollContainerRef.current;
     if (!el) return;
@@ -79,7 +86,10 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
         </div>
         <div className="flex gap-4 overflow-hidden pb-4 pt-1">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="w-70 sm:w-[320px] shrink-0">
+            <div
+              key={idx}
+              className="w-70 sm:w-[320px] shrink-0 xl:w-[calc((100%-2.5rem)/3)] 2xl:w-[calc((100%-3.75rem)/4)]"
+            >
               <Skeleton className="aspect-16/10 w-full rounded-2xl mb-3" />
               <Skeleton className="h-5 w-3/4 mb-2" />
               <Skeleton className="h-4 w-1/2" />
@@ -106,7 +116,10 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
 
         <div className="flex items-center gap-2">
           {/* Carousel Arrows */}
-          <div className="hidden sm:flex items-center gap-1.5">
+          {/* Laptops/desktops: no arrows when every course already fits the row. */}
+          <div
+            className={`hidden sm:flex items-center gap-1.5 ${canScrollStart || canScrollEnd ? "" : "xl:hidden"}`}
+          >
             <Button
               variant="outline"
               size="icon"
@@ -148,11 +161,14 @@ export function StudentLatestCourses({ courses: propCourses }: StudentLatestCour
         ref={scrollContainerRef}
         onScroll={checkScroll}
         dir={isRtl ? "rtl" : "ltr"}
-        className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none -mx-1 px-1"
+        className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none -mx-1 px-1 xl:scroll-px-1"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {latestCourses.map((course) => (
-          <div key={course.id} className="w-70 sm:w-[320px] shrink-0 snap-start flex flex-col">
+          <div
+            key={course.id}
+            className="w-70 sm:w-[320px] shrink-0 snap-start flex flex-col xl:w-[calc((100%-2.5rem)/3)] 2xl:w-[calc((100%-3.75rem)/4)]"
+          >
             <StudentAvailableCourseCard
               course={course}
               enrollHref={`/student-dashboard/courses/${course.id}`}

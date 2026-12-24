@@ -131,103 +131,110 @@ export function StudentCourseMainView({
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
-        <ImagePreview images={{ src: course.cover_image || "", alt: title }}>
-          <div className="relative aspect-video w-full bg-muted">
-            {course.cover_image ? (
-              <Image
-                src={course.cover_image}
-                alt={title}
-                fill
-                priority
-                className="object-cover"
-                sizes="100vw"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary to-primary-variant text-white">
-                <BookOpen className="size-10" />
-              </div>
-            )}
-          </div>
-        </ImagePreview>
-
-        <div className="space-y-4 p-4">
-          <div className="space-y-2">
-            {(subjectName || stageName) && (
-              <div className="flex flex-wrap gap-1.5">
-                {subjectName && (
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                    {subjectName}
-                  </span>
-                )}
-                {stageName && (
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-foreground/75">
-                    {stageName}
-                  </span>
-                )}
-              </div>
-            )}
-            <h2 dir="auto" className="text-lg leading-snug font-extrabold">
-              {title}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <User className="size-4.5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-bold">{instructorName || "—"}</div>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Calendar className="size-3.5 shrink-0" />
-                <span className="truncate">
-                  {accessEndDate
-                    ? t("mobile.accessUntil", { date: expiryShort })
-                    : t("overview.unlimitedAccess")}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {content?.progress && (
-            <div className="space-y-2 rounded-2xl bg-muted/50 p-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-foreground/80">
-                  {t("mobile.lessonsDone", {
-                    done: content.progress.completed_lessons,
-                    total: content.progress.total_lessons,
-                  })}
-                </span>
-                <span className="text-sm font-extrabold text-primary tabular-nums">
-                  {progress}%
-                </span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-primary/15">
-                <div
-                  className="h-full rounded-full bg-primary transition-all"
-                  style={{ width: `${progress}%` }}
+        {/* Tablets: cover beside the title/teacher, then progress and the action in one row. */}
+        <div className="sm:flex sm:items-center sm:gap-5 sm:p-4">
+          <ImagePreview images={{ src: course.cover_image || "", alt: title }}>
+            <div className="relative aspect-video w-full bg-muted sm:w-[42%] sm:shrink-0 sm:overflow-hidden sm:rounded-2xl">
+              {course.cover_image ? (
+                <Image
+                  src={course.cover_image}
+                  alt={title}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="100vw"
                 />
-              </div>
-            </div>
-          )}
-
-          {firstLessonId && (
-            <div className="space-y-2">
-              <Button
-                type="button"
-                onClick={() => onSelectLesson(firstLessonId)}
-                className="h-12 w-full gap-2 rounded-2xl text-base font-bold shadow-md shadow-primary/25"
-              >
-                <Play className="size-4 fill-current rtl:rotate-180" />
-                {hasStarted ? t("overview.continueLearning") : t("overview.startFirstLesson")}
-              </Button>
-              {hasStarted && nextLessonTitle && (
-                <p dir="auto" className="truncate text-center text-xs text-muted-foreground">
-                  {t("mobile.nextLesson", { title: nextLessonTitle })}
-                </p>
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary to-primary-variant text-white">
+                  <BookOpen className="size-10" />
+                </div>
               )}
             </div>
-          )}
+          </ImagePreview>
+
+          <div className="space-y-4 p-4 sm:min-w-0 sm:flex-1 sm:p-0">
+            <div className="space-y-2">
+              {(subjectName || stageName) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {subjectName && (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                      {subjectName}
+                    </span>
+                  )}
+                  {stageName && (
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-foreground/75">
+                      {stageName}
+                    </span>
+                  )}
+                </div>
+              )}
+              <h2 dir="auto" className="text-lg leading-snug font-extrabold md:text-xl">
+                {title}
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <User className="size-4.5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-bold">{instructorName || "—"}</div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Calendar className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    {accessEndDate
+                      ? t("mobile.accessUntil", { date: expiryShort })
+                      : t("overview.unlimitedAccess")}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {(content?.progress || firstLessonId) && (
+          <div className="space-y-4 px-4 pb-4 sm:flex sm:items-center sm:gap-4 sm:space-y-0">
+            {content?.progress && (
+              <div className="space-y-2 rounded-2xl bg-muted/50 p-3 sm:flex-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-foreground/80">
+                    {t("mobile.lessonsDone", {
+                      done: content.progress.completed_lessons,
+                      total: content.progress.total_lessons,
+                    })}
+                  </span>
+                  <span className="text-sm font-extrabold text-primary tabular-nums">
+                    {progress}%
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-primary/15">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {firstLessonId && (
+              <div className="space-y-2 sm:w-64 sm:shrink-0 sm:space-y-1.5">
+                <Button
+                  type="button"
+                  onClick={() => onSelectLesson(firstLessonId)}
+                  className="h-12 w-full gap-2 rounded-2xl text-base font-bold shadow-md shadow-primary/25"
+                >
+                  <Play className="size-4 fill-current rtl:rotate-180" />
+                  {hasStarted ? t("overview.continueLearning") : t("overview.startFirstLesson")}
+                </Button>
+                {hasStarted && nextLessonTitle && (
+                  <p dir="auto" className="truncate text-center text-xs text-muted-foreground">
+                    {t("mobile.nextLesson", { title: nextLessonTitle })}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

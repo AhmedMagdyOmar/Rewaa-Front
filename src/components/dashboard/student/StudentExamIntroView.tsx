@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RichText } from "@/components/ui/rich-text";
 import { Link } from "@/i18n/routing";
 import type { BackendStudentExam } from "@/types/api-contracts";
 import {
@@ -9,11 +10,14 @@ import {
   ArrowLeft,
   Award,
   BookOpen,
+  Calendar,
   CheckCircle2,
   Clock,
   FileCheck2,
   FileQuestion,
+  Info,
   Loader2,
+  Lock,
   Play,
   RotateCcw,
   Sparkles,
@@ -37,6 +41,7 @@ export function StudentExamIntroView({
   const t = useTranslations("studentDashboard.examTakingPage.intro");
   const tGlobal = useTranslations("studentDashboard.examResultPage");
   const tExams = useTranslations("exams");
+  const tDetails = useTranslations("studentDashboard.examDetailsPage");
 
   const getLocalizedString = (field?: Record<string, string> | null) => {
     if (!field) return "";
@@ -46,7 +51,8 @@ export function StudentExamIntroView({
   const titleStr = getLocalizedString(exam.title);
   const stageStr = getLocalizedString(exam.educational_stage?.name);
   const subjectStr = getLocalizedString(exam.subject?.name);
-  const courseTitleStr = getLocalizedString(exam.course?.title);
+  const courseTitleStr =
+    getLocalizedString(exam.course?.title) || getLocalizedString(exam.access?.course?.title);
   const teacherName = exam.instructor?.full_name;
 
   const formatCategory = (cat?: string | null, catLabel?: string | null) => {
@@ -71,8 +77,63 @@ export function StudentExamIntroView({
   const canStart = exam.can_start !== false && !isAttemptsExhausted;
   const maxAttemptsText = t("maxAttemptsAllowedText", { count: maxAttempts });
 
+  // Why the exam can't be started (the same explanation the phone details screen gives) and,
+  // when there is one, the way forward: the course to enroll in or the lesson to finish.
+  const access = exam.scope === "general" ? null : exam.access;
+  const isLocked = access?.state === "locked";
+  const isNotEnrolled = access?.state === "not_enrolled";
+  const courseId = exam.course?.id ?? access?.course?.id ?? null;
+  const courseHref = courseId ? `/student-dashboard/courses/${courseId}` : null;
+  const lessonHref =
+    courseHref && access?.lesson_id ? `${courseHref}?lesson=${access.lesson_id}` : courseHref;
+  let blockNotice: { title: string; desc: string } | null = null;
+  if (isLocked) {
+    blockNotice = {
+      title: tDetails("lock.lockedTitle"),
+      desc: tDetails(
+        `lock.reason.${access?.lock_reason ?? "default"}` as Parameters<typeof tDetails>[0],
+      ),
+    };
+  } else if (isNotEnrolled) {
+    blockNotice = {
+      title: tDetails("lock.notEnrolledTitle"),
+      desc: tDetails("lock.notEnrolledDesc"),
+    };
+  } else if (!isAttemptsExhausted && exam.start_block_reason === "exam_ended") {
+    blockNotice = { title: tDetails("lock.endedTitle"), desc: tDetails("lock.endedDesc") };
+  } else if (!isAttemptsExhausted && exam.start_block_reason === "no_questions") {
+    blockNotice = {
+      title: tDetails("lock.noQuestionsTitle"),
+      desc: tDetails("lock.noQuestionsDesc"),
+    };
+  }
+  const gateLink =
+    isNotEnrolled && courseHref
+      ? { href: courseHref, label: tDetails("actions.enroll"), Icon: BookOpen, iconClass: "" }
+      : isLocked && lessonHref
+        ? {
+            href: lessonHref,
+            label: access?.lesson_id
+              ? tDetails("actions.goToLesson")
+              : tDetails("actions.openCourse"),
+            Icon: Play,
+            iconClass: "fill-current rtl:rotate-180",
+          }
+        : null;
+  const GateIcon = gateLink?.Icon;
+  const description = getLocalizedString(exam.description).trim();
+  const endsAt = exam.ends_at ? new Date(exam.ends_at) : null;
+  const endsAtText =
+    endsAt && !isNaN(endsAt.getTime())
+      ? endsAt.toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+      : "";
+
   return (
-    <div className="space-y-6 pb-12 w-full max-w-5xl mx-auto">
+    <div className="space-y-6 pb-12 w-full max-w-5xl mx-auto xl:max-w-none">
       <div className="space-y-6">
         {/* ── 1. Top Header with Standard Round Back Button ──────────────────── */}
         <div className="flex items-center justify-between gap-4">
@@ -127,7 +188,18 @@ export function StudentExamIntroView({
               <p className="text-xs sm:text-sm text-muted-foreground">{t("subtitle")}</p>
             </div>
 
-            {isAttemptsExhausted ? (
+            {gateLink && GateIcon ? (
+              <Button
+                asChild
+                size="lg"
+                className="rounded-xl font-bold gap-2 text-sm sm:text-base h-12 px-6 bg-primary hover:bg-primary/90 text-white shadow-md self-start sm:self-auto cursor-pointer max-sm:w-full"
+              >
+                <Link href={gateLink.href}>
+                  <GateIcon className={`size-4 ${gateLink.iconClass}`} />
+                  <span>{gateLink.label}</span>
+                </Link>
+              </Button>
+            ) : isAttemptsExhausted ? (
               exam.adopted_result ? (
                 <Button
                   asChild
@@ -170,6 +242,19 @@ export function StudentExamIntroView({
             )}
           </div>
 
+          {/* Why the exam can't be started yet */}
+          {blockNotice && (
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                <Lock className="size-4" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-bold text-foreground">{blockNotice.title}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{blockNotice.desc}</p>
+              </div>
+            </div>
+          )}
+
           {/* Banner for exhausted attempts */}
           {isAttemptsExhausted && (
             <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive flex items-start gap-3">
@@ -189,7 +274,20 @@ export function StudentExamIntroView({
         {/* ── 3. Grid: Details & Guidelines ─────────────────────────────────── */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start max-sm:gap-5">
           {/* Left: Important Guidelines (7 Cols) */}
-          <div className="md:col-span-7 space-y-4">
+          <div className="md:col-span-7 space-y-4 xl:space-y-6">
+            {description && (
+              <DashboardCard className="p-6 space-y-4">
+                <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
+                  <Info className="size-4 text-primary" />
+                  <span>{tDetails("about")}</span>
+                </h3>
+                <RichText
+                  content={description}
+                  className="max-w-full text-sm leading-relaxed text-muted-foreground"
+                />
+              </DashboardCard>
+            )}
+
             <DashboardCard className="p-6 space-y-4 max-sm:p-4">
               <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
                 <AlertCircle className="size-4 text-amber-600" />
@@ -216,6 +314,15 @@ export function StudentExamIntroView({
                   <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">{t("guidelineSubmission")}</p>
                 </div>
+
+                {endsAtText && (
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-muted/40 border border-border/40">
+                    <Calendar className="size-4 text-primary shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">
+                      {tDetails("availableUntil", { date: endsAtText })}
+                    </p>
+                  </div>
+                )}
               </div>
             </DashboardCard>
           </div>
@@ -284,7 +391,7 @@ export function StudentExamIntroView({
                     </span>
                     <span
                       dir="auto"
-                      className="font-semibold text-foreground truncate max-w-40 max-sm:max-w-[55%]"
+                      className="font-semibold text-foreground truncate max-w-40 max-sm:max-w-[55%] xl:max-w-64"
                     >
                       {courseTitleStr}
                     </span>
@@ -300,7 +407,17 @@ export function StudentExamIntroView({
               )}
 
               <div className="pt-2">
-                {isAttemptsExhausted ? (
+                {gateLink && GateIcon ? (
+                  <Button
+                    asChild
+                    className="w-full rounded-xl font-bold gap-2 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer"
+                  >
+                    <Link href={gateLink.href}>
+                      <GateIcon className={`size-3.5 ${gateLink.iconClass}`} />
+                      <span>{gateLink.label}</span>
+                    </Link>
+                  </Button>
+                ) : isAttemptsExhausted ? (
                   exam.adopted_result ? (
                     <Button
                       asChild

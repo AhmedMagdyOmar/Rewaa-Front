@@ -643,7 +643,7 @@ export function StudentExamTakingView({
       {/* ── 2. Main 2-Column Grid (8 Cols Active Question / 4 Cols Navigator) ─ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ── Left (8 Cols): Current Active Question ──────────────────────── */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 space-y-4 lg:max-xl:col-span-7">
           <DashboardCard className="p-6 space-y-6 max-sm:p-4 max-sm:space-y-5">
             {/* Header: Question Number, Section, Points, Flag Toggle */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4 max-sm:gap-2.5 max-sm:pb-3">
@@ -837,7 +837,7 @@ export function StudentExamTakingView({
 
             {/* ── Actions Footer Toolbar ───────────────────────────────────── */}
             {/* Phones/tablets: pinned to the bottom edge (the tab bar is hidden during an attempt). */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-border/60 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:mt-0 max-lg:flex-row max-lg:items-center max-lg:gap-2.5 max-lg:border-border/50 max-lg:bg-background/95 max-lg:px-4 max-lg:pt-2.5 max-lg:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] max-lg:shadow-[0_-8px_24px_-18px_rgb(15_23_42/0.35)] max-lg:backdrop-blur-md sm:max-lg:px-6">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-border/60 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:mt-0 max-lg:flex-row max-lg:items-center max-lg:gap-2.5 max-lg:border-border/50 max-lg:bg-background/95 max-lg:px-4 max-lg:pt-2.5 max-lg:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] max-lg:shadow-[0_-8px_24px_-18px_rgb(15_23_42/0.35)] max-lg:backdrop-blur-md min-[560px]:max-lg:px-[max(1.5rem,calc(50%-21rem))]">
               {/* Previous Button */}
               <Button
                 type="button"
@@ -845,13 +845,15 @@ export function StudentExamTakingView({
                 onClick={handlePrevious}
                 disabled={currentIndex === 0}
                 aria-label={t("actions.previous")}
-                className="rounded-xl text-xs font-semibold gap-1.5 h-9 cursor-pointer max-lg:size-12 max-lg:shrink-0 max-lg:rounded-2xl max-lg:px-0"
+                className="rounded-xl text-xs font-semibold gap-1.5 h-9 cursor-pointer max-lg:size-12 max-lg:shrink-0 max-lg:rounded-2xl max-lg:px-0 min-[560px]:max-lg:w-auto min-[560px]:max-lg:px-5 min-[560px]:max-lg:text-sm"
               >
                 <ArrowLeft className="size-3.5 rtl:rotate-180 max-lg:size-5" />
-                <span className="max-lg:sr-only">{t("actions.previous")}</span>
+                <span className="max-lg:sr-only min-[560px]:max-lg:not-sr-only">
+                  {t("actions.previous")}
+                </span>
               </Button>
 
-              <div className="flex items-center gap-2 max-lg:min-w-0 max-lg:flex-1">
+              <div className="flex items-center gap-2 max-lg:min-w-0 max-lg:flex-1 min-[560px]:max-lg:justify-end">
                 {/* Skip Question Button (desktop; on phones "Next" moves on without an answer) */}
                 <Button
                   type="button"
@@ -867,14 +869,14 @@ export function StudentExamTakingView({
                 <Button
                   type="button"
                   onClick={handleNext}
-                  className="flex-1 sm:flex-none rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer max-lg:h-12 max-lg:flex-1 max-lg:rounded-2xl max-lg:text-[15px] max-lg:shadow-md max-lg:shadow-primary/25"
+                  className="flex-1 sm:flex-none rounded-xl text-xs font-bold gap-1.5 h-9 bg-primary hover:bg-primary/90 text-white shadow-xs cursor-pointer max-lg:h-12 max-lg:flex-1 max-lg:rounded-2xl max-lg:text-[15px] max-lg:shadow-md max-lg:shadow-primary/25 min-[560px]:max-lg:min-w-56 min-[560px]:max-lg:flex-none min-[560px]:max-lg:px-6"
                 >
                   <span>
                     {currentIndex === totalQuestionsCount - 1
                       ? t("actions.finishAndReview")
                       : t("actions.next")}
                   </span>
-                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                  <ArrowRight className="size-3.5 rtl:rotate-180 min-[560px]:max-lg:size-4" />
                 </Button>
               </div>
             </div>
@@ -882,7 +884,7 @@ export function StudentExamTakingView({
         </div>
 
         {/* ── Right (4 Cols): Question index (desktop sidebar; a bottom sheet on phones) ── */}
-        <div className="lg:col-span-4 max-lg:hidden">
+        <div className="lg:col-span-4 max-lg:hidden lg:max-xl:col-span-5">
           <DashboardCard className="p-5 space-y-4 sticky top-44">
             <div className="flex items-center gap-2">
               <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">

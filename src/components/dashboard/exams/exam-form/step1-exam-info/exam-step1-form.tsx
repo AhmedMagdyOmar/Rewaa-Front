@@ -127,8 +127,8 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
 
       {/* ── 3. Exam System & Performance Settings ─────────────────────────── */}
       <FormSectionCard
-        title={tForm("sections.advanced")}
-        description={tForm("sections.advancedDesc")}
+        title={tForm("sections.rules")}
+        description={tForm("sections.rulesDesc")}
         icon={Settings}
         contentClassName="space-y-4"
       >
@@ -166,7 +166,7 @@ export function ExamStep1Form({ form, mode, locale }: ExamStep1FormProps) {
               htmlFor="passing-percentage-input"
               className="text-sm font-medium text-foreground"
             >
-              {tForm("fields.passingPercentage")} (%)
+              {tForm("fields.passingPercentage")}
             </Label>
             <Input
               id="passing-percentage-input"

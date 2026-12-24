@@ -174,7 +174,7 @@ export function StudentReportModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-3xl max-h-[88vh] p-0 flex flex-col overflow-hidden">
+      <DialogContent className="sm:max-w-3xl sm:max-lg:max-w-[min(48rem,calc(100%-3rem))] max-h-[88vh] p-0 flex flex-col overflow-hidden">
         <DialogHeader className="p-4 border-b border-border bg-muted/20">
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <FileText className="size-4 text-primary" />

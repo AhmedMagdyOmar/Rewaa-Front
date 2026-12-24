@@ -239,9 +239,9 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
   return (
     <div className="space-y-6 pb-12 max-sm:space-y-5 max-sm:pb-4">
       {/* ── 1. HEADER ROW with Standard Back Button & Quick Actions ────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         {/* Left: Standard Round Back button + Title & Status */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 xl:min-w-0">
           <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-full shrink-0">
             <Link href={`/${locale}/dashboard/exams`}>
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -268,7 +268,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
         </div>
 
         {/* Right: Refresh Button & Quick Action Links */}
-        <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:self-stretch">
+        <div className="flex items-center gap-2.5 flex-wrap self-start xl:self-auto xl:flex-nowrap xl:shrink-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:self-stretch sm:max-xl:ps-12">
           <Button
             variant="outline"
             size="sm"
@@ -365,8 +365,8 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
 
       {/* ── 3. COMPLAINTS TABLE ─────────────────────────────────────────────── */}
       <div className="bg-card border border-border/60 rounded-2xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-start">
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-xs text-start lg:max-xl:[&_td]:px-2.5 lg:max-xl:[&_th]:px-2.5">
             <thead className="bg-muted/50 border-b border-border/60">
               <tr>
                 {[
@@ -436,7 +436,7 @@ export function ExamComplaintsClient({ examId }: ExamComplaintsClientProps) {
                       className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
                     >
                       {/* 1. Complaint Title & Description preview */}
-                      <td className="px-4 py-3 min-w-64 max-w-md">
+                      <td className="px-4 py-3 min-w-64 max-w-md lg:max-xl:min-w-40">
                         <div className="space-y-1">
                           <button
                             dir="auto"

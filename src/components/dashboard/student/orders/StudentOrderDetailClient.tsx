@@ -158,7 +158,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
   if (isOrderLoading) {
     return (
-      <div className="space-y-6 w-full max-w-5xl mx-auto py-6">
+      <div className="space-y-6 w-full max-w-5xl mx-auto py-6 xl:max-w-none">
         <Skeleton className="h-8 w-48" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
@@ -275,7 +275,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
           </Link>
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-lg leading-tight font-bold">{t("title")}</h1>
+          <h1 className="text-lg leading-tight font-bold sm:text-xl">{t("title")}</h1>
           <button
             type="button"
             onClick={copyOrderNumber}
@@ -495,7 +495,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-5xl mx-auto max-lg:space-y-3 max-sm:pt-0 py-4">
+    <div className="space-y-5 sm:space-y-6 w-full max-w-5xl mx-auto max-lg:space-y-3 max-sm:pt-0 py-4 sm:max-lg:max-w-2xl xl:max-w-none">
       {mobileView}
       {/* Top Breadcrumb & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-lg:hidden">
@@ -560,7 +560,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                   <div className="min-w-0 flex-1">
                     <p
                       dir="auto"
-                      className="font-medium text-sm text-foreground truncate max-sm:line-clamp-2 max-sm:whitespace-normal"
+                      className="font-medium text-sm text-foreground truncate max-sm:line-clamp-2 max-sm:whitespace-normal lg:max-xl:line-clamp-2 lg:max-xl:whitespace-normal"
                     >
                       {resolveTranslation(item.course_title) || t("courseFallback")}
                     </p>
@@ -806,7 +806,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
               <div className="flex items-center justify-between text-base font-bold">
                 <span className="text-foreground">{t("totalAmount")}</span>
-                <span className="text-primary font-mono">
+                <span className="text-primary font-mono xl:font-sans xl:tabular-nums">
                   {Number(order.total_amount).toFixed(2)} {currency}
                 </span>
               </div>
@@ -814,7 +814,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
               {Number(order.paid_amount) > 0 && (
                 <div className="flex items-center justify-between text-xs text-emerald-600">
                   <span>{t("paidAmount")}</span>
-                  <span className="font-medium font-mono">
+                  <span className="font-medium font-mono xl:font-sans xl:tabular-nums">
                     {Number(order.paid_amount).toFixed(2)} {currency}
                   </span>
                 </div>
@@ -823,7 +823,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
               {order.status !== "paid" && (
                 <div className="flex items-center justify-between text-xs text-amber-600 pt-1 border-t border-border/40 font-semibold">
                   <span>{t("remainingBalance")}</span>
-                  <span className="font-mono text-sm">
+                  <span className="font-mono text-sm xl:font-sans xl:tabular-nums">
                     {remainingAmount.toFixed(2)} {currency}
                   </span>
                 </div>

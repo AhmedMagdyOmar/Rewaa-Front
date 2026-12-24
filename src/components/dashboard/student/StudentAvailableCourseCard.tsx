@@ -52,6 +52,8 @@ interface StudentAvailableCourseCardProps {
   hasPendingOrder?: boolean;
   /** Phones/tablets get a compact row (cover beside the text) instead of the tall card. */
   compactOnMobile?: boolean;
+  /** Tablets only (640–1023px) get the compact row; phones keep the tall card. */
+  compactOnTablet?: boolean;
 }
 
 export function StudentAvailableCourseCard({
@@ -60,6 +62,7 @@ export function StudentAvailableCourseCard({
   isEnrolled = false,
   hasPendingOrder = false,
   compactOnMobile = false,
+  compactOnTablet = false,
 }: StudentAvailableCourseCardProps) {
   const locale = useLocale();
   const enrolled = isEnrolled || Boolean(course.is_enrolled);
@@ -106,108 +109,112 @@ export function StudentAvailableCourseCard({
   const price = (value: number) => value.toLocaleString("en-US");
   const currencyLabel = isAr ? (currency === "EGP" ? tCourses("card.egp") : currency) : currency;
 
-  const compactCard = compactOnMobile ? (
-    <Link
-      href={targetHref}
-      className="flex gap-3 rounded-3xl border border-border/60 bg-card p-3 shadow-sm transition-colors active:bg-muted/40 lg:hidden"
-    >
-      <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-2xl bg-muted">
-        {showImage ? (
-          <Image
-            src={course.cover_image!}
-            alt={title || "Course cover"}
-            fill
-            unoptimized={!canOptimizeImage(course.cover_image)}
-            onError={() => setImageError(true)}
-            className="object-cover"
-            sizes="96px"
-          />
-        ) : (
-          <div className="flex h-full min-h-24 w-full items-center justify-center bg-primary/10 text-primary">
-            {renderSubjectIcon(subjectName || title, "size-7")}
-          </div>
+  const compactCard =
+    compactOnMobile || compactOnTablet ? (
+      <Link
+        href={targetHref}
+        className={cn(
+          "flex gap-3 rounded-3xl border border-border/60 bg-card p-3 shadow-sm transition-colors active:bg-muted/40 lg:hidden",
+          !compactOnMobile && "max-sm:hidden",
         )}
-        {hasActiveDiscount && (
-          <span
-            dir="ltr"
-            className="absolute top-1.5 start-1.5 rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums"
-          >
-            -{course.discount_percentage}%
-          </span>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {subjectName && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-              {subjectName}
-            </span>
-          )}
-          {stageName && (
-            <span className="truncate rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-              {stageName}
-            </span>
-          )}
-        </div>
-        <h3
-          dir="auto"
-          className="mt-1 line-clamp-2 text-[15px] leading-snug font-bold text-foreground"
-        >
-          {title}
-        </h3>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {joinIsolated([
-            instructorName,
-            course.lessons_count > 0
-              ? tCourses("card.lessonsShort", { count: course.lessons_count })
-              : null,
-          ])}
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          {enrolled ? (
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="size-3.5" />
-              {tStudent("enrolled")}
-            </span>
-          ) : isFree ? (
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-              {tCourses("card.free")}
-            </span>
+      >
+        <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-2xl bg-muted">
+          {showImage ? (
+            <Image
+              src={course.cover_image!}
+              alt={title || "Course cover"}
+              fill
+              unoptimized={!canOptimizeImage(course.cover_image)}
+              onError={() => setImageError(true)}
+              className="object-cover"
+              sizes="96px"
+            />
           ) : (
-            <span className="flex items-baseline gap-1 tabular-nums">
-              <span className="text-base font-extrabold text-foreground">
-                {price(course.final_price)}
-              </span>
-              <span className="text-[10px] font-bold text-muted-foreground">{currencyLabel}</span>
-              {hasActiveDiscount && (
-                <span className="ms-0.5 text-[11px] text-muted-foreground line-through">
-                  {price(course.base_price)}
-                </span>
-              )}
+            <div className="flex h-full min-h-24 w-full items-center justify-center bg-primary/10 text-primary">
+              {renderSubjectIcon(subjectName || title, "size-7")}
+            </div>
+          )}
+          {hasActiveDiscount && (
+            <span
+              dir="ltr"
+              className="absolute top-1.5 start-1.5 rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums"
+            >
+              -{course.discount_percentage}%
             </span>
           )}
-          <span
-            className={cn(
-              "shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold",
-              enrolled
-                ? "bg-primary/10 text-primary"
-                : isPendingOrder
-                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                  : "bg-primary text-primary-foreground shadow-sm shadow-primary/25",
-            )}
-          >
-            {enrolled
-              ? tStudent("openCourse")
-              : isPendingOrder
-                ? tStudent("underReview")
-                : course.has_unpaid_order
-                  ? tStudent("completePayment")
-                  : tStudent("enrollNow")}
-          </span>
         </div>
-      </div>
-    </Link>
-  ) : null;
+        <div className="flex min-w-0 flex-1 flex-col py-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {subjectName && (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                {subjectName}
+              </span>
+            )}
+            {stageName && (
+              <span className="truncate rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                {stageName}
+              </span>
+            )}
+          </div>
+          <h3
+            dir="auto"
+            className="mt-1 line-clamp-2 text-[15px] leading-snug font-bold text-foreground"
+          >
+            {title}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {joinIsolated([
+              instructorName,
+              course.lessons_count > 0
+                ? tCourses("card.lessonsShort", { count: course.lessons_count })
+                : null,
+            ])}
+          </p>
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+            {enrolled ? (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-3.5" />
+                {tStudent("enrolled")}
+              </span>
+            ) : isFree ? (
+              <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                {tCourses("card.free")}
+              </span>
+            ) : (
+              <span className="flex items-baseline gap-1 tabular-nums">
+                <span className="text-base font-extrabold text-foreground">
+                  {price(course.final_price)}
+                </span>
+                <span className="text-[10px] font-bold text-muted-foreground">{currencyLabel}</span>
+                {hasActiveDiscount && (
+                  <span className="ms-0.5 text-[11px] text-muted-foreground line-through">
+                    {price(course.base_price)}
+                  </span>
+                )}
+              </span>
+            )}
+            <span
+              className={cn(
+                "shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold",
+                enrolled
+                  ? "bg-primary/10 text-primary"
+                  : isPendingOrder
+                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                    : "bg-primary text-primary-foreground shadow-sm shadow-primary/25",
+              )}
+            >
+              {enrolled
+                ? tStudent("openCourse")
+                : isPendingOrder
+                  ? tStudent("underReview")
+                  : course.has_unpaid_order
+                    ? tStudent("completePayment")
+                    : tStudent("enrollNow")}
+            </span>
+          </div>
+        </div>
+      </Link>
+    ) : null;
 
   return (
     <>
@@ -216,6 +223,7 @@ export function StudentAvailableCourseCard({
         className={cn(
           "group relative flex flex-col justify-between rounded-2xl bg-card border border-border/70 shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 overflow-hidden text-start h-full max-lg:rounded-3xl max-lg:shadow-sm max-lg:hover:translate-y-0",
           compactOnMobile && "max-lg:hidden",
+          compactOnTablet && "sm:max-lg:hidden",
         )}
       >
         {/* ────────────────────────────────────────────────────────────────────────

@@ -159,47 +159,56 @@ export function StudentCoursePreviewView({
             />
           </div>
         ) : null}
-        <div
-          className={cn(
-            "relative flex flex-col justify-end overflow-hidden p-4 text-white",
-            course.intro_video_url
-              ? "bg-linear-to-br from-primary to-primary-variant"
-              : "min-h-52 bg-linear-to-br from-primary to-primary-variant",
-          )}
+        {/* The cover opens full screen on tap, like the desktop one. */}
+        <ImagePreview
+          images={
+            !course.intro_video_url && showCover
+              ? { src: course.cover_image!, alt: title || "Course cover" }
+              : []
+          }
         >
-          {!course.intro_video_url && showCover && (
-            <Image
-              src={course.cover_image!}
-              alt={title || "Course cover"}
-              fill
-              priority
-              unoptimized={!canOptimizeImage(course.cover_image)}
-              onError={() => setImageError(true)}
-              className="object-cover"
-              sizes="100vw"
-            />
-          )}
-          {!course.intro_video_url && (
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/5" />
-          )}
-          <div className="relative">
-            <div className="mb-2 flex flex-wrap gap-1.5">
-              {stageName && (
-                <span className="rounded-lg bg-primary px-2 py-0.5 text-[11px] font-bold">
-                  {stageName}
-                </span>
-              )}
-              {subjectName && (
-                <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold backdrop-blur-sm">
-                  {subjectName}
-                </span>
-              )}
+          <div
+            className={cn(
+              "relative flex flex-col justify-end overflow-hidden p-4 text-white",
+              course.intro_video_url
+                ? "bg-linear-to-br from-primary to-primary-variant"
+                : "min-h-52 bg-linear-to-br from-primary to-primary-variant sm:min-h-64",
+            )}
+          >
+            {!course.intro_video_url && showCover && (
+              <Image
+                src={course.cover_image!}
+                alt={title || "Course cover"}
+                fill
+                priority
+                unoptimized={!canOptimizeImage(course.cover_image)}
+                onError={() => setImageError(true)}
+                className="object-cover"
+                sizes="100vw"
+              />
+            )}
+            {!course.intro_video_url && (
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/5" />
+            )}
+            <div className="relative">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {stageName && (
+                  <span className="rounded-lg bg-primary px-2 py-0.5 text-[11px] font-bold">
+                    {stageName}
+                  </span>
+                )}
+                {subjectName && (
+                  <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[11px] font-bold backdrop-blur-sm">
+                    {subjectName}
+                  </span>
+                )}
+              </div>
+              <h1 dir="auto" className="text-lg leading-snug font-extrabold">
+                {title}
+              </h1>
             </div>
-            <h1 dir="auto" className="text-lg leading-snug font-extrabold">
-              {title}
-            </h1>
           </div>
-        </div>
+        </ImagePreview>
         {course.instructor?.full_name && (
           <Link
             href={`/student-dashboard/teachers/${course.instructor.id}`}
@@ -285,7 +294,7 @@ export function StudentCoursePreviewView({
       {course.has_pending_order ? (
         <Button
           disabled
-          className="h-12 flex-1 gap-2 rounded-2xl bg-amber-500/15 text-[15px] font-bold text-amber-700 disabled:opacity-100 dark:text-amber-300"
+          className="h-12 flex-1 gap-2 rounded-2xl bg-amber-500/15 text-[15px] font-bold text-amber-700 disabled:opacity-100 dark:text-amber-300 sm:ms-auto sm:w-80 sm:flex-none"
         >
           <Hourglass className="size-4" />
           {tm("underReview")}
@@ -295,7 +304,8 @@ export function StudentCoursePreviewView({
           onClick={() => onEnroll(course.id)}
           disabled={isEnrolling}
           className={cn(
-            "h-12 flex-1 gap-2 rounded-2xl text-[15px] font-bold shadow-md",
+            // Tablets: a fixed-width action at the end of the bar, the price at the start.
+            "h-12 flex-1 gap-2 rounded-2xl text-[15px] font-bold shadow-md sm:ms-auto sm:w-80 sm:flex-none",
             course.has_unpaid_order
               ? "bg-amber-600 text-white shadow-amber-600/25 hover:bg-amber-700"
               : "shadow-primary/25",
@@ -333,13 +343,13 @@ export function StudentCoursePreviewView({
         </div>
         {mobileTop}
 
-        {/* 2-Column Responsive Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start max-lg:gap-3">
+        {/* 2-Column Responsive Grid. Laptops/desktops: a purchase card of fixed width beside the details. */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start max-lg:gap-3 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 1: MAIN INFO & TABS (7 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
           {/* Phones/tablets: title → purchase card → details (the columns interleave). */}
-          <div className="lg:col-span-7 lg:space-y-6 max-lg:contents">
+          <div className="lg:col-span-7 lg:space-y-6 max-lg:contents xl:col-span-1">
             {/* 1. Header Badges, Title & Teacher info */}
             <div className="space-y-4 bg-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs max-lg:hidden">
               {/* Badges for Grade, Subject */}
@@ -360,7 +370,7 @@ export function StudentCoursePreviewView({
               </div>
 
               {/* Course Title */}
-              <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+              <h1 className="text-xl sm:text-3xl lg:text-4xl lg:max-xl:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
                 {title}
               </h1>
 
@@ -388,7 +398,7 @@ export function StudentCoursePreviewView({
             <div className="bg-card rounded-2xl sm:rounded-3xl border border-border/80 shadow-xs overflow-hidden max-lg:order-3 max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
               <Tabs defaultValue="description" className="w-full">
                 {/* Tabs List */}
-                <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
+                <div className="p-4 lg:p-5 border-b border-border/80 bg-muted/20 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
                   <TabsList className="w-full justify-start overflow-x-auto p-1 bg-muted/80 gap-1 h-auto scrollbar-none max-lg:gap-2 max-lg:bg-transparent max-lg:p-0">
                     <TabsTrigger
                       value="description"
@@ -407,7 +417,7 @@ export function StudentCoursePreviewView({
                   </TabsList>
                 </div>
 
-                <div className="p-5 sm:p-8 max-lg:p-0">
+                <div className="p-5 lg:p-8 max-lg:p-0">
                   {/* TAB 1: MARKDOWN DESCRIPTION */}
                   <TabsContent
                     value="description"
@@ -430,7 +440,7 @@ export function StudentCoursePreviewView({
                     className="space-y-4 mt-0 focus-visible:outline-hidden"
                   >
                     {/* Header Summary */}
-                    <div className="p-4 sm:p-5 rounded-xl bg-muted/40 border border-border/70 flex items-center justify-between flex-wrap gap-3 max-lg:rounded-2xl max-lg:p-3.5">
+                    <div className="p-4 lg:p-5 rounded-xl bg-muted/40 border border-border/70 flex items-center justify-between flex-wrap gap-3 max-lg:rounded-2xl max-lg:p-3.5">
                       <div className="font-semibold text-foreground text-sm flex items-center gap-3 flex-wrap">
                         <span>
                           {tCourses("details.totalSections", { count: course.sections_count })}
@@ -566,7 +576,7 @@ export function StudentCoursePreviewView({
           {/* ────────────────────────────────────────────────────────────────────────
               COLUMN 2: PURCHASE & COURSE CONTENTS SIDEBAR (5 Cols on LG)
           ──────────────────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:hidden">
+          <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-6 max-lg:hidden xl:col-span-1">
             <div className="rounded-2xl sm:rounded-3xl bg-card border border-border/80 shadow-md overflow-hidden p-5 sm:p-6 space-y-6">
               {/* 1. Video Preview or Cover Image */}
               <ImagePreview
@@ -677,11 +687,13 @@ export function StudentCoursePreviewView({
                 <button
                   type="button"
                   onClick={() => setRedeemDialogOpen(true)}
-                  className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer py-1 px-3 rounded-lg hover:bg-muted/50"
+                  className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer py-1 px-3 rounded-lg hover:bg-muted/50 lg:max-xl:flex-wrap lg:max-xl:justify-center lg:max-xl:gap-x-1.5 lg:max-xl:gap-y-0.5 lg:max-xl:text-sm"
                 >
                   <KeyRound className="size-4 sm:size-5 text-primary" />
                   <span>{tRedeem("haveCodePrompt")}</span>
-                  <span className="text-primary underline font-bold">{tRedeem("redeemHere")}</span>
+                  <span className="text-primary underline font-bold lg:max-xl:whitespace-nowrap">
+                    {tRedeem("redeemHere")}
+                  </span>
                 </button>
               </div>
 

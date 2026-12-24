@@ -247,7 +247,7 @@ export function StudentReportView({
           </div>
 
           {/* 4 Stat Cards Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Stat 1: Questions Answered */}
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 text-center space-y-1">
               <HelpCircle className="size-5 text-primary mx-auto" />
@@ -306,10 +306,10 @@ export function StudentReportView({
             </div>
           </div>
 
-          {/* Phones: one card per exam (the table does not fit). */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Phones/tablets: one card per exam (the table does not fit); two per row on tablets. */}
+          <div className="space-y-2.5 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:space-y-0 lg:hidden">
             {examRows.length === 0 ? (
-              <p className="rounded-xl border border-border/60 py-6 text-center text-sm text-muted-foreground">
+              <p className="rounded-xl border border-border/60 py-6 text-center text-sm text-muted-foreground sm:col-span-2">
                 {tDetails("examsTab.empty")}
               </p>
             ) : (
@@ -364,7 +364,7 @@ export function StudentReportView({
           </div>
 
           {/* Exams History Table */}
-          <div className="border border-border/60 rounded-xl overflow-hidden max-md:hidden">
+          <div className="border border-border/60 rounded-xl overflow-hidden max-lg:hidden">
             <Table>
               <TableHeader className="bg-muted/40">
                 <TableRow className="*:text-start">
@@ -437,16 +437,16 @@ export function StudentReportView({
             </div>
           </div>
 
-          {/* 1 Column List of Courses with Progress Bar */}
-          <div className="space-y-3">
+          {/* Courses with a progress bar: one column, two on tablets */}
+          <div className="space-y-3 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-3 sm:max-lg:space-y-0">
             {enrolledCoursesList.map((course) => {
               const progressPct = course.progressPercentage ?? 0;
               return (
                 <div
                   key={course.id}
-                  className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-2"
+                  className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-2 sm:max-lg:flex sm:max-lg:flex-col sm:max-lg:justify-between"
                 >
-                  <div className="flex items-center justify-between text-xs font-bold">
+                  <div className="flex items-center justify-between gap-3 text-xs font-bold">
                     <span className="text-foreground text-sm">{course.title}</span>
                     <span className="text-primary font-mono">{progressPct}%</span>
                   </div>

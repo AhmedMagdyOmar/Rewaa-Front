@@ -112,7 +112,7 @@ export function BillingPivotTable({
                   return (
                     <th
                       key={key}
-                      className={`p-3 text-center font-bold transition-colors min-w-22.5 ${
+                      className={`p-3 text-center font-bold transition-colors min-w-22.5 xl:min-w-0 xl:px-1.5 ${
                         isCurrentMonth
                           ? "bg-primary/10 text-primary border-x-2 border-primary/40"
                           : "text-muted-foreground"
@@ -137,7 +137,7 @@ export function BillingPivotTable({
                     return (
                       <td
                         key={mIdx}
-                        className={`p-3 text-center transition-colors font-medium ${
+                        className={`p-3 text-center transition-colors font-medium xl:px-1.5 ${
                           isCurrentMonth
                             ? "bg-primary/5 text-primary font-bold border-x-2 border-primary/30"
                             : "text-foreground"
@@ -160,7 +160,7 @@ export function BillingPivotTable({
                   return (
                     <td
                       key={mIdx}
-                      className={`p-3 text-center font-bold text-sm transition-colors ${
+                      className={`p-3 text-center font-bold text-sm transition-colors xl:px-1.5 ${
                         isCurrentMonth
                           ? "bg-primary text-primary-foreground shadow-xs"
                           : "bg-muted/30 text-foreground"

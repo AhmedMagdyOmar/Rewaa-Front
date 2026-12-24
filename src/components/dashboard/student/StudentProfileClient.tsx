@@ -361,7 +361,7 @@ export function StudentProfileClient() {
         </Button>
 
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl max-sm:text-xl sm:max-lg:text-2xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5 max-sm:text-xs">{t("subtitle")}</p>

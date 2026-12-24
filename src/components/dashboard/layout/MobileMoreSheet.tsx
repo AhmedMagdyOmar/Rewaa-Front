@@ -138,7 +138,7 @@ export function MobileMoreSheet({
           <SheetTitle className="sr-only">{t("more")}</SheetTitle>
           <SheetDescription className="sr-only">{t("pages")}</SheetDescription>
 
-          <div className="mx-auto w-full max-w-lg space-y-5 px-4 pb-2">
+          <div className="mx-auto w-full max-w-lg space-y-5 px-4 pb-2 sm:max-w-none sm:px-5">
             {/* Profile card */}
             <Link
               href={profileHref}

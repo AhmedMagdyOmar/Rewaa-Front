@@ -473,7 +473,7 @@ export function GovernoratesClient() {
       {/* ─────────────────────────────────────────────────────────────────────────────
           SECTION 2: 4 SUMMARY STAT CARDS
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-sm:gap-3">
         {/* Total Students */}
         <DashboardCard className="border-border/80 p-5 max-sm:p-4 shadow-xs min-w-0">
           <div className="flex items-center justify-between">
@@ -564,7 +564,7 @@ export function GovernoratesClient() {
           SECTION 3: FILTERS & SEARCH TOOLBAR
       ────────────────────────────────────────────────────────────────────────────── */}
       <DashboardCard className="p-4 max-sm:p-3 border-border/80 shadow-xs">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 max-sm:gap-2.5">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 max-sm:gap-2.5">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
@@ -634,25 +634,25 @@ export function GovernoratesClient() {
       ────────────────────────────────────────────────────────────────────────────── */}
       <DashboardCard className="p-0 overflow-hidden border-border/80 shadow-xs max-lg:overflow-visible max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="lg:max-xl:[&_td]:px-2.5 lg:max-xl:[&_th]:px-2.5">
             <TableHeader>
               <TableRow className="bg-muted/40 *:rtl:text-start">
-                <TableHead className="text-xs font-bold min-w-44">
+                <TableHead className="text-xs font-bold min-w-44 lg:max-xl:min-w-0">
                   {t("table.columns.region")}
                 </TableHead>
-                <TableHead className="text-xs font-bold min-w-32">
+                <TableHead className="text-xs font-bold min-w-32 lg:max-xl:min-w-0">
                   {t("table.columns.country")}
                 </TableHead>
-                <TableHead className="text-xs font-bold min-w-32">
+                <TableHead className="text-xs font-bold min-w-32 lg:max-xl:min-w-0">
                   {t("table.columns.studentsCount")}
                 </TableHead>
-                <TableHead className="text-xs font-bold min-w-44">
+                <TableHead className="text-xs font-bold min-w-44 lg:max-xl:min-w-0">
                   {t("table.columns.percentage")}
                 </TableHead>
-                <TableHead className="text-xs font-bold min-w-32">
+                <TableHead className="text-xs font-bold min-w-32 lg:max-xl:min-w-0">
                   {t("table.columns.activeStudents")}
                 </TableHead>
-                <TableHead className="text-xs font-bold min-w-32">
+                <TableHead className="text-xs font-bold min-w-32 lg:max-xl:min-w-0">
                   {t("table.columns.topGrade")}
                 </TableHead>
               </TableRow>

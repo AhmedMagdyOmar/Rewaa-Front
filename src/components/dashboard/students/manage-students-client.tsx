@@ -439,8 +439,8 @@ export function ManageStudentsClient() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-card p-4 max-sm:p-3 rounded-xl border border-border/60 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-card p-4 max-sm:p-3 rounded-xl border border-border/60 shadow-xs space-y-3 xl:flex xl:items-center xl:gap-3 xl:space-y-0">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 xl:contents">
           {/* Search Box */}
           <DebouncedSearchInput
             placeholder={t("searchPlaceholder")}
@@ -450,7 +450,7 @@ export function ManageStudentsClient() {
           />
 
           {/* Sort & Reset Buttons */}
-          <div className="flex items-center gap-2 self-end md:self-auto">
+          <div className="flex items-center gap-2 self-end md:self-auto xl:order-last">
             {isFilterActive && (
               <Button
                 variant="ghost"
@@ -485,7 +485,7 @@ export function ManageStudentsClient() {
         </div>
 
         {/* Filter Dropdowns Grid */}
-        <div className="grid grid-cols-2 gap-3 max-sm:gap-2.5 pt-2 border-t border-border/40">
+        <div className="grid grid-cols-2 gap-3 max-sm:gap-2.5 pt-2 border-t border-border/40 xl:w-md xl:shrink-0 xl:border-t-0 xl:pt-0">
           {/* Grade Filter */}
           <GradeSelect
             value={selectedGrade}
@@ -600,7 +600,7 @@ export function ManageStudentsClient() {
                       </td>
 
                       {/* Phone Number */}
-                      <td className="px-4 py-3.5 max-lg:col-span-2">
+                      <td className="px-4 py-3.5 max-sm:col-span-2">
                         <TooltipProvider delayDuration={150}>
                           <div className="flex flex-col gap-1">
                             <Tooltip>

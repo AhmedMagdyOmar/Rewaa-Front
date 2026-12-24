@@ -154,13 +154,14 @@ export function StudentCourseContentSidebar({
         )}
       >
         {/* Sidebar Header */}
-        <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 space-y-3 max-lg:space-y-0.5 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
+        <div className="p-4 lg:p-5 border-b border-border/80 bg-muted/20 space-y-3 max-lg:space-y-0.5 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:pb-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 max-lg:hidden">
+              {/* Laptops: the list is narrow, so the title keeps the room (English labels are long). */}
+              <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 max-lg:hidden xl:max-2xl:hidden">
                 <BookOpen className="size-5" />
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate max-lg:text-base">
+              <h2 className="text-lg lg:text-xl font-bold text-foreground tracking-tight truncate max-lg:text-base xl:max-2xl:text-lg">
                 {t("courseContent")}
               </h2>
             </div>
@@ -168,7 +169,7 @@ export function StudentCourseContentSidebar({
             <div className="flex items-center gap-2 shrink-0">
               <Badge
                 variant="secondary"
-                className="bg-primary/10 text-primary font-bold text-xs sm:text-sm px-2.5 py-0.5 border border-primary/20 max-lg:hidden"
+                className="bg-primary/10 text-primary font-bold text-xs sm:text-sm px-2.5 py-0.5 border border-primary/20 max-lg:hidden xl:text-xs"
               >
                 {t("totalProgress", { progress: progressPercentage })}
               </Badge>
@@ -181,7 +182,7 @@ export function StudentCourseContentSidebar({
                       variant="ghost"
                       size="icon"
                       onClick={onToggleCollapse}
-                      className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hidden lg:flex"
+                      className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hidden xl:flex"
                     >
                       <PanelLeftClose className="size-4 rtl:rotate-180" />
                     </Button>
@@ -195,7 +196,7 @@ export function StudentCourseContentSidebar({
           </div>
 
           {/* Count indicators: sections & lessons */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground font-medium max-lg:text-xs">
+          <div className="flex items-center gap-2 text-xs lg:text-sm text-muted-foreground font-medium max-lg:text-xs">
             <span>{t("sectionsCount", { count: totalSections })}</span>
             <span>•</span>
             <span>{t("lessonsCount", { count: totalLessons })}</span>
@@ -209,7 +210,7 @@ export function StudentCourseContentSidebar({
         </div>
 
         {/* Sections & Items Collapsible List */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 max-lg:overflow-visible max-lg:p-0">
+        <div className="flex-1 overflow-y-auto p-3 lg:p-4 xl:p-3 space-y-3 max-lg:overflow-visible max-lg:p-0">
           {sections.length === 0 ? (
             <div className="py-8 px-4 text-center text-sm text-muted-foreground border border-dashed rounded-xl">
               {t("empty.noSections")}
@@ -245,7 +246,7 @@ export function StudentCourseContentSidebar({
                     key={section.id || `section-${sIdx}`}
                     value={`section-${sIdx}`}
                     className={cn(
-                      "border rounded-xl px-3.5 py-1.5 bg-background data-[state=open]:bg-muted/30 transition-colors max-lg:rounded-3xl max-lg:px-4 max-lg:shadow-sm",
+                      "border rounded-xl px-3.5 xl:px-3 py-1.5 bg-background data-[state=open]:bg-muted/30 transition-colors max-lg:rounded-3xl max-lg:px-4 max-lg:shadow-sm",
                       isSectionLocked
                         ? "border-amber-500/30 bg-amber-500/5 data-[state=open]:bg-amber-500/10 opacity-90"
                         : "border-border/70 max-lg:border-border/60 max-lg:bg-card max-lg:data-[state=open]:bg-card",
@@ -337,7 +338,7 @@ export function StudentCourseContentSidebar({
                           <div
                             key={lesson.id}
                             className={cn(
-                              "group/item relative flex items-start justify-between gap-2.5 p-3 rounded-xl border text-xs sm:text-sm transition-all",
+                              "group/item relative flex items-start justify-between gap-2.5 p-3 xl:gap-2 xl:p-2.5 rounded-xl border text-xs sm:text-sm transition-all",
                               isLessonLocked
                                 ? "bg-muted/40 border-border/40 text-muted-foreground cursor-not-allowed opacity-75"
                                 : isSelected
@@ -354,7 +355,7 @@ export function StudentCourseContentSidebar({
                           >
                             {/* Completion Checkbox & Title */}
                             <div
-                              className="flex items-start gap-3 min-w-0 flex-1"
+                              className="flex items-start gap-3 xl:gap-2.5 min-w-0 flex-1"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <Checkbox

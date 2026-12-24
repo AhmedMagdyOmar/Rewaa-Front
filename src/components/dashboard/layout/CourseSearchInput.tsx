@@ -66,9 +66,10 @@ export function CourseSearchInput({ className }: { className?: string }) {
       <Button
         variant="outline"
         className={cn(
-          // Phones/tablets: a white search pill (on phones it fills the header next to the logo);
-          // desktop keeps the original search field.
-          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-card max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:w-44 sm:px-3 md:w-60 lg:w-72 lg:max-w-full",
+          // Phones/tablets: a white search pill that fills the header between the logo and the
+          // icons (capped on tablets so it stays a search field, not a banner); desktop keeps
+          // the original search field.
+          "relative h-9 w-full justify-start rounded-full bg-muted/50 px-3 text-xs font-normal text-muted-foreground shadow-none transition-all hover:bg-accent hover:text-accent-foreground active:scale-95 max-lg:border-slate-900/6 max-lg:bg-card max-lg:shadow-[0_2px_8px_-4px_rgb(15_23_42/0.18)] sm:px-3 sm:max-lg:h-10 sm:max-lg:max-w-md sm:max-lg:px-4 sm:max-lg:text-sm lg:h-10 lg:w-72 lg:max-w-full lg:px-4 lg:text-sm lg:max-xl:w-60 xl:w-96",
           className,
         )}
         aria-label={tCommon("search")}
@@ -76,16 +77,20 @@ export function CourseSearchInput({ className }: { className?: string }) {
       >
         <Search className="h-4 w-4 mr-2 rtl:ml-2 rtl:mr-0 shrink-0" />
         {/* Keep the label clear of the absolutely positioned shortcut hint. */}
-        <span className="truncate sm:pe-14">{tCommon("search")}</span>
-        <kbd className="pointer-events-none absolute right-[0.4rem] rtl:right-auto rtl:left-[0.4rem] top-[0.35rem] hidden h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+        <span className="truncate sm:pointer-fine:pe-14">{tCommon("search")}</span>
+        {/* Keyboard shortcut hint: only where there is a keyboard and mouse, never on touch. */}
+        <kbd
+          dir="ltr"
+          className="pointer-events-none absolute right-[0.4rem] rtl:right-auto rtl:left-[0.4rem] top-[0.35rem] hidden h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 font-mono text-[10px] font-medium opacity-100 sm:pointer-fine:flex sm:top-[0.625rem]"
+        >
           <span className="text-[10px]">{modifier}+</span>
           <span>K</span>
         </kbd>
       </Button>
 
-      <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandDialog open={open} onOpenChange={setOpen} className="sm:max-lg:max-w-xl">
         <CommandInput placeholder={tCommon("search")} />
-        <CommandList>
+        <CommandList className="sm:max-lg:max-h-[min(26rem,55dvh)]">
           <CommandEmpty>{tCommon("noResults")}</CommandEmpty>
 
           {enrolledCourses.length > 0 && (

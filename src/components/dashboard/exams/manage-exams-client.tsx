@@ -255,8 +255,8 @@ export function ManageExamsClient() {
 
       {/* ── Table ──────────────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-border/60 bg-card overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-sm lg:max-xl:[&_td]:px-2.5 lg:max-xl:[&_th]:px-2.5">
             {/* Table header */}
             <thead>
               <tr className="border-b border-border/60 bg-muted/40">
@@ -324,7 +324,7 @@ export function ManageExamsClient() {
                       className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
                     >
                       {/* 1. Title */}
-                      <td className="px-4 py-3 min-w-60 max-w-90">
+                      <td className="px-4 py-3 min-w-60 max-w-90 lg:max-xl:min-w-40">
                         <Link
                           href={`/${locale}/dashboard/exams/${exam.id}`}
                           className="group block"
@@ -360,7 +360,7 @@ export function ManageExamsClient() {
 
                       {/* 4. Course / Lesson (Only in Course Exams / Templates Tab) */}
                       {activeTab === "templates" && (
-                        <td className="px-4 py-3 min-w-44 max-lg:col-span-full">
+                        <td className="px-4 py-3 min-w-44 max-lg:col-span-full sm:max-lg:order-last sm:max-lg:col-span-2 lg:max-xl:min-w-36">
                           {exam.course && exam.lesson ? (
                             <div className="flex flex-col gap-1">
                               <div className="flex items-center gap-1.5 text-xs font-medium text-foreground/90 flex-wrap">

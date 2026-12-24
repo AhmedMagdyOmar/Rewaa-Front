@@ -115,7 +115,7 @@ export function EducationalContentCard({
   ];
 
   return (
-    <DashboardCard className="lg:col-span-7 min-h-64 max-sm:min-h-0 max-sm:p-4">
+    <DashboardCard className="lg:col-span-7 min-h-64 max-sm:min-h-0 max-sm:p-4 lg:max-xl:col-span-1">
       <DashboardCardHeader
         icon={<BookOpen className="size-5 text-primary" />}
         title={t("totalEducationalContent")}

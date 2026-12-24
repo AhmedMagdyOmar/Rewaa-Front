@@ -183,7 +183,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
   if (isForbiddenError(error)) return <PermissionDenied />;
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 xl:p-0 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION (WITH STANDARD ROUND BACK BUTTON)
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -219,9 +219,9 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STATS OVERVIEW CARDS
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
-          <div className="size-12 max-sm:size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3 md:max-xl:gap-3 md:max-xl:p-3.5">
+          <div className="size-12 max-sm:size-10 md:max-xl:size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -230,8 +230,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
-          <div className="size-12 max-sm:size-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3 md:max-xl:gap-3 md:max-xl:p-3.5">
+          <div className="size-12 max-sm:size-10 md:max-xl:size-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 shrink-0">
             <GraduationCap className="size-6" />
           </div>
           <div>
@@ -242,8 +242,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
-          <div className="size-12 max-sm:size-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3 md:max-xl:gap-3 md:max-xl:p-3.5">
+          <div className="size-12 max-sm:size-10 md:max-xl:size-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -254,8 +254,8 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3">
-          <div className="size-12 max-sm:size-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 shrink-0">
+        <div className="bg-card border rounded-xl p-4 flex items-center gap-4 max-sm:gap-3 max-sm:p-3 md:max-xl:gap-3 md:max-xl:p-3.5">
+          <div className="size-12 max-sm:size-10 md:max-xl:size-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 shrink-0">
             <Users className="size-6" />
           </div>
           <div>
@@ -451,7 +451,7 @@ export function CourseStudentsClient({ courseId }: CourseStudentsClientProps) {
                             <Link
                               dir="auto"
                               href={`/${locale}/dashboard/students/${student.id}`}
-                              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
+                              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1 lg:max-xl:line-clamp-2"
                             >
                               {fullName}
                             </Link>

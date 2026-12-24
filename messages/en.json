@@ -327,7 +327,15 @@
         "title": "New student",
         "description": "Register a new student on the platform"
       }
-    }
+    },
+    "groups": {
+      "learning": "Learning",
+      "account": "My account",
+      "content": "Content",
+      "management": "Management",
+      "support": "Help"
+    },
+    "supportHint": "Message us on WhatsApp"
   },
   "dashboard": {
     "overviewTitle": "Dashboard Overview",
@@ -1116,6 +1124,8 @@
         "basicInfoDesc": "Specify the exam title, description, time duration, pass rate, and maximum questions.",
         "academic": "Academic & Teacher Details",
         "academicDesc": "Select grade level, subject matter, and assign instructor.",
+        "rules": "Duration, Attempts & Passing",
+        "rulesDesc": "Set the allowed attempts, exam duration, passing score and maximum number of questions.",
         "advanced": "Advanced Exam Settings",
         "advancedDesc": "Configure student feedback rules and question/choice randomization.",
         "classification": "Classification & Course Linkage",
@@ -2207,6 +2217,7 @@
       "vodafone_cash": "Vodafone Cash",
       "credit_card": "Credit Card",
       "fawry": "Fawry",
+      "bank_transfer": "Bank Transfer",
       "manual": "Manual Transfer"
     },
     "modal": {

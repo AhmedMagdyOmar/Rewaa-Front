@@ -96,7 +96,7 @@ export function ExamActivityCard({ examActivityToday, isLoading = false }: ExamA
   });
 
   return (
-    <DashboardCard className="lg:col-span-3 max-sm:p-4">
+    <DashboardCard className="lg:col-span-3 max-sm:p-4 lg:max-xl:col-span-1">
       <div>
         <DashboardCardHeader
           icon={<CheckCircle2 className="size-5 text-emerald-500" />}

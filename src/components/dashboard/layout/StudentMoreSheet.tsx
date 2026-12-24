@@ -92,7 +92,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
           <DialogPrimitive.Overlay className="bottom-sheet-overlay fixed inset-0 z-50 lg:hidden" />
           <DialogPrimitive.Content
             aria-describedby={undefined}
-            className="bottom-sheet fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-background px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl outline-none lg:hidden"
+            className="bottom-sheet fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-background px-4 pt-3 sm:px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl outline-none lg:hidden"
           >
             <DialogPrimitive.Title className="sr-only">{t("more")}</DialogPrimitive.Title>
             <div
@@ -140,7 +140,7 @@ export function StudentMoreSheet({ open, onOpenChange, onActivateCode }: Student
             <h3 className="mt-5 mb-2 px-1 text-sm font-semibold text-muted-foreground">
               {t("pages")}
             </h3>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               <Link href="/student-dashboard/wallet" className={tileClass}>
                 <span className={chipClass}>
                   <CreditCard className="size-5.5" />

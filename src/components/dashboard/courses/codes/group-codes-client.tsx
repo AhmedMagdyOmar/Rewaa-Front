@@ -276,7 +276,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 p-0 lg:p-6 xl:p-0 max-w-7xl mx-auto w-full">
       {/* ──────────────────────────────────────────────────────────────────────────────
           1. HEADER SECTION (WITH STANDARD ROUND BACK BUTTON)
       ────────────────────────────────────────────────────────────────────────────── */}
@@ -321,9 +321,9 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
       {/* ──────────────────────────────────────────────────────────────────────────────
           2. STAT CARDS (4 CARDS FOR THIS CODE GROUP)
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.totalCodes")}
@@ -339,7 +339,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Sold Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.soldCodes")}
@@ -355,7 +355,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Used Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.usedCodes")}
@@ -371,7 +371,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
         </DashboardCard>
 
         {/* Available Codes */}
-        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5">
+        <DashboardCard className="border-border/80 p-5 shadow-xs max-sm:p-3.5 md:max-xl:p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t("stats.availableCodes")}
@@ -390,12 +390,12 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
       {/* ──────────────────────────────────────────────────────────────────────────────
           3. TABS & FILTERS SECTION
       ────────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex flex-row max-lg:flex-wrap items-center gap-4 bg-card border border-border/80 p-4 rounded-xl shadow-2xs">
+      <div className="flex flex-row max-xl:flex-wrap items-center gap-4 bg-card border border-border/80 p-4 rounded-xl shadow-2xs">
         {/* Search & Sort controls */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:max-xl:w-full">
           <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">
             {/* Search Input */}
-            <div className="relative w-full sm:w-80">
+            <div className="relative w-full sm:w-80 sm:max-xl:w-auto sm:max-xl:min-w-0 sm:max-xl:flex-1">
               <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
               <Input
                 type="search"
@@ -428,7 +428,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
           onValueChange={(val) => updateUrlParams({ status: val as CodeStatus | "all", page: 1 })}
           className="w-full"
         >
-          <TabsList className="grid grid-cols-4 w-full max-w-md *:py-2">
+          <TabsList className="grid grid-cols-4 w-full max-w-md *:py-2 sm:max-xl:max-w-none">
             <TabsTrigger value="all">{t("tabs.all")}</TabsTrigger>
             <TabsTrigger value="available">{t("tabs.available")}</TabsTrigger>
             <TabsTrigger value="sold">{t("tabs.sold")}</TabsTrigger>
@@ -459,7 +459,10 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
               <TableRow className="bg-muted/40 hover:bg-muted/40 *:text-start">
                 <TableHead className="font-bold">{t("table.serialNumber")}</TableHead>
                 <TableHead className="font-bold">{t("table.codeValue")}</TableHead>
-                <TableHead className="font-bold">{t("table.courseName")}</TableHead>
+                {/* Small laptops: the course is already the page title, so its column gives way. */}
+                <TableHead className="font-bold lg:max-xl:hidden">
+                  {t("table.courseName")}
+                </TableHead>
                 <TableHead className="font-bold">{t("table.cost")}</TableHead>
                 <TableHead className="font-bold">{t("table.status")}</TableHead>
                 <TableHead className="font-bold">{t("table.expiryDate")}</TableHead>
@@ -506,7 +509,7 @@ export function GroupCodesClient({ courseId: _courseId, groupId }: GroupCodesCli
                     {/* Course Name */}
                     <TableCell
                       dir="auto"
-                      className="font-semibold text-foreground max-w-xs truncate max-sm:col-span-full sm:max-lg:col-span-2"
+                      className="font-semibold text-foreground max-w-xs truncate max-sm:col-span-full sm:max-lg:col-span-2 lg:max-xl:hidden"
                     >
                       {item.courseTitle}
                     </TableCell>

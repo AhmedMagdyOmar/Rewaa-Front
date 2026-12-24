@@ -8,7 +8,7 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { cn, formatEgyptianPhone } from "@/lib/utils";
 import { UserProfile } from "@/types/auth";
-import { Loader2, LogOut, MessageCircle, User } from "lucide-react";
+import { ChevronsUpDown, Loader2, LogOut, MessageCircle, User } from "lucide-react";
 import { ThemeModeControl } from "@/components/layout/ThemeSwitcher";
 import { Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
@@ -106,11 +106,18 @@ export function ProfileDropdown({
           <SidebarMenuButton
             size="lg"
             className={cn(
-              "relative flex items-center transition-all cursor-pointer rounded-lg w-full p-3 justify-start gap-3 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:hover:bg-transparent!",
-              isLight && "hover:bg-muted text-foreground",
-              !isLight && "hover:bg-primary text-white",
+              "relative flex items-center transition-colors cursor-pointer w-full justify-start gap-3 group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:hover:bg-transparent!",
+              isLight && "rounded-lg p-3 hover:bg-muted text-foreground",
+              // Sidebar footer: avatar first, then name and contact; the tile only shows on hover/open.
+              !isLight &&
+                "h-14 rounded-xl px-2.5 text-white hover:bg-white/[0.06] data-[state=open]:bg-white/[0.08]",
             )}
           >
+            {!isLight && (
+              <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-1 ring-white/20 group-data-[collapsible=icon]:size-10">
+                {avatarContent}
+              </div>
+            )}
             <div className="flex flex-col text-start overflow-hidden flex-1 group-data-[collapsible=icon]:hidden">
               <p
                 dir="auto"
@@ -131,16 +138,13 @@ export function ProfileDropdown({
                 {showRole ? localizedRole : contactInfo}
               </p>
             </div>
-            <div
-              className={cn(
-                "relative flex size-8 group-data-[collapsible=icon]:size-10 shrink-0 items-center justify-center rounded-full border overflow-hidden transition-colors",
-                isLight
-                  ? "bg-muted border-border text-foreground"
-                  : "bg-white/10 border-white/20 text-white",
-              )}
-            >
-              {avatarContent}
-            </div>
+            {isLight ? (
+              <div className="relative flex size-8 shrink-0 items-center justify-center rounded-full border overflow-hidden transition-colors bg-muted border-border text-foreground">
+                {avatarContent}
+              </div>
+            ) : (
+              <ChevronsUpDown className="size-4! shrink-0 text-white/50 group-data-[collapsible=icon]:hidden" />
+            )}
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         {/* Navbar (light): opens below, aligned to the end. Sidebar footer (dark): opens above. */}

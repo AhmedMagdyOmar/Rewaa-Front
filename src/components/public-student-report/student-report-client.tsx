@@ -57,7 +57,14 @@ export function StudentReportClient({ studentId }: StudentReportClientProps) {
 
         const backendData = await studentsService.getPublicStudentReport(studentId, { token });
         if (backendData) {
-          const foundStudent = adaptBackendStudentToUI(backendData, locale);
+          // The report endpoint sends the question/exam totals; the shared adapter does not map
+          // them, so without this the report always showed 0 answered questions.
+          const foundStudent: Student = {
+            ...adaptBackendStudentToUI(backendData, locale),
+            examsPerformed: backendData.exams_performed,
+            correctQuestions: backendData.correct_questions,
+            wrongQuestions: backendData.wrong_questions,
+          };
 
           let studentCourses: Course[] = [];
           if (backendData.enrolled_courses && backendData.enrolled_courses.length > 0) {

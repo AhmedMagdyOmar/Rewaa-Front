@@ -74,7 +74,7 @@ export function BillingSummaryHighlights({
 }: SummaryHighlightsProps) {
   const format = useFormatter();
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-sm:gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-sm:gap-3">
       {/* Highest Month */}
       <DashboardCard className="p-5 max-sm:p-4 border-emerald-500/30 bg-emerald-500/10 text-emerald-950 shadow-xs">
         <div className="flex items-center justify-between">
@@ -110,7 +110,7 @@ export function BillingSummaryHighlights({
       </DashboardCard>
 
       {/* Monthly Average */}
-      <DashboardCard className="p-5 max-sm:p-4 max-md:col-span-2 border-border/80 shadow-xs">
+      <DashboardCard className="p-5 max-sm:p-4 max-sm:col-span-2 border-border/80 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-muted-foreground">{averageLabel}</span>
           <div className="p-2 rounded-lg bg-primary/10 text-primary">

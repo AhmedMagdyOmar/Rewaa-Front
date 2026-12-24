@@ -63,7 +63,7 @@ export function StudentWalletClient() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground max-sm:text-xl">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground max-sm:text-xl sm:max-lg:text-2xl">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1 max-lg:hidden">{t("subtitle")}</p>
@@ -94,7 +94,7 @@ export function StudentWalletClient() {
           />
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60 max-lg:hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/60 max-lg:hidden lg:max-xl:flex-col lg:max-xl:items-start">
           <div>
             <h3 className="text-lg font-bold text-foreground">{t("transactionsTitle")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{t("transactionsSubtitle")}</p>

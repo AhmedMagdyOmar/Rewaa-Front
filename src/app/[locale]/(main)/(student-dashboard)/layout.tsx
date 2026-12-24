@@ -6,7 +6,7 @@ import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInp
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SupportWhatsAppButton } from "@/components/layout/SupportWhatsAppButton";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { studentNavConfig, studentNavbarLinks } from "@/config/nav-config";
+import { studentNavConfig } from "@/config/nav-config";
 import { UserProfile } from "@/types/auth";
 import { isUnauthenticatedError, serverApi } from "@/lib/apiServerClient";
 import { cookies } from "next/headers";
@@ -78,18 +78,19 @@ export default async function StudentDashboardLayout({
   const supportPhone = initialProfileData.phone || undefined;
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider defaultOpen={defaultOpen} className="lg:bg-sidebar">
       <AppSidebar initialProfileData={initialProfileData} variant="student" />
-      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip">
+      {/* Desktop: the page is a rounded panel set on the sidebar's colour (the app frame); the top
+          bar is the panel's top edge. Phones/tablets keep the plain full-width page. */}
+      <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip lg:pe-2">
         <DashboardNavbar
-          initialProfileData={initialProfileData}
-          links={studentNavbarLinks}
           primaryHref={studentNavConfig.primaryLink.href}
           centerContent={<CourseSearchInput />}
           variant="student"
         />
-        {/* On phones/tablets leave room for the fixed bottom tab bar (var is 0px on lg+ / when hidden). */}
-        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))]">
+        {/* On phones/tablets leave room for the fixed bottom tab bar (var is 0px on lg+ / when hidden);
+            tablets and desktop also keep the WhatsApp bubble clear of the page's last buttons. */}
+        <main className="flex-1 pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px))] sm:max-lg:pb-[calc(var(--mobile-bottom-nav-height,0px)+env(safe-area-inset-bottom,0px)+4.5rem)] lg:mb-2 lg:rounded-b-2xl lg:bg-background lg:pb-16 dark:lg:border-x dark:lg:border-b dark:lg:border-white/[0.07]">
           <PageContainer>{children}</PageContainer>
         </main>
       </div>

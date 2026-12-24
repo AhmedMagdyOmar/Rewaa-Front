@@ -55,14 +55,15 @@ export function ClassesDistributionCard({
   };
 
   return (
-    <DashboardCard className="lg:col-span-3 max-sm:p-4">
-      <div>
+    <DashboardCard className="lg:col-span-3 max-sm:p-4 lg:max-xl:col-span-1">
+      {/* Tablets and up: the card is as tall as its neighbours, so the bars sit centred in it. */}
+      <div className="md:flex md:flex-1 md:flex-col">
         <DashboardCardHeader
           icon={<Users className="size-5 text-primary" />}
           title={t("classesDistribution")}
         />
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 md:flex-1 md:justify-center md:gap-7">
           {isLoading ? (
             <div className="flex flex-col gap-4 py-2">
               {[1, 2, 3].map((i) => (

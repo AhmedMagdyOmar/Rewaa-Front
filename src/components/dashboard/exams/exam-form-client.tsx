@@ -55,13 +55,13 @@ export function ExamFormClient({ mode, examId, initialData }: ExamFormClientProp
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto animate-in fade-in duration-500 pb-28 max-sm:gap-4 max-sm:p-0 max-lg:pb-4">
+    <div className="flex flex-col gap-6 p-0 lg:p-6 max-w-7xl mx-auto animate-in fade-in duration-500 pb-28 max-sm:gap-4 max-sm:p-0 max-lg:pb-4 xl:p-0">
       {/* ── Page Header ─────────────────────────────────────────────────── */}
       <ExamFormHeader currentStep={form.currentStep} title={form.title} mode={mode} />
 
       {/* ── Main Layout: Timeline Sidebar (4 cols) + Content (8 cols) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-4">
-        <div className="lg:col-span-4 order-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-sm:gap-4 lg:max-xl:grid-cols-1">
+        <div className="lg:col-span-4 order-1 lg:max-xl:col-span-1 xl:sticky xl:top-24">
           <FormTimelineSidebar
             timelineTitle={tCourses("new.timelineTitle")}
             steps={steps}
@@ -73,10 +73,11 @@ export function ExamFormClient({ mode, examId, initialData }: ExamFormClientProp
                 ? (stepId) => form.setCurrentStep(stepId as 1 | 2)
                 : undefined
             }
+            compactBelow="xl"
           />
         </div>
 
-        <main className="lg:col-span-8 order-2 space-y-6 max-sm:space-y-4">
+        <main className="lg:col-span-8 order-2 lg:max-xl:col-span-1 space-y-6 max-sm:space-y-4">
           {mode === "edit" && form.performedCount > 0 && (
             <div className="flex items-start gap-3 p-4 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-900 ">
               <AlertTriangle className="size-5 shrink-0 text-amber-600 mt-0.5" />

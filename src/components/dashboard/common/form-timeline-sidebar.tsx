@@ -19,6 +19,12 @@ interface FormTimelineSidebarProps {
   disclaimerTitle?: string;
   disclaimerDescription?: string;
   onStepClick?: (stepId: number) => void;
+  /**
+   * Width below which the compact horizontal stepper replaces the timeline cards.
+   * "lg" (default) = phones & tablets; "xl" also covers small laptops (1024–1279px),
+   * for pages that stack the sidebar above the form there.
+   */
+  compactBelow?: "lg" | "xl";
 }
 
 export function FormTimelineSidebar({
@@ -28,11 +34,16 @@ export function FormTimelineSidebar({
   disclaimerTitle,
   disclaimerDescription,
   onStepClick,
+  compactBelow = "lg",
 }: FormTimelineSidebarProps) {
+  const untilXl = compactBelow === "xl";
+  const compactClass = untilXl ? "xl:hidden" : "lg:hidden";
+  const cardsClass = untilXl ? "max-xl:hidden" : "max-lg:hidden";
+
   return (
     <aside className="flex flex-col gap-6 order-2 lg:order-1">
       {/* 0. Compact horizontal stepper (phones & tablets only) */}
-      <div className="lg:hidden rounded-xl border bg-card p-3 shadow-xs">
+      <div className={`${compactClass} rounded-xl border bg-card p-3 shadow-xs`}>
         <ol className="flex items-center gap-2">
           {steps.map((step, index) => {
             const isActive = currentStep === step.id;
@@ -108,7 +119,7 @@ export function FormTimelineSidebar({
       </div>
 
       {/* 1. Steps Timeline Card */}
-      <Card className="bg-card border shadow-xs max-lg:hidden">
+      <Card className={`bg-card border shadow-xs ${cardsClass}`}>
         <CardHeader className="pb-4">
           <CardTitle className="text-lg font-semibold flex items-center gap-2.5">
             <Sparkles className="size-5 text-primary shrink-0" />
@@ -204,7 +215,7 @@ export function FormTimelineSidebar({
 
       {/* 2. Optional Disclaimer Card */}
       {disclaimerTitle && disclaimerDescription && (
-        <Card className="border shadow-xs border-primary/20 bg-primary/5 max-lg:hidden">
+        <Card className={`border shadow-xs border-primary/20 bg-primary/5 ${cardsClass}`}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary">
               <HelpCircle className="size-4 shrink-0" />

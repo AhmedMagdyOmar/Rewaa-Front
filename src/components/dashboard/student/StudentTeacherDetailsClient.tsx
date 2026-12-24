@@ -512,7 +512,7 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           4. COURSES GRID / SKELETON / EMPTY STATES
       ────────────────────────────────────────────────────────────────────────────── */}
       {isCoursesLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4 lg:max-xl:grid-cols-3">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
@@ -550,9 +550,10 @@ export function StudentTeacherDetailsClient({ teacherId }: StudentTeacherDetails
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4">
+        // Tablets: the compact two-column list used on "explore"; small laptops: three columns.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-sm:gap-4 sm:max-lg:gap-3 lg:max-xl:grid-cols-3">
           {courses.map((course) => (
-            <StudentAvailableCourseCard key={course.id} course={course} />
+            <StudentAvailableCourseCard key={course.id} course={course} compactOnTablet />
           ))}
         </div>
       )}
