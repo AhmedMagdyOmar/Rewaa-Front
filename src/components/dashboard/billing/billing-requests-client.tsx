@@ -42,6 +42,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Wallet,
   X,
   XCircle,
 } from "lucide-react";
@@ -299,6 +300,12 @@ export function BillingRequestsClient() {
             <Link href={`/${locale}/dashboard/courses/codes`}>
               <Barcode className="size-3.5 me-1.5" />
               {t("actions.codeGroups")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="font-semibold max-sm:col-span-2 max-sm:h-10">
+            <Link href="/dashboard/billing/account">
+              <Wallet className="size-3.5 me-1.5" />
+              {t("actions.platformAccount")}
             </Link>
           </Button>
           <Button

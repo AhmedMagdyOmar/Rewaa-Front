@@ -1336,6 +1336,56 @@ export interface BackendFinanceSummary {
   instructors: BackendFinanceInstructorSale[];
 }
 
+export interface BackendPlatformAccountTeacher {
+  /** Null for sales that have no teacher. */
+  id: number | null;
+  name: string;
+  gross: number;
+  platform_share: number;
+  platform_percentage: number;
+  received_directly: number;
+  /** Positive: due to the account holder. Negative: owed to the platform. */
+  balance: number;
+}
+
+export interface BackendPlatformSettlement {
+  id: number;
+  period_start: string | null;
+  period_end: string | null;
+  gross: number;
+  platform_share: number;
+  platform_percentage: number;
+  received_directly: number;
+  /** Positive: the platform paid. Negative: the account holder paid. */
+  amount: number;
+  paid_at: string | null;
+}
+
+export interface BackendOwnPlatformAccount {
+  has_own_account: true;
+  account_holder: string;
+  /** True for a center or a group, whose account covers several teachers. */
+  has_teachers: boolean;
+  /** Positive: due to the account holder. Negative: owed to the platform. */
+  balance: number;
+  gross: number;
+  platform_share: number;
+  platform_percentage: number;
+  received_directly: number;
+  items_count: number;
+  teachers: BackendPlatformAccountTeacher[];
+  settlements: BackendPlatformSettlement[];
+}
+
+/** A teacher inside a center: the account is the center's, so only their own sales are sent. */
+export interface BackendTeacherInCenterAccount {
+  has_own_account: false;
+  account_holder: string | null;
+  sales: { gross: number; items_count: number };
+}
+
+export type BackendPlatformAccount = BackendOwnPlatformAccount | BackendTeacherInCenterAccount;
+
 export interface OrdersListResponse {
   orders: BackendOrder[];
   pagination: ApiPaginationMeta;

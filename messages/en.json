@@ -2165,7 +2165,8 @@
     },
     "actions": {
       "viewFinancialReport": "Financial Summary Report",
-      "codeGroups": "Code Groups"
+      "codeGroups": "Code Groups",
+      "platformAccount": "My account"
     },
     "filters": {
       "searchPlaceholder": "Search by student name, phone, or transaction ID...",
@@ -2293,6 +2294,64 @@
       "highestMonth": "Highest Month",
       "lowestMonth": "Lowest Month",
       "monthlyAverage": "12-Month Average"
+    }
+  },
+  "platformAccount": {
+    "title": "My account with the platform",
+    "description": "What you are owed and what you owe for sales that are not settled yet",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "loadError": "We could not load your account. Please try again shortly.",
+    "money": "{amount} EGP",
+    "balance": {
+      "due": "Due to you",
+      "dueHint": "The platform will transfer this amount to you in the next settlement",
+      "owed": "You owe the platform",
+      "owedHint": "You received more than your share directly from students; this is the difference",
+      "settled": "Current balance",
+      "settledHint": "Nothing is due to you or owed by you right now"
+    },
+    "lines": {
+      "sales": "Total sales",
+      "salesHint": "{count, plural, =0 {No unsettled sales} one {# unsettled sale} other {# unsettled sales}}",
+      "platformShare": "Platform share",
+      "platformShareWithRate": "Platform share ({rate}%)",
+      "differentRates": "The rate differs from one teacher to another",
+      "receivedDirectly": "Received directly",
+      "receivedDirectlyHint": "Codes you sold yourself and transfers that reached your account",
+      "receivedDirectlyHintTeachers": "Codes your teachers sold and transfers that reached your account"
+    },
+    "net": {
+      "due": "Due to you",
+      "owed": "You owe",
+      "settled": "Net",
+      "formula": "Sales − platform share − received directly"
+    },
+    "teachers": {
+      "title": "Breakdown by teacher",
+      "description": "There is one account in your organization's name; this is each teacher's part of it",
+      "empty": "No teacher has unsettled sales",
+      "name": "Teacher",
+      "net": "Net",
+      "shareWithRate": "{amount} ({rate}%)",
+      "due": "{amount} due to you",
+      "owes": "{amount} you owe"
+    },
+    "settlements": {
+      "title": "Past settlements",
+      "description": "Every amount transferred to you or paid by you to the platform",
+      "empty": "No settlements yet",
+      "date": "Settlement date",
+      "period": "Period",
+      "range": "{from} to {to}",
+      "amount": "Amount",
+      "paidToYou": "{amount} transferred to you",
+      "paidByYou": "{amount} paid by you"
+    },
+    "insideCenter": {
+      "sales": "Your unsettled sales",
+      "note": "The money account with the platform is in the name of {name}, and you settle your share with them directly.",
+      "noteWithoutName": "The money account with the platform belongs to your organization, and you settle your share with them directly."
     }
   },
   "codeGroupsPage": {

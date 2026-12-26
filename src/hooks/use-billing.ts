@@ -18,6 +18,7 @@ export const billingKeys = {
   paymentDetail: (id: number | string) => [...billingKeys.payments(), "detail", id] as const,
   accounts: () => [...billingKeys.all, "accounts"] as const,
   financeSummary: (year?: number) => [...billingKeys.all, "finance-summary", year] as const,
+  platformAccount: () => [...billingKeys.all, "platform-account"] as const,
 };
 
 // Orders Hooks
@@ -128,6 +129,15 @@ export function useFinanceSummary(year?: number) {
   return useQuery({
     queryKey: billingKeys.financeSummary(year),
     queryFn: () => billingService.getFinanceSummary(year),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function usePlatformAccount() {
+  return useQuery({
+    queryKey: billingKeys.platformAccount(),
+    queryFn: () => billingService.getPlatformAccount(),
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
