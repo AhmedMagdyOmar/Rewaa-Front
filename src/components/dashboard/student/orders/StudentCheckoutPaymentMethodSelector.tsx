@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Wallet, Building2 } from "lucide-react";
+import { Wallet, Building2, KeyRound } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-export type PaymentTab = "wallet" | "manual";
+export type PaymentTab = "wallet" | "manual" | "code";
 
 interface StudentCheckoutPaymentMethodSelectorProps {
   selectedTab: PaymentTab;
@@ -64,6 +64,12 @@ export function StudentCheckoutPaymentMethodSelector({
       title: t("mobile.manualTitle"),
       hint: t("mobile.manualHint"),
     },
+    {
+      tab: "code",
+      icon: KeyRound,
+      title: t("activation_code"),
+      hint: t("mobile.codeHint"),
+    },
   ];
   const mobileList = (
     <div
@@ -108,7 +114,7 @@ export function StudentCheckoutPaymentMethodSelector({
   return (
     <>
       {mobileList}
-      <div className="grid grid-cols-2 gap-3 w-full max-lg:hidden">
+      <div className="grid grid-cols-2 gap-3 w-full max-lg:hidden xl:grid-cols-3">
         {/* Wallet Option */}
         <Card
           onClick={() => onSelectTab("wallet")}
@@ -176,6 +182,33 @@ export function StudentCheckoutPaymentMethodSelector({
             <p className="text-xs text-muted-foreground leading-relaxed max-sm:hidden">
               {t("manualSubtitle")}
             </p>
+          </div>
+        </Card>
+
+        {/* Activation Code Option */}
+        <Card
+          onClick={() => onSelectTab("code")}
+          className={cn(
+            "p-4 cursor-pointer transition-all duration-200 border-2 flex items-start gap-3.5 relative max-xl:col-span-2",
+            selectedTab === "code"
+              ? "border-primary bg-primary/5 shadow-xs"
+              : "border-border/60 hover:border-border hover:bg-muted/30",
+          )}
+        >
+          <div
+            className={cn(
+              "p-2.5 rounded-xl shrink-0 transition-colors",
+              selectedTab === "code"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            <KeyRound className="size-5" />
+          </div>
+
+          <div className="space-y-1 flex-1 min-w-0">
+            <h4 className="font-semibold text-sm text-foreground">{t("activation_code")}</h4>
+            <p className="text-xs text-muted-foreground leading-relaxed">{t("codeSubtitle")}</p>
           </div>
         </Card>
       </div>

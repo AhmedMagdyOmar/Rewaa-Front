@@ -4235,12 +4235,15 @@
       "fawry": "Fawry",
       "manual_transfer": "Vodafone Cash / InstaPay Transfer",
       "student_wallet": "Student Wallet",
+      "activation_code": "Activation code",
+      "codeSubtitle": "Type the code or scan its QR, and the course opens right away.",
       "mobile": {
         "balance": "Balance {amount}",
         "enough": "enough",
         "notEnough": "not enough",
         "manualTitle": "Manual transfer",
-        "manualHint": "Vodafone Cash · InstaPay · bank transfer"
+        "manualHint": "Vodafone Cash · InstaPay · bank transfer",
+        "codeHint": "Type it or scan the QR code"
       }
     },
     "walletPay": {
@@ -4385,6 +4388,12 @@
         "cancelled": "Cancelled",
         "refunded": "Refunded"
       }
+    },
+    "codePay": {
+      "title": "Pay with an activation code",
+      "oneCourse": "This course's code opens all of it and closes the order. You never pay a price difference.",
+      "severalCourses": "A code opens its own course only and takes it out of this order. You then pay for the other courses.",
+      "enter": "Enter or scan the code"
     }
   },
   "mobileNav": {

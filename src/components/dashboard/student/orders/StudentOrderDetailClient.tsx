@@ -40,6 +40,8 @@ import {
   PaymentTab,
   StudentCheckoutPaymentMethodSelector,
 } from "./StudentCheckoutPaymentMethodSelector";
+import { StudentActivationCodePay } from "./StudentActivationCodePay";
+import { StudentRedeemCodeDialog } from "@/components/dashboard/student/courses/StudentRedeemCodeDialog";
 import { OrderInvoiceDialog } from "./OrderInvoiceDialog";
 import { useOrderInvoice } from "./order-invoice";
 import { StudentManualPaymentForm } from "./StudentManualPaymentForm";
@@ -63,6 +65,7 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
 
   const [selectedTab, setSelectedTab] = React.useState<PaymentTab>("wallet");
   const [invoiceModalOpen, setInvoiceModalOpen] = React.useState(false);
+  const [codeDialogOpen, setCodeDialogOpen] = React.useState(false);
 
   // Fetch live order details
   const {
@@ -625,6 +628,11 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
                   walletBalance={walletBalance}
                   currency={currency}
                 />
+              ) : selectedTab === "code" ? (
+                <StudentActivationCodePay
+                  coursesCount={order.items?.length ?? 1}
+                  onEnterCode={() => setCodeDialogOpen(true)}
+                />
               ) : (
                 <StudentManualPaymentForm
                   order={order}
@@ -926,6 +934,12 @@ export function StudentOrderDetailClient({ orderId }: StudentOrderDetailClientPr
           onOpenChange={setInvoiceModalOpen}
         />
       )}
+      {/* Outside the payment area: it still shows the result once the order is paid. */}
+      <StudentRedeemCodeDialog
+        open={codeDialogOpen}
+        onOpenChange={setCodeDialogOpen}
+        orderId={order.id}
+      />
     </div>
   );
 }

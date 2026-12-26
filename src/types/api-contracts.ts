@@ -2062,10 +2062,13 @@ export interface StudentOrderFilterParams {
 
 export interface RedeemActivationCodePayload {
   code: string;
+  order_id?: number;
 }
 
 export interface RedeemActivationCodeResponse {
   course_id: number;
+  /** The order the code paid for. */
+  order_id?: number;
   course_title: Record<string, string | null>;
   enrollment_id: number;
   redeemed_at: string;
