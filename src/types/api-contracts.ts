@@ -580,6 +580,56 @@ export interface BackendExam {
   updated_at?: string;
 }
 
+export interface ExamStatisticsParams {
+  page: number;
+  per_page: number;
+  search?: string;
+  result: "all" | "passed" | "failed";
+  sort: "highest" | "lowest" | "latest";
+}
+
+export interface ExamStatisticsResponse {
+  summary: {
+    students_count: number;
+    graded_students_count: number;
+    average_percentage: number;
+    pass_rate: number;
+    passed_count: number;
+    failed_count: number;
+    highest_percentage: number | null;
+    highest_count: number;
+    lowest_percentage: number | null;
+    lowest_count: number;
+  };
+  distribution: Record<"90_100" | "80_89" | "70_79" | "50_69" | "0_49", number>;
+  difficulty: Record<
+    QuestionDifficultyBackend,
+    {
+      questions_count: number;
+      answered_count: number;
+      correct_count: number;
+      success_rate: number;
+    }
+  >;
+  results: Array<{
+    student: {
+      id: number;
+      full_name: string;
+      phone_code: string | null;
+      phone: string | null;
+      avatar_url: string | null;
+    };
+    attempt_id: number;
+    attempts_count: number;
+    score: number;
+    max_score: number;
+    percentage: number;
+    is_passed: boolean;
+    graded_at: string | null;
+  }>;
+  pagination: ApiPaginationMeta;
+}
+
 export interface ExamStatusCounts {
   all: number;
   published: number;

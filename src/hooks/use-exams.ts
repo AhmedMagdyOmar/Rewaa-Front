@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { examsService } from "@/lib/api/exams-service";
 import type {
   ExamFilterParams,
+  ExamStatisticsParams,
   StoreExamData,
   StoreExamSectionData,
   UpdateExamData,
@@ -40,6 +41,15 @@ export function useProviderExam(examId?: number | string) {
     queryKey: queryKeys.provider.exams.detail(examId || ""),
     queryFn: () => examsService.getExam(examId!),
     enabled: Boolean(examId),
+  });
+}
+
+export function useProviderExamStatistics(examId: string, params: ExamStatisticsParams) {
+  return useQuery({
+    queryKey: queryKeys.provider.exams.statistics(examId, params),
+    queryFn: () => examsService.getStatistics(examId, params),
+    enabled: Boolean(examId),
+    placeholderData: keepPreviousData,
   });
 }
 

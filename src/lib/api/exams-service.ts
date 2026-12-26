@@ -10,6 +10,8 @@ import type {
   ExamComplaintsListResponse,
   ExamFilterParams,
   ExamListResponse,
+  ExamStatisticsParams,
+  ExamStatisticsResponse,
   GradeExamAttemptPayload,
   StoreExamData,
   StoreExamSectionData,
@@ -49,6 +51,14 @@ export const examsService = {
       method: "GET",
     });
     return response.exam;
+  },
+
+  getStatistics(id: number | string, params: ExamStatisticsParams) {
+    return api<ExamStatisticsResponse>({
+      url: `/api/dashboard/provider/exams/${id}/statistics`,
+      method: "GET",
+      params,
+    });
   },
 
   /**

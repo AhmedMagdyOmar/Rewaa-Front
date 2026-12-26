@@ -3,9 +3,11 @@ import {
   BackendExamAttempt,
   BackendExamComplaint,
   BackendExamSection,
+  ExamStatisticsResponse,
   BackendQuestion,
   QuestionClassificationBackend,
 } from "@/types/api-contracts";
+import type { ScoreDistributionBand } from "@/types/exam-stats";
 import { fromBackendQuestionType } from "@/lib/question-types";
 import { ExamComplaint } from "@/types/complaint";
 import {
@@ -19,13 +21,6 @@ import {
   QuestionKind,
   QuestionType,
 } from "@/types/exam";
-import {
-  ExamDifficultyStatItem,
-  ExamStatsData,
-  ScoreDistributionBand,
-  StudentExamResult,
-} from "@/types/exam-stats";
-
 /**
  * Map frontend classification to backend classification enum
  */
@@ -292,213 +287,17 @@ export function mapBackendExamToFrontend(be: BackendExam, locale: string = "ar")
   };
 }
 
-/**
- * Calculate live exam statistics and student results from backend exam & attempts
- */
-export function mapBackendExamAttemptsToStats(
-  exam: Exam,
-  attempts: BackendExamAttempt[],
-  locale: "ar" | "en" = "ar",
-): ExamStatsData {
-  const isAr = locale === "ar";
-  const passThreshold = exam.passingPercentage || 60;
-
-  // Question counts by difficulty from exam sections
-  let easyCount = 0;
-  let mediumCount = 0;
-  let hardCount = 0;
-
-  if (exam.examSections && exam.examSections.length > 0) {
-    exam.examSections.forEach((sec) => {
-      sec.questions.forEach((q) => {
-        if (q.difficulty === "easy") easyCount++;
-        else if (q.difficulty === "medium") mediumCount++;
-        else if (q.difficulty === "hard") hardCount++;
-      });
-    });
-  }
-
-  // Calculate difficulty success rates from attempt questions
-  let easyCorrect = 0;
-  let easyTotal = 0;
-  let medCorrect = 0;
-  let medTotal = 0;
-  let hardCorrect = 0;
-  let hardTotal = 0;
-
-  // Transform attempts into StudentExamResult
-  const studentResults: StudentExamResult[] = attempts.map((attempt) => {
-    const student = attempt.student;
-    const fullName =
-      student?.full_name || (isAr ? `طالب #${attempt.id}` : `Student #${attempt.id}`);
-    const phoneNumber = student?.phone
-      ? student.phone_code
-        ? `${student.phone_code} ${student.phone}`
-        : student.phone
-      : "-";
-
-    const score = attempt.score !== null && attempt.score !== undefined ? Number(attempt.score) : 0;
-    const totalScore = attempt.max_score ? Number(attempt.max_score) : 0;
-    const percentage =
-      attempt.percentage !== null && attempt.percentage !== undefined
-        ? Math.round(Number(attempt.percentage))
-        : totalScore > 0
-          ? Math.round((score / totalScore) * 100)
-          : 0;
-
-    const passed =
-      typeof attempt.is_passed === "boolean" ? attempt.is_passed : percentage >= passThreshold;
-
-    // Accumulate question difficulty stats
-    if (attempt.questions && Array.isArray(attempt.questions)) {
-      attempt.questions.forEach((q) => {
-        const isCorrect =
-          q.is_correct === true ||
-          (q.awarded_score !== null &&
-            q.awarded_score !== undefined &&
-            Number(q.awarded_score) >= Number(q.score));
-        if (q.difficulty === "easy") {
-          easyTotal++;
-          if (isCorrect) easyCorrect++;
-        } else if (q.difficulty === "medium") {
-          medTotal++;
-          if (isCorrect) medCorrect++;
-        } else if (q.difficulty === "hard") {
-          hardTotal++;
-          if (isCorrect) hardCorrect++;
-        }
-      });
-    }
-
-    const gpaFormatted = `${((percentage / 100) * 4.0).toFixed(2)} / 4.0`;
-
-    return {
-      id: String(attempt.id),
-      studentId: String(student?.id || attempt.id),
-      fullName,
-      image: student?.avatar || undefined,
-      phoneNumber,
-      gpa: gpaFormatted,
-      triesCount: attempt.attempt_number || 1,
-      score,
-      totalScore,
-      percentage,
-      passed,
-      submittedAt: attempt.submitted_at || attempt.started_at || new Date().toISOString(),
-    };
-  });
-
-  const totalAttempts = studentResults.length;
-  const uniqueStudents = new Set(attempts.map((a) => a.student?.id || a.id)).size;
-  const totalStudents = totalAttempts > 0 ? uniqueStudents : exam.numberOfStudents || 0;
-
-  // Completed / graded attempts with valid percentage
-  const validResults = studentResults.filter((r) => r.totalScore > 0 || r.score > 0);
-  const resultsForStats = validResults.length > 0 ? validResults : studentResults;
-
-  const passedStudentsCount = studentResults.filter((r) => r.passed).length;
-  const passRate =
-    studentResults.length > 0
-      ? Math.round((passedStudentsCount / studentResults.length) * 100)
-      : exam.successRate || 0;
-
-  const averagePercentage =
-    resultsForStats.length > 0
-      ? Math.round(
-          resultsForStats.reduce((sum, r) => sum + r.percentage, 0) / resultsForStats.length,
-        )
-      : 0;
-
-  const percentages = resultsForStats.map((r) => r.percentage);
-  const highestPercentage = percentages.length > 0 ? Math.max(...percentages) : 0;
-  const highestScorersCount = studentResults.filter(
-    (r) => r.percentage === highestPercentage && r.percentage > 0,
-  ).length;
-
-  const lowestPercentage = percentages.length > 0 ? Math.min(...percentages) : 0;
-  const lowestScorersCount = studentResults.filter(
-    (r) => r.percentage === lowestPercentage && percentages.length > 0,
-  ).length;
-
-  // Score distribution bands
-  const bandBelowLabel = isAr ? `أقل من ${passThreshold}%` : `< ${passThreshold}%`;
-  let bandBelowCount = 0;
-  let band60_70Count = 0;
-  let band70_80Count = 0;
-  let band80_90Count = 0;
-  let band90_100Count = 0;
-
-  studentResults.forEach((res) => {
-    if (res.percentage >= 90) band90_100Count++;
-    else if (res.percentage >= 80) band80_90Count++;
-    else if (res.percentage >= 70) band70_80Count++;
-    else if (res.percentage >= passThreshold) band60_70Count++;
-    else bandBelowCount++;
-  });
-
-  const scoreDistribution: ScoreDistributionBand[] = [
-    {
-      range: "90-100%",
-      count: band90_100Count,
-      isPassing: 90 >= passThreshold,
-    },
-    {
-      range: "80-90%",
-      count: band80_90Count,
-      isPassing: 80 >= passThreshold,
-    },
-    {
-      range: "70-80%",
-      count: band70_80Count,
-      isPassing: 70 >= passThreshold,
-    },
-    {
-      range: `${passThreshold}-70%`,
-      count: band60_70Count,
-      isPassing: true,
-    },
-    {
-      range: bandBelowLabel,
-      count: bandBelowCount,
-      isPassing: false,
-    },
+// The API groups scores into fixed intervals independent of an exam's pass mark.
+export function scoreDistribution(
+  bands: ExamStatisticsResponse["distribution"],
+): ScoreDistributionBand[] {
+  return [
+    { range: "90–100%", count: bands["90_100"] },
+    { range: "80–<90%", count: bands["80_89"] },
+    { range: "70–<80%", count: bands["70_79"] },
+    { range: "50–<70%", count: bands["50_69"] },
+    { range: "<50%", count: bands["0_49"] },
   ];
-
-  const difficultyStats: ExamDifficultyStatItem[] = [
-    {
-      difficulty: "easy",
-      questionCount: easyCount,
-      successRate: easyTotal > 0 ? Math.round((easyCorrect / easyTotal) * 100) : 0,
-    },
-    {
-      difficulty: "medium",
-      questionCount: mediumCount,
-      successRate: medTotal > 0 ? Math.round((medCorrect / medTotal) * 100) : 0,
-    },
-    {
-      difficulty: "hard",
-      questionCount: hardCount,
-      successRate: hardTotal > 0 ? Math.round((hardCorrect / hardTotal) * 100) : 0,
-    },
-  ];
-
-  return {
-    examId: exam.id,
-    totalStudents,
-    studentsDeltaPercentage: 0,
-    averagePercentage,
-    avgDeltaPercentage: 0,
-    passRate,
-    passedStudentsCount,
-    highestPercentage,
-    highestScorersCount,
-    lowestPercentage,
-    lowestScorersCount,
-    lastUpdatedAt: new Date().toISOString(),
-    scoreDistribution,
-    difficultyStats,
-    studentResults,
-  };
 }
 
 /**
