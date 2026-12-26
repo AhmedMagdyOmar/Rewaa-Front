@@ -34,12 +34,15 @@ interface StudentRedeemCodeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultCode?: string;
+  /** The unpaid order the code should pay for. */
+  orderId?: number;
 }
 
 export function StudentRedeemCodeDialog({
   open,
   onOpenChange,
   defaultCode = "",
+  orderId,
 }: StudentRedeemCodeDialogProps) {
   const t = useTranslations("studentDashboard.activationCodeRedemption");
   const locale = useLocale();
@@ -101,7 +104,7 @@ export function StudentRedeemCodeDialog({
     setErrorMessage(null);
 
     redeemMutation.mutate(
-      { code: cleanCode },
+      { code: cleanCode, order_id: orderId },
       {
         onSuccess: (data) => {
           setRedeemedResult(data);
