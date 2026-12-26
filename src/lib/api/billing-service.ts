@@ -5,6 +5,7 @@ import type {
   BackendOrder,
   BackendPayment,
   BackendPaymentAccount,
+  BackendPlatformAccount,
   OrdersListResponse,
   PaymentsListResponse,
 } from "@/types/api-contracts";
@@ -272,5 +273,13 @@ export const billingService = {
       return res.summary;
     }
     return res as BackendFinanceSummary;
+  },
+
+  // Money account with the platform
+  getPlatformAccount(): Promise<BackendPlatformAccount> {
+    return api<BackendPlatformAccount>({
+      url: "/api/dashboard/provider/finance/account",
+      method: "GET",
+    });
   },
 };
