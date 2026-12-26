@@ -1,5 +1,6 @@
 import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 import { AppSidebar } from "@/components/dashboard/layout/AppSidebar";
+import { ActivateCodeFromLink } from "@/components/dashboard/student/courses/ActivateCodeFromLink";
 import { StudentMobileNav } from "@/components/dashboard/layout/StudentMobileNav";
 import { DashboardNavbar } from "@/components/dashboard/layout/DashboardNavbar";
 import { CourseSearchInput } from "@/components/dashboard/layout/CourseSearchInput";
@@ -12,7 +13,7 @@ import { UserProfile } from "@/types/auth";
 import { isUnauthenticatedError, serverApi } from "@/lib/apiServerClient";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
 export default async function StudentDashboardLayout({
   children,
@@ -98,6 +99,9 @@ export default async function StudentDashboardLayout({
       <SupportWhatsAppButton name={supportName} phone={supportPhone} />
       <ScrollJumpButtons besideWhatsApp />
       <StudentMobileNav />
+      <Suspense>
+        <ActivateCodeFromLink />
+      </Suspense>
       <InstallAppPrompt liftForWhatsApp />
     </SidebarProvider>
   );
