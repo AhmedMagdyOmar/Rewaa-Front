@@ -4,7 +4,6 @@
 import {
   ArrowLeft,
   ArrowUpDown,
-  ArrowUpRight,
   Award,
   BarChart3,
   CheckCircle2,
@@ -26,7 +25,6 @@ import * as React from "react";
 import {
   Bar,
   CartesianGrid,
-  Cell,
   LabelList,
   BarChart as RechartsBarChart,
   ResponsiveContainer,
@@ -49,25 +47,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ContentPagination } from "../../common/content-pagination";
 import { DashboardCard } from "../../overview/dashboard-card";
 
-import { useProviderExam, useProviderExamAttempts } from "@/hooks/use-exams";
-import {
-  mapBackendExamAttemptsToStats,
-  mapBackendExamToFrontend,
-} from "@/lib/adapters/exam-adapters";
-import { QuestionDifficulty } from "@/types/exam";
-import { ScoreDistributionBand } from "@/types/exam-stats";
+import { useProviderExam, useProviderExamStatistics } from "@/hooks/use-exams";
+import { useDebouncedSearch } from "@/hooks/use-debounce";
+import { mapBackendExamToFrontend, scoreDistribution } from "@/lib/adapters/exam-adapters";
+import type { ExamStatisticsParams } from "@/types/api-contracts";
+import type { QuestionDifficulty } from "@/types/exam";
+import type { ScoreDistributionBand } from "@/types/exam-stats";
 
 interface ExamStatsClientProps {
   examId: string;
 }
 
-export type ResultFilterTab = "all" | "passed" | "failed";
-export type StudentResultSortOption =
-  | "score-desc"
-  | "score-asc"
-  | "name-asc"
-  | "name-desc"
-  | "newest";
+const difficulties = ["easy", "medium", "hard"] as const;
 
 export function ExamStatsClient({ examId }: ExamStatsClientProps) {
   const format = useFormatter();
@@ -88,64 +79,54 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
     refetch: refetchExam,
   } = useProviderExam(examId);
 
-  const {
-    data: attemptsData,
-    isLoading: isAttemptsLoading,
-    refetch: refetchAttempts,
-  } = useProviderExamAttempts({
-    exam_id: examId,
-    per_page: 100,
+  const [filters, setFilters] = React.useState<ExamStatisticsParams>({
+    result: "all",
+    sort: "highest",
+    page: 1,
+    per_page: 8,
   });
+  const updateFilters = (
+    changes: Partial<Pick<ExamStatisticsParams, "search" | "result" | "sort">>,
+  ) => setFilters((prev) => ({ ...prev, ...changes, page: 1 }));
+  const search = useDebouncedSearch({
+    value: filters.search ?? "",
+    onChange: (search) => updateFilters({ search: search.trim() || undefined }),
+  });
+  const {
+    data: stats,
+    isLoading: isStatsLoading,
+    isFetching: isRefreshing,
+    isPlaceholderData,
+    isRefetchError,
+    dataUpdatedAt: lastUpdatedTime,
+    refetch: refetchStats,
+  } = useProviderExamStatistics(examId, filters);
 
-  const isLoading = isExamLoading || isAttemptsLoading;
-
-  const exam = React.useMemo(() => {
-    if (!backendExam) return null;
-    return mapBackendExamToFrontend(backendExam, locale);
-  }, [backendExam, locale]);
-
-  const stats = React.useMemo(() => {
-    if (!exam) return null;
-    return mapBackendExamAttemptsToStats(exam, attemptsData?.attempts || [], locale as "ar" | "en");
-  }, [exam, attemptsData, locale]);
-
-  const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [lastUpdatedTime, setLastUpdatedTime] = React.useState<Date>(new Date());
-  const [timeAgoText, setTimeAgoText] = React.useState<string>("");
+  const isLoading = isExamLoading || isStatsLoading;
+  const exam = React.useMemo(
+    () => backendExam && mapBackendExamToFrontend(backendExam, locale),
+    [backendExam, locale],
+  );
+  const [timeAgoText, setTimeAgoText] = React.useState("");
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Filters & Search for Student Results
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [resultFilter, setResultFilter] = React.useState<ResultFilterTab>("all");
-  const [sortBy, setSortBy] = React.useState<StudentResultSortOption>("score-desc");
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const itemsPerPage = 8;
-
-  const loadData = React.useCallback(
-    async (showRefreshAnimation = false) => {
-      if (showRefreshAnimation) {
-        setIsRefreshing(true);
-      }
-      await Promise.all([refetchExam(), refetchAttempts()]);
-      setLastUpdatedTime(new Date());
-      if (showRefreshAnimation) {
-        setTimeout(() => {
-          setIsRefreshing(false);
-        }, 500);
-      }
-    },
-    [refetchExam, refetchAttempts],
-  );
+  const loadData = () => Promise.all([refetchExam(), refetchStats()]);
+  const isFilterActive = search.value.trim() !== "" || filters.result !== "all";
+  const handleResetFilters = () => {
+    search.onClear();
+    updateFilters({ result: "all" });
+  };
 
   // Compute time ago text dynamically
   React.useEffect(() => {
+    if (!lastUpdatedTime) return;
     const updateAgo = () => {
       const now = new Date();
-      const diffMs = now.getTime() - lastUpdatedTime.getTime();
+      const diffMs = now.getTime() - lastUpdatedTime;
       const diffMins = Math.floor(diffMs / 60000);
       const diffHours = Math.floor(diffMins / 60);
 
@@ -162,55 +143,6 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
     const interval = setInterval(updateAgo, 30000); // every 30s
     return () => clearInterval(interval);
   }, [lastUpdatedTime, tStats]);
-
-  // Filtered & Sorted Student Results
-  const filteredResults = React.useMemo(() => {
-    if (!stats) return [];
-    return stats.studentResults.filter((item) => {
-      if (resultFilter === "passed" && !item.passed) return false;
-      if (resultFilter === "failed" && item.passed) return false;
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesName = item.fullName.toLowerCase().includes(q);
-        const matchesPhone = item.phoneNumber.toLowerCase().includes(q);
-        if (!matchesName && !matchesPhone) return false;
-      }
-      return true;
-    });
-  }, [stats, resultFilter, searchQuery]);
-
-  const sortedResults = React.useMemo(() => {
-    return [...filteredResults].sort((a, b) => {
-      switch (sortBy) {
-        case "score-desc":
-          return b.percentage - a.percentage;
-        case "score-asc":
-          return a.percentage - b.percentage;
-        case "name-asc":
-          return a.fullName.localeCompare(b.fullName, locale);
-        case "name-desc":
-          return b.fullName.localeCompare(a.fullName, locale);
-        case "newest":
-        default:
-          return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
-      }
-    });
-  }, [filteredResults, sortBy, locale]);
-
-  // Pagination
-  const totalItems = sortedResults.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedResults = sortedResults.slice(startIndex, startIndex + itemsPerPage);
-
-  const isFilterActive = searchQuery.trim() !== "" || resultFilter !== "all";
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setResultFilter("all");
-    setCurrentPage(1);
-  };
 
   if (isLoading) {
     return (
@@ -236,8 +168,8 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
   if (!exam || !stats) {
     return (
       <div className="p-12 text-center space-y-4">
-        <h2 className="text-xl font-bold text-foreground">{t("empty.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("empty.description")}</p>
+        <h2 className="text-xl font-bold text-foreground">{tStats("loadError")}</h2>
+        <Button onClick={loadData}>{tStats("refresh")}</Button>
         <Button asChild variant="outline">
           <Link href={`/${locale}/dashboard/exams`}>
             <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" />
@@ -248,14 +180,26 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
     );
   }
 
-  const sortOptions: { value: StudentResultSortOption; label: string }[] = [
-    { value: "score-desc", label: tTable("sortScoreDesc") },
-    { value: "score-asc", label: tTable("sortScoreAsc") },
-    { value: "name-asc", label: tTable("sortNameAsc") },
-    { value: "name-desc", label: tTable("sortNameDesc") },
-    { value: "newest", label: tTable("sortNewest") },
+  const { summary, pagination, results } = stats;
+  const { result: resultFilter, sort: sortBy } = filters;
+  const {
+    current_page: currentPage,
+    last_page: totalPages,
+    total: totalItems,
+    per_page: itemsPerPage,
+  } = pagination;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const hasGrades = summary.graded_students_count > 0;
+  const percentage = (value: number | null) =>
+    value === null
+      ? "—"
+      : format.number(value / 100, { style: "percent", maximumFractionDigits: 2 });
+  const sortOptions: { value: ExamStatisticsParams["sort"]; label: string }[] = [
+    { value: "highest", label: tTable("sortScoreDesc") },
+    { value: "lowest", label: tTable("sortScoreAsc") },
+    { value: "latest", label: tTable("sortNewest") },
   ];
-  const currentSortLabel = sortOptions.find((o) => o.value === sortBy)?.label || "";
+  const currentSortLabel = sortOptions.find((o) => o.value === sortBy)?.label;
 
   // Difficulty color styles
   const difficultyConfig: Record<
@@ -309,11 +253,17 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
           <div className="flex items-center gap-2 text-xs text-muted-foreground max-sm:col-span-2">
             <span>{tStats("lastUpdatedAt")}</span>
             <span className="font-semibold text-foreground">{timeAgoText}</span>
+            {isRefetchError && (
+              <span role="alert" className="text-destructive">
+                {tStats("loadError")}
+              </span>
+            )}
             <Button
               variant="outline"
               size="icon"
               className="h-7 w-7 rounded-full text-foreground/80 hover:text-primary hover:bg-muted cursor-pointer transition-colors shadow-2xs"
-              onClick={() => loadData(true)}
+              onClick={loadData}
+              disabled={isRefreshing}
               title={tStats("refresh")}
             >
               <RefreshCw
@@ -331,7 +281,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
           >
             <Link href={`/${locale}/dashboard/exams/${exam.id}/submissions`}>
               <Award className="h-3.5 w-3.5" />
-              <span>{isAr ? "تصحيح وتسليمات الطلاب" : "Submissions & Grading"}</span>
+              <span>{tStats("grading")}</span>
             </Link>
           </Button>
 
@@ -362,13 +312,10 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-foreground">
-            {format.number(stats.totalStudents)}
+            {format.number(summary.students_count)}
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              {tKpi("deltaFromLastMonth", { delta: `+${stats.studentsDeltaPercentage}` })}
-            </span>
+          <div className="text-[11px] font-medium text-muted-foreground">
+            {tKpi("gradedStudents", { count: summary.graded_students_count })}
           </div>
         </DashboardCard>
 
@@ -383,11 +330,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-foreground">
-            {stats.averagePercentage}%
-          </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-            <span>{tKpi("deltaFromLastMonth", { delta: `+${stats.avgDeltaPercentage}` })}</span>
+            {percentage(hasGrades ? summary.average_percentage : null)}
           </div>
         </DashboardCard>
 
@@ -400,10 +343,10 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-emerald-600">
-            {stats.passRate}%
+            {percentage(hasGrades ? summary.pass_rate : null)}
           </div>
           <div className="text-[11px] font-medium text-muted-foreground truncate">
-            {tKpi("passedStudentsCount", { count: stats.passedStudentsCount })}
+            {hasGrades && tKpi("passedStudentsCount", { count: summary.passed_count })}
           </div>
         </DashboardCard>
 
@@ -418,10 +361,10 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-amber-600">
-            {stats.highestPercentage}%
+            {percentage(hasGrades ? summary.highest_percentage : null)}
           </div>
           <div className="text-[11px] font-medium text-muted-foreground truncate">
-            {tKpi("highestScorersCount", { count: stats.highestScorersCount })}
+            {hasGrades && tKpi("highestScorersCount", { count: summary.highest_count })}
           </div>
         </DashboardCard>
 
@@ -436,10 +379,10 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             </span>
           </div>
           <div className="text-2xl font-bold tracking-tight text-rose-600">
-            {stats.lowestPercentage}%
+            {percentage(hasGrades ? summary.lowest_percentage : null)}
           </div>
           <div className="text-[11px] font-medium text-muted-foreground truncate">
-            {tKpi("lowestScorersCount", { count: stats.lowestScorersCount })}
+            {hasGrades && tKpi("lowestScorersCount", { count: summary.lowest_count })}
           </div>
         </DashboardCard>
       </div>
@@ -458,18 +401,6 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                 <p className="text-xs text-muted-foreground">{tCharts("distributionSubtitle")}</p>
               </div>
             </div>
-
-            {/* Legend indicators */}
-            <div className="flex items-center gap-3 text-xs">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-xs bg-primary" />
-                <span className="text-muted-foreground">{tCharts("passingRange")}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-xs bg-rose-500" />
-                <span className="text-muted-foreground">{tCharts("failingRange")}</span>
-              </div>
-            </div>
           </div>
 
           {/* Recharts Horizontal Bar Chart */}
@@ -482,12 +413,12 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                 initialDimension={{ width: 480, height: 240 }}
               >
                 <RechartsBarChart
-                  data={stats.scoreDistribution}
+                  data={scoreDistribution(stats.distribution)}
                   layout="vertical"
                   margin={{
                     top: 5,
-                    right: 40,
-                    left: 20,
+                    right: isAr ? 20 : 40,
+                    left: isAr ? 40 : 20,
                     bottom: 5,
                   }}
                 >
@@ -498,6 +429,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                   />
                   <XAxis
                     type="number"
+                    allowDecimals={false}
                     reversed={isAr}
                     tickLine={false}
                     axisLine={false}
@@ -527,36 +459,21 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                               <span>{tCharts("studentsCount")}:</span>
                               <span className="font-bold text-foreground">{data.count}</span>
                             </div>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] ${
-                                data.isPassing
-                                  ? "bg-primary/10 text-primary border-primary/30"
-                                  : "bg-rose-500/10 text-rose-600 border-rose-500/30"
-                              }`}
-                            >
-                              {data.isPassing ? tCharts("passingRange") : tCharts("failingRange")}
-                            </Badge>
                           </div>
                         );
                       }
                       return null;
                     }}
                   />
-                  <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={22}>
-                    {stats.scoreDistribution.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={
-                          entry.isPassing
-                            ? "var(--color-primary, #2563eb)"
-                            : "var(--color-error, #e11d48)"
-                        }
-                      />
-                    ))}
+                  <Bar
+                    dataKey="count"
+                    fill="var(--color-primary)"
+                    radius={isAr ? [6, 0, 0, 6] : [0, 6, 6, 0]}
+                    barSize={22}
+                  >
                     <LabelList
                       dataKey="count"
-                      position="right"
+                      position={isAr ? "left" : "right"}
                       className="fill-foreground text-xs font-bold"
                       formatter={(val: unknown) => `${val ?? ""}`}
                     />
@@ -584,11 +501,12 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
           </div>
 
           <div className="flex flex-col gap-3 justify-center py-2 flex-1 md:max-xl:grid md:max-xl:grid-cols-3">
-            {stats.difficultyStats.map((item) => {
-              const config = difficultyConfig[item.difficulty];
+            {difficulties.map((difficulty) => {
+              const item = stats.difficulty[difficulty];
+              const config = difficultyConfig[difficulty];
               return (
                 <div
-                  key={item.difficulty}
+                  key={difficulty}
                   className={`p-4 rounded-xl border flex flex-col gap-2 transition-colors bg-neutral-50`}
                 >
                   <div className="flex items-center justify-between">
@@ -598,10 +516,10 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="text-xs font-semibold text-muted-foreground">
-                        {tDiff("questionsCount", { count: item.questionCount })}
+                        {tDiff("questionsCount", { count: item.questions_count })}
                       </span>
                       <span className={`text-base font-bold ${config.textColor}`}>
-                        {item.successRate}%
+                        {percentage(item.answered_count ? item.success_rate : null)}
                       </span>
                     </div>
                   </div>
@@ -635,11 +553,9 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
               <Input
                 type="text"
                 placeholder={tTable("searchPlaceholder")}
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1);
-                }}
+                value={search.value}
+                onChange={search.onChange}
+                maxLength={255}
                 className="ps-9 bg-background"
               />
             </div>
@@ -647,43 +563,34 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
             {/* Status Tabs */}
             <div className="flex items-center p-1 bg-muted rounded-lg border border-border/40 text-xs font-medium self-start sm:self-auto sm:*:whitespace-nowrap max-sm:self-stretch max-sm:*:flex-1 max-sm:*:px-1.5">
               <button
-                onClick={() => {
-                  setResultFilter("all");
-                  setCurrentPage(1);
-                }}
+                onClick={() => updateFilters({ result: "all" })}
                 className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
                   resultFilter === "all"
                     ? "bg-primary text-white shadow-2xs font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tTable("allResults")} ({stats.studentResults.length})
+                {tTable("allResults")} ({format.number(summary.graded_students_count)})
               </button>
               <button
-                onClick={() => {
-                  setResultFilter("passed");
-                  setCurrentPage(1);
-                }}
+                onClick={() => updateFilters({ result: "passed" })}
                 className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
                   resultFilter === "passed"
                     ? "bg-primary text-white shadow-2xs font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tTable("passedOnly")} ({stats.studentResults.filter((s) => s.passed).length})
+                {tTable("passedOnly")} ({format.number(summary.passed_count)})
               </button>
               <button
-                onClick={() => {
-                  setResultFilter("failed");
-                  setCurrentPage(1);
-                }}
+                onClick={() => updateFilters({ result: "failed" })}
                 className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
                   resultFilter === "failed"
                     ? "bg-primary text-white shadow-2xs font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tTable("failedOnly")} ({stats.studentResults.filter((s) => !s.passed).length})
+                {tTable("failedOnly")} ({format.number(summary.failed_count)})
               </button>
             </div>
           </div>
@@ -713,10 +620,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                 {sortOptions.map((opt) => (
                   <DropdownMenuItem
                     key={opt.value}
-                    onClick={() => {
-                      setSortBy(opt.value);
-                      setCurrentPage(1);
-                    }}
+                    onClick={() => updateFilters({ sort: opt.value })}
                     className={sortBy === opt.value ? "font-bold text-primary" : ""}
                   >
                     {opt.label}
@@ -740,7 +644,7 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                     {tTable("columns.phoneNumber")}
                   </th>
                   <th className="px-4 py-3 text-start whitespace-nowrap">
-                    {tTable("columns.gpa")}
+                    {tTable("columns.percentage")}
                   </th>
                   <th className="px-4 py-3 text-start whitespace-nowrap">
                     {tTable("columns.triesCount")}
@@ -754,8 +658,14 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                 </tr>
               </thead>
 
-              <tbody>
-                {paginatedResults.length === 0 ? (
+              <tbody aria-busy={isPlaceholderData}>
+                {isPlaceholderData ? (
+                  <tr>
+                    <td colSpan={6} className="p-4">
+                      <Skeleton className="h-32 w-full" />
+                    </td>
+                  </tr>
+                ) : results.length === 0 ? (
                   <tr>
                     <td colSpan={6}>
                       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -770,61 +680,71 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                     </td>
                   </tr>
                 ) : (
-                  paginatedResults.map((result, idx) => {
+                  results.map((result, idx) => {
+                    const { student } = result;
+                    const phone = student.phone
+                      ? [student.phone_code, student.phone].filter(Boolean).join(" ")
+                      : null;
                     const rowBg = idx % 2 === 0 ? "" : "bg-muted/20";
                     return (
                       <tr
-                        key={result.id}
+                        key={result.attempt_id}
                         className={`border-b border-border/40 hover:bg-accent/40 transition-colors ${rowBg}`}
                       >
                         {/* 1. Student Full Name with 32x32 Avatar */}
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2.5">
                             <div className="relative size-8 rounded-full overflow-hidden border border-border/60 bg-muted shrink-0">
-                              <Image
-                                src={
-                                  result.image ||
-                                  "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80"
-                                }
-                                alt={result.fullName}
-                                fill
-                                className="object-cover"
-                              />
+                              {student.avatar_url ? (
+                                <Image
+                                  src={student.avatar_url}
+                                  alt=""
+                                  fill
+                                  sizes="32px"
+                                  unoptimized
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <span className="grid size-full place-items-center text-xs">
+                                  {student.full_name.slice(0, 1)}
+                                </span>
+                              )}
                             </div>
                             <span className="font-semibold text-foreground text-xs">
-                              {result.fullName}
+                              {student.full_name}
                             </span>
                           </div>
                         </td>
 
                         {/* 2. Phone Number */}
                         <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground font-mono max-xl:font-sans">
-                          <PhoneLink phone={result.phoneNumber} className="hover:text-emerald-600">
-                            {result.phoneNumber}
-                          </PhoneLink>
+                          {phone ? (
+                            <PhoneLink phone={phone} className="hover:text-emerald-600">
+                              {phone}
+                            </PhoneLink>
+                          ) : (
+                            "—"
+                          )}
                         </td>
 
-                        {/* 3. Cumulative GPA */}
+                        {/* 3. Exam percentage */}
                         <td className="px-4 py-3 whitespace-nowrap text-xs font-semibold text-foreground/90">
-                          {result.gpa}
+                          {percentage(result.percentage)}
                         </td>
 
                         {/* 4. Number of Tries */}
                         <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-xs font-medium">
-                            {tTable("tries", { count: result.triesCount })}
+                            {tTable("tries", { count: result.attempts_count })}
                           </span>
                         </td>
 
                         {/* 5. Total Student Degree / Total Exam (e.g. 25/30) */}
                         <td className="px-4 py-3 whitespace-nowrap text-xs">
                           <div className="flex items-center gap-1.5 font-bold text-foreground">
-                            <span>
-                              {result.score} / {result.totalScore}
-                            </span>
-                            <span className="text-[11px] font-normal text-muted-foreground">
-                              ({result.percentage}%)
-                            </span>
+                            <bdi dir="ltr">
+                              {format.number(result.score)} / {format.number(result.max_score)}
+                            </bdi>
                           </div>
                         </td>
 
@@ -833,18 +753,18 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
                           <Badge
                             variant="outline"
                             className={`text-xs font-semibold ${
-                              result.passed
+                              result.is_passed
                                 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
                                 : "bg-rose-500/10 text-rose-600 border-rose-500/30"
                             }`}
                           >
-                            {result.passed ? (
+                            {result.is_passed ? (
                               <CheckCircle2 className="size-3 me-1 text-emerald-600" />
                             ) : (
                               <XCircle className="size-3 me-1 text-rose-600" />
                             )}
                             <span>
-                              {result.passed ? tTable("resultPassed") : tTable("resultFailed")}
+                              {result.is_passed ? tTable("resultPassed") : tTable("resultFailed")}
                             </span>
                           </Badge>
                         </td>
@@ -858,19 +778,21 @@ export function ExamStatsClient({ examId }: ExamStatsClientProps) {
 
           {/* Table Footer / Pagination */}
           <div className="px-4 py-3 border-t border-border/60 bg-muted/20">
-            <ContentPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              startIndex={startIndex}
-              itemsPerPage={itemsPerPage}
-              showingText={t("pagination.showing", {
-                start: Math.min(startIndex + 1, totalItems),
-                end: Math.min(startIndex + itemsPerPage, totalItems),
-                total: totalItems,
-              })}
-              onPageChange={(page: number) => setCurrentPage(page)}
-            />
+            {!isPlaceholderData && (
+              <ContentPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                startIndex={startIndex}
+                itemsPerPage={itemsPerPage}
+                showingText={t("pagination.showing", {
+                  start: Math.min(startIndex + 1, totalItems),
+                  end: Math.min(startIndex + itemsPerPage, totalItems),
+                  total: totalItems,
+                })}
+                onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))}
+              />
+            )}
           </div>
         </div>
       </div>

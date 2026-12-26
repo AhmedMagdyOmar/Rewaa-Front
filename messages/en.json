@@ -1432,22 +1432,20 @@
       "refresh": "Refresh Data",
       "refreshedToast": "Exam stats updated successfully",
       "kpi": {
-        "numberOfStudents": "Number of Students",
-        "deltaFromLastMonth": "{delta}% from last month",
+        "numberOfStudents": "Students who started",
         "averagePercentage": "Average Percentage",
         "passRate": "Pass Rate",
         "passedStudentsCount": "{count, plural, =1 {1 student passed} other {{count} students passed}}",
         "highestPercentage": "Highest Percentage",
         "highestScorersCount": "{count, plural, =1 {1 student} other {{count} students}} achieved this",
         "lowestPercentage": "Lowest Percentage",
-        "lowestScorersCount": "{count, plural, =1 {1 student} other {{count} students}}"
+        "lowestScorersCount": "{count, plural, =1 {1 student} other {{count} students}}",
+        "gradedStudents": "{count, plural, one {1 graded result} other {{count} graded results}}"
       },
       "charts": {
         "examStatistics": "Exam Statistics",
         "distributionSubtitle": "Distribution of student counts by score percentage bands",
-        "studentsCount": "Number of Students",
-        "passingRange": "Passing Range",
-        "failingRange": "Below Passing Threshold"
+        "studentsCount": "Number of Students"
       },
       "difficulty": {
         "title": "Analysis by difficulty",
@@ -1460,7 +1458,7 @@
       },
       "studentResults": {
         "title": "Detailed Student Results",
-        "subtitle": "Review individual student performance, attempts, and scores",
+        "subtitle": "Each student’s best graded attempt and total attempts",
         "searchPlaceholder": "Search by student name or phone number...",
         "allResults": "All Results",
         "passedOnly": "Passed Only",
@@ -1468,24 +1466,24 @@
         "sortBy": "Sort By",
         "sortScoreDesc": "Highest Score",
         "sortScoreAsc": "Lowest Score",
-        "sortNameAsc": "Name (A - Z)",
-        "sortNameDesc": "Name (Z - A)",
-        "sortNewest": "Recently Submitted",
+        "sortNewest": "Latest attempts",
         "resetFilters": "Reset",
         "columns": {
           "studentName": "Student Full Name",
           "phoneNumber": "Phone Number",
-          "gpa": "Cumulative GPA / Equivalent",
           "triesCount": "Number of Tries",
           "scoreRatio": "Total Student Degree / Total Exam",
-          "result": "Result"
+          "result": "Result",
+          "percentage": "Percentage"
         },
         "tries": "{count, plural, =1 {1 try} other {{count} tries}}",
         "resultPassed": "Passed",
         "resultFailed": "Failed",
         "emptyTitle": "No matching student results",
         "emptyDescription": "Try adjusting your search query or filters to find student records."
-      }
+      },
+      "grading": "Submissions & Grading",
+      "loadError": "Could not load exam statistics"
     },
     "complaints": {
       "title": "Exam Complaints",

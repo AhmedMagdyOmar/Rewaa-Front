@@ -1432,22 +1432,20 @@
       "refresh": "تحديث البيانات",
       "refreshedToast": "تم تحديث إحصائيات الامتحان بنجاح",
       "kpi": {
-        "numberOfStudents": "عدد الطلاب",
-        "deltaFromLastMonth": "{delta}% مقارنة بالشهر الماضي",
+        "numberOfStudents": "الطلاب الذين بدأوا الامتحان",
         "averagePercentage": "متوسط النسبة المئوية",
         "passRate": "معدل الاجتياز",
         "passedStudentsCount": "{count, plural, =0 {لا طلاب اجتازوا} zero {لا طلاب اجتازوا} one {اجتاز طالب واحد} two {اجتاز طالبان} few {اجتاز {count} طلاب} many {اجتاز {count} طالباً} other {اجتاز {count} طالب}}",
         "highestPercentage": "أعلى نسبة مئوية",
-        "highestScorersCount": "{count, plural, =0 {لا طلاب} zero {لا طلاب} one {طالب واحد} two {طالبان} few {{count} طلاب} many {{count} طالباً} other {{count} طالب}} حققوها",
+        "highestScorersCount": "{count, plural, =0 {لا طلاب} zero {لا طلاب} one {طالب واحد} two {طالبان} few {{count} طلاب} many {{count} طالباً} other {{count} طالب}}",
         "lowestPercentage": "أدنى نسبة مئوية",
-        "lowestScorersCount": "{count, plural, =0 {لا طلاب} zero {لا طلاب} one {طالب واحد} two {طالبان} few {{count} طلاب} many {{count} طالباً} other {{count} طالب}}"
+        "lowestScorersCount": "{count, plural, =0 {لا طلاب} zero {لا طلاب} one {طالب واحد} two {طالبان} few {{count} طلاب} many {{count} طالباً} other {{count} طالب}}",
+        "gradedStudents": "{count, plural, =0 {لا نتائج مصححة} zero {لا نتائج مصححة} one {نتيجة مصححة واحدة} two {نتيجتان مصححتان} few {{count} نتائج مصححة} many {{count} نتيجة مصححة} other {{count} نتيجة مصححة}}"
       },
       "charts": {
         "examStatistics": "إحصائيات الامتحان",
         "distributionSubtitle": "توزيع عدد الطلاب حسب النطاقات المئوية للدرجات",
-        "studentsCount": "عدد الطلاب",
-        "passingRange": "نطاق ناجح",
-        "failingRange": "دون نسبة النجاح"
+        "studentsCount": "عدد الطلاب"
       },
       "difficulty": {
         "title": "التحليل حسب مستوى الصعوبة",
@@ -1460,7 +1458,7 @@
       },
       "studentResults": {
         "title": "النتائج التفصيلية للطلاب",
-        "subtitle": "عرض سجل درجات ومحاولات كل طالب في الامتحان",
+        "subtitle": "أفضل محاولة مصححة لكل طالب وإجمالي عدد محاولاته",
         "searchPlaceholder": "ابحث باسم الطالب أو رقم الهاتف...",
         "allResults": "جميع النتائج",
         "passedOnly": "الناجحون فقط",
@@ -1468,24 +1466,24 @@
         "sortBy": "الترتيب حسب",
         "sortScoreDesc": "الأعلى درجات",
         "sortScoreAsc": "الأدنى درجات",
-        "sortNameAsc": "الاسم (أ - ي)",
-        "sortNameDesc": "الاسم (ي - أ)",
-        "sortNewest": "الأحدث تسليماً",
+        "sortNewest": "أحدث المحاولات",
         "resetFilters": "إعادة ضبط",
         "columns": {
           "studentName": "اسم الطالب",
           "phoneNumber": "رقم الهاتف",
-          "gpa": "المعدل التراكمي / العام",
           "triesCount": "عدد المحاولات",
           "scoreRatio": "الدرجة / الكلية",
-          "result": "النتيجة"
+          "result": "النتيجة",
+          "percentage": "النسبة المئوية"
         },
-        "tries": "{count, plural, =1 {محاولة واحدة} =2 {محاولتان} few {{count} محاولات} many {{count} محاولة} other {{count} محاولة}}",
+        "tries": "{count, plural, =0 {لا محاولات} zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {{count} محاولات} many {{count} محاولة} other {{count} محاولة}}",
         "resultPassed": "ناجح",
         "resultFailed": "راسب",
         "emptyTitle": "لا توجد نتائج تطابق البحث",
         "emptyDescription": "جرب تغيير كلمات البحث أو إعادة تعيين الفلاتر لعرض نتائج الطلاب."
-      }
+      },
+      "grading": "تصحيح وتسليمات الطلاب",
+      "loadError": "تعذّر تحميل إحصائيات الامتحان"
     },
     "complaints": {
       "title": "شكاوى الامتحان",

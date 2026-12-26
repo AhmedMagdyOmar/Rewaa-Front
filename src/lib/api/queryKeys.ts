@@ -1,3 +1,5 @@
+import type { ExamStatisticsParams } from "@/types/api-contracts";
+
 /**
  * Central TanStack Query Key Factory
  *
@@ -52,6 +54,8 @@ export const queryKeys = {
       list: (filters?: Record<string, unknown>) =>
         [...queryKeys.provider.exams.all(), "list", filters ?? {}] as const,
       detail: (id: number | string) => [...queryKeys.provider.exams.all(), "detail", id] as const,
+      statistics: (id: number | string, filters: ExamStatisticsParams) =>
+        [...queryKeys.provider.exams.detail(id), "statistics", filters] as const,
       options: () => [...queryKeys.provider.exams.all(), "options"] as const,
       attempts: (filters?: Record<string, unknown> | number | string) =>
         [

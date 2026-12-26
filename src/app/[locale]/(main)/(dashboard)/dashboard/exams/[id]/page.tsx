@@ -10,5 +10,5 @@ interface ExamDetailPageProps {
 export default async function ExamDetailPage({ params }: ExamDetailPageProps) {
   const { id } = await params;
 
-  return <ExamStatsClient examId={id} />;
+  return <ExamStatsClient key={id} examId={id} />;
 }
