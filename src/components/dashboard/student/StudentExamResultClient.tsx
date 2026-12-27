@@ -2,6 +2,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { toOptionIdArray } from "@/lib/question-types";
 import { getOptionLetter } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -148,6 +149,9 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     url.searchParams.delete("show");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, [requested]);
+
+  // Phones: sections and exam details open in a sheet instead of trailing the questions.
+  const [infoSheet, setInfoSheet] = React.useState<"sections" | "details" | null>(null);
 
   // Complaint Dialog State
   const [complaintOpen, setComplaintOpen] = React.useState(false);
@@ -857,8 +861,8 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>
                       {isAr
-                        ? "تم إرسال الشكوى بنجاح وسيتم الرد عليك."
-                        : "Complaint submitted successfully."}
+                        ? "تم إرسال اعتراضك إلى المعلم لمراجعته."
+                        : "Your complaint was sent to the teacher for review."}
                     </span>
                   </div>
                 )}
@@ -1055,7 +1059,8 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             ))}
         </div>
 
-        <div className="flex flex-wrap gap-2 md:self-end">
+        {/* Phones: two buttons per row; with an odd count the first one takes a full row. */}
+        <div className="grid grid-cols-2 gap-2 max-md:[&>*]:h-11 max-md:[&>*]:min-w-0 max-md:[&>*]:px-2 max-md:[&>*]:text-[13px] max-[380px]:[&>*]:text-xs! max-md:[&>*:first-child:nth-last-child(odd)]:col-span-2 md:flex md:flex-wrap md:self-end">
           {canRetry && (
             <Button
               onClick={handleRetakeExam}
@@ -1097,13 +1102,31 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
           <Button
             type="button"
             variant="outline"
-            size="icon"
             onClick={() => setComplaintOpen(true)}
-            aria-label={t("mobile.complaint")}
-            className="size-11 shrink-0 rounded-2xl md:w-auto md:min-w-0 md:flex-1 md:gap-1.5 md:px-4 md:text-sm md:font-semibold"
+            className="h-11 min-w-0 gap-1.5 rounded-2xl text-sm font-semibold max-md:border-amber-500/40 max-md:bg-amber-500/10 max-md:text-amber-700 max-md:dark:text-amber-300 md:flex-1 md:px-4"
           >
-            <MessageSquareWarning className="size-4 text-amber-600" />
-            <span className="hidden md:inline">{t("mobile.complaint")}</span>
+            <MessageSquareWarning className="size-4 text-amber-600 max-md:dark:text-amber-300" />
+            {t("mobile.complaint")}
+          </Button>
+          {sectionRows && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setInfoSheet("sections")}
+              className="gap-1.5 rounded-2xl font-semibold md:hidden"
+            >
+              <ListFilter className="size-4 text-primary" />
+              {t("sidebar.sectionsBreakdownTitle")}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setInfoSheet("details")}
+            className="gap-1.5 rounded-2xl font-semibold md:hidden"
+          >
+            <FileCheck2 className="size-4 text-primary" />
+            {t("sidebar.metadataTitle")}
           </Button>
         </div>
         {!canRetry && !isPendingReview && (
@@ -1661,7 +1684,7 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
             ) : undefined
           }
         />
-        <div className="space-y-6 max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2 lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-6 lg:max-xl:space-y-0 sm:max-xl:[&>*:only-child]:col-span-2 xl:hidden">
+        <div className="space-y-6 max-md:hidden max-lg:grid max-lg:items-start max-lg:gap-5 max-lg:space-y-0 sm:max-lg:grid-cols-2 lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-6 lg:max-xl:space-y-0 sm:max-xl:[&>*:only-child]:col-span-2 xl:hidden">
           <DashboardCard className="p-6 space-y-4 max-sm:p-4">
             <h3 className="text-base font-bold text-foreground border-b border-border/60 pb-3 flex items-center gap-2">
               <FileCheck2 className="size-4 text-primary" />
@@ -1708,7 +1731,27 @@ export function StudentExamResultClient({ examId }: StudentExamResultClientProps
     />
   );
 
-  if (mobileAnswers) return reviewView;
+  const infoSheetView = (
+    <BottomSheet
+      open={infoSheet !== null}
+      onOpenChange={(open) => !open && setInfoSheet(null)}
+      title={
+        infoSheet === "sections" ? t("sidebar.sectionsBreakdownTitle") : t("sidebar.metadataTitle")
+      }
+      closeLabel={t("review.close")}
+    >
+      <div className="pb-2">{infoSheet === "sections" ? sectionRows : metadataRows}</div>
+    </BottomSheet>
+  );
+
+  if (mobileAnswers) {
+    return (
+      <>
+        {reviewView}
+        {infoSheetView}
+      </>
+    );
+  }
   return (
     <>
       <StudentExamDetailsMobile
